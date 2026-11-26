@@ -1,0 +1,655 @@
+<!-- Puno MusicLab — Información y Soporte -->
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puno MusicLab — Información y Soporte</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F5C518',
+        'on-primary': '#151515',
+        'primary-hover': '#FFE08B',
+        'primary-muted': '#3D2F00',
+        'on-primary-muted': '#FFE08B',
+        'surface': '#151515',
+        'on-surface': '#FFFFFF',
+        'surface-panel': '#222222',
+        'on-surface-panel': '#FFFFFF',
+        'surface-elevated': '#2A2A2A',
+        'surface-subtle': '#1C1C1C',
+        'on-surface-muted': '#AAAAAA',
+        'outline': '#333333',
+        'outline-subtle': '#2A2A2A',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#271400',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-sm': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Windows Title Bar -->
+    <div class="h-9 bg-surface-subtle border-b border-outline flex items-center justify-between px-3 select-none shrink-0">
+      <div class="flex items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="4" fill="#F5C518"></rect>
+          <path d="M9 16.5V8.5L16 7V15" stroke="#151515" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="7.5" cy="16.5" r="2" fill="#151515"></circle>
+          <circle cx="14.5" cy="15" r="2" fill="#151515"></circle>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Puno MusicLab Desktop — v2.4.1</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" aria-label="Minimizar ventana" class="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximizar ventana" class="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Cerrar aplicación" class="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-error hover:text-on-error">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Left Sidebar (#222222) -->
+      <aside class="w-64 shrink-0 bg-surface-panel border-r border-outline flex flex-col justify-between py-4 px-3">
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-3 px-2 py-1">
+            <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 14V10M8 17V7M12 19V5M16 16V8M20 13V11" stroke="#151515" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface-panel tracking-tight">PUNO MUSICLAB</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Conservatorio Digital</span>
+            </div>
+          </div>
+
+          <nav aria-label="Menú principal">
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-1">
+              <li><a href="../dashboard/PanelPrincipal.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span><span class="font-body text-body-sm">Panel principal</span></a></li>
+              <li><a href="../instruments/GestionInstrumentos.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">piano</span><span class="font-body text-body-sm">Instrumentos</span></a></li>
+              <li><a href="../courses/GestionCursos.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">library_music</span><span class="font-body text-body-sm">Cursos</span></a></li>
+              <li><a href="../courses/EditorLecciones.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu_book</span><span class="font-body text-body-sm">Lecciones</span></a></li>
+              <li><a href="../classroom/AulaPrincipal.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">spatial_audio_off</span><span class="font-body text-body-sm">Aula de Música</span></a></li>
+              <li><a href="../culture/InicioCulturaMusical.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">public</span><span class="font-body text-body-sm">Cultura Musical</span></a></li>
+              <li><a href="../students/GestionEstudiantes.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span><span class="font-body text-body-sm">Estudiantes</span></a></li>
+              <li>
+                <a href="../assessments/PanelEvaluaciones.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+                  <span class="flex items-center gap-3"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">assignment_turned_in</span><span class="font-body text-body-sm">Evaluaciones</span></span>
+                  <span class="font-mono text-mono-sm text-primary bg-primary-muted px-1.5 py-0.5 rounded-sm tabular-nums">19</span>
+                </a>
+              </li>
+              <li><a href="../ai/InicioAsistenteIA.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_awesome</span><span class="font-body text-body-sm">Asistente IA</span></a></li>
+              <li><a href="../media/BibliotecaMultimediaPrincipal.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">perm_media</span><span class="font-body text-body-sm">Biblioteca Multimedia</span></a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-t border-outline">
+          <ul class="flex flex-col gap-1">
+                        <li><a href="../offline/CentroOffline.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">offline_pin</span><span class="font-body text-body-sm">Funcionamiento Offline</span></a></li>
+<li><a href="PanelAdministracion.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">admin_panel_settings</span><span class="font-body text-body-sm">Administración</span></a></li>
+            <li>
+              <a href="ConfiguracionGeneral.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary">
+                <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+                <span class="font-label text-label-lg">Configuración</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Content Area -->
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Top Bar -->
+        <header class="h-16 bg-surface-panel border-b border-outline px-gutter-xl flex items-center justify-between gap-gutter-lg shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface whitespace-nowrap">Administración y Configuración</h1>
+            <span class="text-outline" aria-hidden="true">/</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Información y soporte</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-64 xl:w-80 bg-surface border border-outline rounded focus-within:border-primary">
+              <span class="material-symbols-outlined text-on-surface-muted text-headline-md pl-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-global" type="search" aria-label="Buscar en Puno MusicLab" placeholder="Buscar cursos, alumnos..." class="w-full bg-transparent border-0 text-body-sm text-on-surface placeholder-on-surface-muted focus:ring-0 py-1.5 px-2.5">
+              <span data-design-text-token="mono-sm" class="pr-3 font-mono text-mono-sm text-on-surface-muted shrink-0">Ctrl+K</span>
+            </form>
+
+            <div class="relative">
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notificaciones: 4 sin leer" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+              </button>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary tabular-nums border border-surface-panel">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">4</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3 pl-gutter-md border-l border-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlfzz7G37WgstqT5nGAB6o5foVH0xP1e9cbieSQCCMbaFZpk593kZ-NOp5vKtr3HnIGceefW-bxVfuUVeSktek97F2G6b5MqNAmAxuQPaUJBItqBZqtMm53NZ979KQJJ7B_FJQeLvVeYAwesRPhiFSvwSiAHss8LqvouOLpaatUd39k-LBdIiVfO75SET1j0qAE3FAKnthqacFVJ5MjYPdTzjT1QoJHrT5ySdlaNaaO8IHH7XuKR8" alt="Carlos Mamani" class="w-9 h-9 rounded-full object-cover border border-outline shrink-0">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface whitespace-nowrap">Carlos Mamani</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted whitespace-nowrap">Rol activo: Docente</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-muted text-headline-md" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-md">
+
+          <!-- Sub-navigation Strip -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <nav aria-label="Secciones de administración y configuración" class="flex items-center gap-1 bg-surface-panel border border-outline rounded-lg p-1.5">
+              <a href="PanelAdministracion.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Panel</a>
+              <a href="GestionUsuarios.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Usuarios</a>
+              <a href="RolesPermisos.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Roles y Permisos</a>
+              <a href="ConfiguracionGeneral.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Configuración</a>
+              <a href="GestionInstituciones.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Instituciones</a>
+              <a href="LicenciasActivacion.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Licencias</a>
+              <a href="InformacionSoporte.html" aria-current="page" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">Información</a>
+            </nav>
+
+            <a href="../offline/ActualizacionesVersiones.html" class="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 shrink-0">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+              Consultar actualizaciones
+            </a>
+          </div>
+
+          <!-- Software Identity Card -->
+          <div class="bg-surface-panel border border-outline rounded-lg p-gutter-lg flex items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center shrink-0">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 14V10M8 17V7M12 19V5M16 16V8M20 13V11" stroke="#151515" stroke-width="2.2" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface">PUNO MUSICLAB</h2>
+                <p class="font-body text-body-sm text-on-surface-muted">Software educativo de música andina y académica · Edición Windows Desktop</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="font-mono text-mono-sm text-primary block">Versión v2.4.1</span>
+              <span class="font-body text-body-sm text-on-surface-muted">Desarrollado en Puno, Perú</span>
+            </div>
+          </div>
+
+          <!-- Help, Support, Legal & Diagnostics Grid -->
+          <div class="grid grid-cols-12 gap-gutter-lg flex-1 min-h-0">
+
+            <!-- Left: Support, Manual & FAQ (6 cols) -->
+            <section class="col-span-6 bg-surface-panel border border-outline rounded-lg p-gutter-lg flex flex-col gap-3">
+              <h2 class="font-headline text-title-md text-on-surface border-b border-outline pb-2.5">Ayuda y contacto</h2>
+
+              <div class="bg-surface border border-outline rounded-lg p-3 flex items-center justify-between">
+                <div>
+                  <span class="font-label text-label-lg text-on-surface block">Manual de usuario (Local PDF)</span>
+                  <span class="font-body text-body-sm text-on-surface-muted">Guía completa de cursos, aula, instrumentos y copias offline</span>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded bg-surface-elevated border border-outline text-label-sm text-on-surface hover:border-primary whitespace-nowrap">Abrir manual</button>
+              </div>
+
+              <div class="bg-surface border border-outline rounded-lg p-3 flex items-center justify-between">
+                <div>
+                  <span class="font-label text-label-lg text-on-surface block">Preguntas frecuentes (FAQ)</span>
+                  <span class="font-body text-body-sm text-on-surface-muted">Uso sin Internet, paquetes .pmcourse y permisos por rol</span>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded bg-surface-elevated border border-outline text-label-sm text-on-surface hover:border-primary whitespace-nowrap">Consultar FAQ</button>
+              </div>
+
+              <div class="bg-surface border border-outline rounded-lg p-3 mt-auto">
+                <span class="font-label text-label-sm text-primary block">Contacto y soporte técnico</span>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1">Correo: soporte@punomusiclab.edu.pe · Teléfono: (051) 364-210 · Atención de lunes a viernes.</p>
+              </div>
+            </section>
+
+            <!-- Right: Legal, Developer & Error Log (6 cols) -->
+            <section class="col-span-6 bg-surface-panel border border-outline rounded-lg p-gutter-lg flex flex-col gap-3">
+              <h2 class="font-headline text-title-md text-on-surface border-b border-outline pb-2.5">Licencia, derechos y registro técnico</h2>
+
+              <div class="bg-surface border border-outline rounded-lg p-3">
+                <span class="font-label text-label-sm text-on-surface block">Información del desarrollador y derechos de uso</span>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1">
+                  © 2026 Puno MusicLab — Conservatorio Digital del Altiplano. Uso autorizado conforme a la modalidad de licencia registrada en este equipo.
+                </p>
+              </div>
+
+              <div class="bg-surface border border-outline rounded-lg p-3 flex-1 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-surface">Registro de errores (Log local)</span>
+                  <span class="font-label text-label-sm text-success">0 errores críticos</span>
+                </div>
+                <div class="bg-surface-subtle border border-outline rounded p-2.5 font-mono text-mono-sm text-on-surface-muted flex-1">
+                  [2026-11-24 07:10] Sistema iniciado en modo local.<br>
+                  [2026-11-24 07:10] Base de datos SQLite verificada.<br>
+                  [2026-11-24 07:12] Sin incidencias registradas.
+                </div>
+                <div class="flex justify-end">
+                  <button type="button" class="px-3 py-1.5 rounded bg-surface-elevated border border-outline text-label-sm text-on-surface hover:border-primary">Exportar registro técnico</button>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>
+
+<!-- Puno MusicLab — Licencias y Activación -->
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puno MusicLab — Licencias y Activación</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F5C518',
+        'on-primary': '#151515',
+        'primary-hover': '#FFE08B',
+        'primary-muted': '#3D2F00',
+        'on-primary-muted': '#FFE08B',
+        'surface': '#151515',
+        'on-surface': '#FFFFFF',
+        'surface-panel': '#222222',
+        'on-surface-panel': '#FFFFFF',
+        'surface-elevated': '#2A2A2A',
+        'surface-subtle': '#1C1C1C',
+        'on-surface-muted': '#AAAAAA',
+        'outline': '#333333',
+        'outline-subtle': '#2A2A2A',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#271400',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-sm': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Windows Title Bar -->
+    <div class="h-9 bg-surface-subtle border-b border-outline flex items-center justify-between px-3 select-none shrink-0">
+      <div class="flex items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="4" fill="#F5C518"></rect>
+          <path d="M9 16.5V8.5L16 7V15" stroke="#151515" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="7.5" cy="16.5" r="2" fill="#151515"></circle>
+          <circle cx="14.5" cy="15" r="2" fill="#151515"></circle>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Puno MusicLab Desktop — v2.4.1</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" aria-label="Minimizar ventana" class="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximizar ventana" class="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Cerrar aplicación" class="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-error hover:text-on-error">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Left Sidebar (#222222) -->
+      <aside class="w-64 shrink-0 bg-surface-panel border-r border-outline flex flex-col justify-between py-4 px-3">
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-3 px-2 py-1">
+            <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 14V10M8 17V7M12 19V5M16 16V8M20 13V11" stroke="#151515" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface-panel tracking-tight">PUNO MUSICLAB</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Conservatorio Digital</span>
+            </div>
+          </div>
+
+          <nav aria-label="Menú principal">
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-1">
+              <li><a href="../dashboard/PanelPrincipal.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span><span class="font-body text-body-sm">Panel principal</span></a></li>
+              <li><a href="../instruments/GestionInstrumentos.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">piano</span><span class="font-body text-body-sm">Instrumentos</span></a></li>
+              <li><a href="../courses/GestionCursos.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">library_music</span><span class="font-body text-body-sm">Cursos</span></a></li>
+              <li><a href="../courses/EditorLecciones.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu_book</span><span class="font-body text-body-sm">Lecciones</span></a></li>
+              <li><a href="../classroom/AulaPrincipal.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">spatial_audio_off</span><span class="font-body text-body-sm">Aula de Música</span></a></li>
+              <li><a href="../culture/InicioCulturaMusical.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">public</span><span class="font-body text-body-sm">Cultura Musical</span></a></li>
+              <li><a href="../students/GestionEstudiantes.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span><span class="font-body text-body-sm">Estudiantes</span></a></li>
+              <li>
+                <a href="../assessments/PanelEvaluaciones.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+                  <span class="flex items-center gap-3"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">assignment_turned_in</span><span class="font-body text-body-sm">Evaluaciones</span></span>
+                  <span class="font-mono text-mono-sm text-primary bg-primary-muted px-1.5 py-0.5 rounded-sm tabular-nums">19</span>
+                </a>
+              </li>
+              <li><a href="../ai/InicioAsistenteIA.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_awesome</span><span class="font-body text-body-sm">Asistente IA</span></a></li>
+              <li><a href="../media/BibliotecaMultimediaPrincipal.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">perm_media</span><span class="font-body text-body-sm">Biblioteca Multimedia</span></a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-t border-outline">
+          <ul class="flex flex-col gap-1">
+                        <li><a href="../offline/CentroOffline.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">offline_pin</span><span class="font-body text-body-sm">Funcionamiento Offline</span></a></li>
+<li>
+              <a href="PanelAdministracion.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary">
+                <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+                <span class="font-label text-label-lg">Administración</span>
+              </a>
+            </li>
+            <li><a href="ConfiguracionGeneral.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span><span class="font-body text-body-sm">Configuración</span></a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Content Area -->
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Top Bar -->
+        <header class="h-16 bg-surface-panel border-b border-outline px-gutter-xl flex items-center justify-between gap-gutter-lg shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface whitespace-nowrap">Administración y Configuración</h1>
+            <span class="text-outline" aria-hidden="true">/</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Licencias y activación</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-64 xl:w-80 bg-surface border border-outline rounded focus-within:border-primary">
+              <span class="material-symbols-outlined text-on-surface-muted text-headline-md pl-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-global" type="search" aria-label="Buscar en Puno MusicLab" placeholder="Buscar cursos, alumnos..." class="w-full bg-transparent border-0 text-body-sm text-on-surface placeholder-on-surface-muted focus:ring-0 py-1.5 px-2.5">
+              <span data-design-text-token="mono-sm" class="pr-3 font-mono text-mono-sm text-on-surface-muted shrink-0">Ctrl+K</span>
+            </form>
+
+            <div class="relative">
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notificaciones: 4 sin leer" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+              </button>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary tabular-nums border border-surface-panel">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">4</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3 pl-gutter-md border-l border-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlfzz7G37WgstqT5nGAB6o5foVH0xP1e9cbieSQCCMbaFZpk593kZ-NOp5vKtr3HnIGceefW-bxVfuUVeSktek97F2G6b5MqNAmAxuQPaUJBItqBZqtMm53NZ979KQJJ7B_FJQeLvVeYAwesRPhiFSvwSiAHss8LqvouOLpaatUd39k-LBdIiVfO75SET1j0qAE3FAKnthqacFVJ5MjYPdTzjT1QoJHrT5ySdlaNaaO8IHH7XuKR8" alt="Carlos Mamani" class="w-9 h-9 rounded-full object-cover border border-outline shrink-0">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface whitespace-nowrap">Carlos Mamani</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted whitespace-nowrap">Rol activo: Docente</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-muted text-headline-md" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-md">
+
+          <!-- Sub-navigation Strip -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <nav aria-label="Secciones de administración y configuración" class="flex items-center gap-1 bg-surface-panel border border-outline rounded-lg p-1.5">
+              <a href="PanelAdministracion.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Panel</a>
+              <a href="GestionUsuarios.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Usuarios</a>
+              <a href="RolesPermisos.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Roles y Permisos</a>
+              <a href="ConfiguracionGeneral.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Configuración</a>
+              <a href="GestionInstituciones.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Instituciones</a>
+              <a href="LicenciasActivacion.html" aria-current="page" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">Licencias</a>
+              <a href="InformacionSoporte.html" class="px-3 py-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated font-label text-label-sm whitespace-nowrap">Información</a>
+            </nav>
+
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-panel border border-outline shrink-0">
+              <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">info</span>
+              <span class="font-label text-label-sm text-on-surface whitespace-nowrap">Datos de demostración</span>
+            </div>
+          </div>
+
+          <!-- Active License Summary + Key Entry -->
+          <div class="grid grid-cols-12 gap-gutter-lg">
+            <section class="col-span-7 bg-surface-panel border border-outline rounded-lg p-gutter-lg flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-outline pb-2.5">
+                <h2 class="font-headline text-title-md text-on-surface">Licencia actual (Demostración)</h2>
+                <span class="font-label text-label-sm px-2.5 py-0.5 rounded bg-success/15 text-success">Activa (Demo)</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 text-body-sm">
+                <div class="bg-surface border border-outline rounded p-2.5">
+                  <span class="font-label text-label-sm text-on-surface-muted block">Edición</span>
+                  <span class="font-label text-primary">Institucional</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-2.5">
+                  <span class="font-label text-label-sm text-on-surface-muted block">Tipo de licencia</span>
+                  <span class="font-label text-on-surface">Ejemplo demostrativo</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-2.5">
+                  <span class="font-label text-label-sm text-on-surface-muted block">ID de licencia</span>
+                  <span class="font-mono text-mono-sm text-on-surface">PML-DEMO-****-4821</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-2.5">
+                  <span class="font-label text-label-sm text-on-surface-muted block">Activación</span>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums">12 Oct 2026</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-2.5">
+                  <span class="font-label text-label-sm text-on-surface-muted block">Vencimiento</span>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums">12 Oct 2027</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-2.5">
+                  <span class="font-label text-label-sm text-on-surface-muted block">Dispositivos</span>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums">4 de 15 equipos</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="col-span-5 bg-surface-panel border border-outline rounded-lg p-gutter-lg flex flex-col gap-3">
+              <h2 class="font-headline text-title-md text-on-surface border-b border-outline pb-2.5">Activar nueva licencia</h2>
+              <div class="flex flex-col gap-1">
+                <label for="clave-licencia" class="font-label text-label-sm text-on-surface-muted">Clave de activación (formato de ejemplo)</label>
+                <input id="clave-licencia" type="text" placeholder="PML-XXXX-XXXX-XXXX" class="bg-surface border border-outline rounded px-3 py-2 font-mono text-mono-sm text-on-surface placeholder-on-surface-muted focus:border-primary focus:ring-0">
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">key</span>
+                Activar licencia
+              </button>
+              <span class="font-body text-body-sm text-on-surface-muted mt-auto">Soporte de licencias: soporte@punomusiclab.edu.pe</span>
+            </section>
+          </div>
+
+          <!-- 3 Modalities: Individual, Profesional, Institucional -->
+          <div class="grid grid-cols-3 gap-gutter-lg flex-1 min-h-0">
+            <section class="bg-surface-panel border border-outline rounded-lg p-gutter-lg flex flex-col gap-2.5">
+              <div class="flex items-center justify-between border-b border-outline pb-2">
+                <h3 class="font-headline text-title-md text-on-surface">Individual</h3>
+                <span class="font-label text-label-sm text-on-surface-muted">1 equipo</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">Para docentes independientes o práctica personal sin conexión.</p>
+              <ul class="flex flex-col gap-1.5 text-body-sm text-on-surface-muted pt-1">
+                <li>• 1 dispositivo autorizado</li>
+                <li>• Cursos, Aula de Música y Cultura Musical</li>
+                <li>• Exportación e importación .pmcourse</li>
+              </ul>
+            </section>
+
+            <section class="bg-surface-panel border border-outline rounded-lg p-gutter-lg flex flex-col gap-2.5">
+              <div class="flex items-center justify-between border-b border-outline pb-2">
+                <h3 class="font-headline text-title-md text-on-surface">Profesional</h3>
+                <span class="font-label text-label-sm text-on-surface-muted">Hasta 5 equipos</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">Para academias pequeñas y talleres musicales regionales.</p>
+              <ul class="flex flex-col gap-1.5 text-body-sm text-on-surface-muted pt-1">
+                <li>• Hasta 5 dispositivos autorizados</li>
+                <li>• Gestión de estudiantes y evaluaciones</li>
+                <li>• Transferencia .pmlprogress y copias locales</li>
+              </ul>
+            </section>
+
+            <section class="bg-surface-panel border border-primary/60 rounded-lg p-gutter-lg flex flex-col gap-2.5">
+              <div class="flex items-center justify-between border-b border-outline pb-2">
+                <h3 class="font-headline text-title-md text-primary">Institucional</h3>
+                <span class="font-label text-label-sm px-2 py-0.5 rounded bg-primary-muted text-primary">Actual (Demo)</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">Para conservatorios, colegios y centros culturales de música.</p>
+              <ul class="flex flex-col gap-1.5 text-body-sm text-on-surface pt-1">
+                <li>• Hasta 15 dispositivos autorizados</li>
+                <li>• Roles completos (Admin, Docente, Estudiante)</li>
+                <li>• Soporte técnico dedicado y gestión multi-grupo</li>
+              </ul>
+            </section>
+          </div>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

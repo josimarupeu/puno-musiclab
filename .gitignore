@@ -1,0 +1,36 @@
+# Puno MusicLab — repositorio raíz
+
+# Referencia Java: repositorio independiente (clon de terceros), se excluye por completo
+crud-persona-spring/
+
+# IDE
+.idea/
+
+# Dependencias y compilados
+node_modules/
+dist/
+dist-electron/
+release/
+
+# Bases de datos y respaldos locales
+*.db
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.pmlbak
+
+# Variables de entorno (se conserva solo el ejemplo)
+.env*
+!.env.example
+
+# Resultados de pruebas
+test-results/
+playwright-report/
+**/tests/visual/__actual__/
+**/tests/visual/__diff__/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

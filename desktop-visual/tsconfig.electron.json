@@ -1,0 +1,27 @@
+{
+  // TypeScript del backend del proceso principal (SQLite) y de sus pruebas.
+  // El frontend sigue usando tsconfig.json sin cambios de opciones.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "electron/backend/**/*.ts",
+    "src/shared/**/*.ts",
+    "src/core/database/sqliteRepository.ts",
+    "src/core/database/normalizeSnapshot.ts",
+    "src/core/database/reconcile.ts",
+    "tests/db/**/*.ts"
+  ]
+}

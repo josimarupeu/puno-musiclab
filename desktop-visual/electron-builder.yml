@@ -1,0 +1,25 @@
+# Empaquetado de Puno MusicLab (etapa 0: solo carpeta sin instalador, --dir)
+appId: org.punomusiclab.desktop
+productName: Puno MusicLab
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - "!dist-electron/**/*.map"
+  - electron/main.mjs
+  - electron/preload.cjs
+  - package.json
+  # La interfaz ya va compilada en dist/: no se empaqueta node_modules…
+  - "!node_modules/**/*"
+  # …salvo los archivos de ejecución de better-sqlite3-multiple-ciphers (etapa 4: SQLite con cifrado; sin fuentes C++ ni otras plataformas)
+  - node_modules/better-sqlite3-multiple-ciphers/package.json
+  - node_modules/better-sqlite3-multiple-ciphers/lib/**/*
+  - node_modules/better-sqlite3-multiple-ciphers/prebuilds/win32-x64.node
+asar: true
+# Los binarios nativos no pueden cargarse desde dentro del asar
+asarUnpack:
+  - node_modules/better-sqlite3-multiple-ciphers/prebuilds/*.node
+npmRebuild: false
+win:
+  target: dir

@@ -1,0 +1,18 @@
+# Normalización automática de texto; no se fuerza LF ni CRLF
+* text=auto
+
+# Binarios
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.db binary
+*.sqlite binary
