@@ -1,4 +1,4 @@
-export { PanelCard } from './PanelCard';
-export { SectionHeader } from './SectionHeader';
-export { MetricTile } from './MetricTile';
-export { StatusTag } from './StatusTag';
+export { JyhhPanelCard } from './JyhhPanelCard';
+export { JyhhSectionHeader } from './JyhhSectionHeader';
+export { JyhhMetricTile } from './JyhhMetricTile';
+export { JyhhStatusTag } from './JyhhStatusTag';

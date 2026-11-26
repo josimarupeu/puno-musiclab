@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 await build({
-  entryPoints: [path.join(ROOT, 'backend', 'index.ts')],
+  entryPoints: [path.join(ROOT, 'backend', 'JyhhAplicacion.ts')],
   outfile: path.join(ROOT, 'dist-electron', 'backend.mjs'),
   bundle: true,
   platform: 'node',

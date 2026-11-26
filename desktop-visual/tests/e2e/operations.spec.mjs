@@ -124,8 +124,8 @@ async function electronState(page) {
 }
 
 test('inventario: el recorrido cubre las 27 operaciones del store', () => {
-  const store = fs.readFileSync(path.join(ROOT, 'frontend', 'shared', 'commands.ts'), 'utf8');
-  const block = store.slice(store.indexOf('export const STORE_OPERATIONS'), store.indexOf('] as const;'));
+  const store = fs.readFileSync(path.join(ROOT, 'frontend', 'shared', 'JyhhCommands.ts'), 'utf8');
+  const block = store.slice(store.indexOf('export const JYHH_STORE_OPERATIONS'), store.indexOf('] as const;'));
   const listed = [...block.matchAll(/'(\w+)',/g)].map((m) => m[1]);
   expect(listed.length).toBe(27);
   for (const op of listed) expect(STORE_OPERATIONS.has(op), op).toBe(true);

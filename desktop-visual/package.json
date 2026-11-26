@@ -5,7 +5,7 @@
   "productName": "Puno MusicLab",
   "description": "Plataforma educativa musical offline-first para instrumentos tradicionales y cultura musical de Puno.",
   "type": "module",
-  "main": "backend/main.mjs",
+  "main": "backend/JyhhMain.mjs",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",

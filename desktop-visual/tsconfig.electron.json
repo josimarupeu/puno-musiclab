@@ -19,9 +19,9 @@
   "include": [
     "backend/**/*.ts",
     "frontend/shared/**/*.ts",
-    "frontend/core/database/sqliteRepository.ts",
-    "frontend/core/database/normalizeSnapshot.ts",
-    "frontend/core/database/reconcile.ts",
+    "frontend/core/database/JyhhSqliteRepository.ts",
+    "frontend/core/database/JyhhNormalizeSnapshot.ts",
+    "frontend/core/database/JyhhReconcile.ts",
     "tests/db/**/*.ts"
   ]
 }

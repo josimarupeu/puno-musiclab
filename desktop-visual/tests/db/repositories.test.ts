@@ -1,22 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLLECTIONS, type CollectionName } from '../../frontend/shared/ipc.ts';
-import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
-import { createContext } from '../../backend/services/context.ts';
-import { DEFINITIONS } from '../../backend/repositories/definitions.ts';
+import { JYHH_COLLECTIONS, type JyhhCollectionName } from '../../frontend/shared/JyhhIpc.ts';
+import { jyhhInitialSnapshot } from '../../frontend/core/database/JyhhNormalizeSnapshot.ts';
+import { jyhhCreateContext } from '../../backend/service/JyhhContext.ts';
+import { JYHH_DEFINITIONS } from '../../backend/model/JyhhDefinitions.ts';
 import { clone, count, freshDb } from './helpers.ts';
 
-const seeds = initialSnapshot();
+const seeds = jyhhInitialSnapshot();
 
 function ctxFresh() {
   const { db, paths } = freshDb();
-  return createContext(db, paths, 'test');
+  return jyhhCreateContext(db, paths, 'test');
 }
 
 test('cada definición coincide con las columnas de su tabla (NOT NULL incluido)', () => {
   const ctx = ctxFresh();
-  for (const c of COLLECTIONS) {
-    const def = DEFINITIONS[c];
+  for (const c of JYHH_COLLECTIONS) {
+    const def = JYHH_DEFINITIONS[c];
     const info = ctx.db.pragma(`table_info(${def.table})`) as Array<{ name: string; notnull: number; pk: number }>;
     for (const f of def.fields) {
       const col = info.find((i) => i.name === f.column);
@@ -31,7 +31,7 @@ test('CRUD de las 16 colecciones: alta, lectura idéntica, cambio, borrado lógi
   const ctx = ctxFresh();
   const now = '2026-11-24T00:00:00.000Z';
   ctx.db.pragma('foreign_keys = OFF');
-  for (const c of COLLECTIONS) {
+  for (const c of JYHH_COLLECTIONS) {
     const repo = ctx.repos[c] as unknown as {
       upsert(e: unknown, now: string, p?: number): number;
       listActive(): unknown[];
@@ -41,13 +41,13 @@ test('CRUD de las 16 colecciones: alta, lectura idéntica, cambio, borrado lógi
       countActive(): number;
       countAll(): number;
     };
-    const items = clone((seeds as unknown as Record<CollectionName, Array<Record<string, unknown>>>)[c]);
+    const items = clone((seeds as unknown as Record<JyhhCollectionName, Array<Record<string, unknown>>>)[c]);
     assert.ok(items.length >= 2, `${c} tiene datos iniciales`);
     items.forEach((it, i) => repo.upsert(it, now, i));
     assert.deepEqual(repo.listActive(), items, `${c}: ida y vuelta idéntica`);
 
     const first = clone(items[0]);
-    const textField = DEFINITIONS[c].fields.find((f) => f.kind === 'text' && f.required && f.key !== 'id' && !f.key.includes('.'))!;
+    const textField = JYHH_DEFINITIONS[c].fields.find((f) => f.kind === 'text' && f.required && f.key !== 'id' && !f.key.includes('.'))!;
     first[textField.key] = `${String(first[textField.key])} (editado)`;
     repo.upsert(first, now);
     assert.deepEqual(repo.getById(String(first.id))!.entity, first, `${c}: actualización`);

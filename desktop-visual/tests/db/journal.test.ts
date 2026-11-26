@@ -2,100 +2,100 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ChangeBatch, DbResult, JournalEntryInput, PersistedSnapshot } from '../../frontend/shared/ipc.ts';
-import type { CommandEnvelope, CommandResult, DomainCommand } from '../../frontend/shared/commands.ts';
-import type { Instrument } from '../../frontend/types/musiclab.ts';
-import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
-import { SqlitePersistenceAdapter, type PersistenceEvent } from '../../frontend/core/database/sqliteRepository.ts';
-import { openDatabase } from '../../backend/database/connection.ts';
-import { createContext, type DbContext } from '../../backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
-import { loadSnapshot } from '../../backend/services/snapshotService.ts';
-import { HANDLERS } from '../../backend/domain/handlers.ts';
-import { toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
-import { validateBatch } from '../../backend/validators/requests.ts';
-import { validateCommand } from '../../backend/validators/commands.ts';
-import { PendingJournal, type JournalEntry } from '../../backend/journal/pendingJournal.ts';
-import { JournalService } from '../../backend/journal/journalService.ts';
+import type { JyhhChangeBatch, JyhhDbResult, JyhhJournalEntryInput, JyhhPersistedSnapshot } from '../../frontend/shared/JyhhIpc.ts';
+import type { JyhhCommandEnvelope, JyhhCommandResult, JyhhDomainCommand } from '../../frontend/shared/JyhhCommands.ts';
+import type { JyhhInstrument } from '../../frontend/types/JyhhMusiclab.ts';
+import { jyhhInitialSnapshot } from '../../frontend/core/database/JyhhNormalizeSnapshot.ts';
+import { JyhhSqlitePersistenceAdapter, type JyhhPersistenceEvent } from '../../frontend/core/database/JyhhSqliteRepository.ts';
+import { jyhhOpenDatabase } from '../../backend/repository/JyhhConnection.ts';
+import { jyhhCreateContext, type JyhhDbContext } from '../../backend/service/JyhhContext.ts';
+import { jyhhSeedDemoIfEmpty } from '../../backend/seeder/JyhhSeedService.ts';
+import { jyhhLoadSnapshot } from '../../backend/service/JyhhSnapshotService.ts';
+import { JYHH_HANDLERS } from '../../backend/service/JyhhHandlers.ts';
+import { jyhhToDbError } from '../../backend/controller/JyhhRegisterDatabaseIpc.ts';
+import { jyhhValidateBatch } from '../../backend/model/JyhhRequests.ts';
+import { jyhhValidateCommand } from '../../backend/model/JyhhCommands.ts';
+import { JyhhPendingJournal, type JyhhJournalEntry } from '../../backend/service/JyhhPendingJournal.ts';
+import { JyhhJournalService } from '../../backend/service/JyhhJournalService.ts';
 import { clone, freshDb, tempDir, TEST_ACTOR } from './helpers.ts';
 
 const classify = (err: unknown) => {
-  const code = toDbError(err).code;
+  const code = jyhhToDbError(err).code;
   return code === 'CONSTRAINT' || code === 'VALIDATION' ? ('permanent' as const) : ('transient' as const);
 };
 
 function setup() {
   const { db, paths } = freshDb();
-  const ctx = createContext(db, paths, 'test', { failNextWrites: 0, failImportAfterInsert: false, failResetAfterDelete: false });
-  seedDemoIfEmpty(ctx);
-  const journal = new PendingJournal(path.join(paths.root, 'journal'));
+  const ctx = jyhhCreateContext(db, paths, 'test', { failNextWrites: 0, failImportAfterInsert: false, failResetAfterDelete: false });
+  jyhhSeedDemoIfEmpty(ctx);
+  const journal = new JyhhPendingJournal(path.join(paths.root, 'journal'));
   const report = journal.load();
-  return { ctx, journal, report, service: new JournalService(ctx, journal, HANDLERS, classify) };
+  return { ctx, journal, report, service: new JyhhJournalService(ctx, journal, JYHH_HANDLERS, classify) };
 }
 
-function restart(ctx: DbContext, journalDir: string) {
+function restart(ctx: JyhhDbContext, journalDir: string) {
   ctx.db.close();
-  const ctx2 = createContext(openDatabase(ctx.paths.dbFile), ctx.paths, 'test', { failNextWrites: 0, failImportAfterInsert: false, failResetAfterDelete: false });
-  const journal = new PendingJournal(journalDir);
+  const ctx2 = jyhhCreateContext(jyhhOpenDatabase(ctx.paths.dbFile), ctx.paths, 'test', { failNextWrites: 0, failImportAfterInsert: false, failResetAfterDelete: false });
+  const journal = new JyhhPendingJournal(journalDir);
   const report = journal.load();
-  return { ctx: ctx2, journal, report, service: new JournalService(ctx2, journal, HANDLERS, classify) };
+  return { ctx: ctx2, journal, report, service: new JyhhJournalService(ctx2, journal, JYHH_HANDLERS, classify) };
 }
 
 let n = 0;
-function addCommand(name: string): { env: CommandEnvelope; instrument: Instrument } {
+function addCommand(name: string): { env: JyhhCommandEnvelope; instrument: JyhhInstrument } {
   n += 1;
-  const base = clone(initialSnapshot().instruments[0]) as Instrument;
+  const base = clone(jyhhInitialSnapshot().instruments[0]) as JyhhInstrument;
   delete base.archived;
   const instrument = { ...base, id: `inst-diario-${n}`, name, code: 'INST-013' };
-  const command: DomainCommand = { type: 'instruments.add', payload: { instrument, activityId: `act-diario-${n}` } };
-  return { env: validateCommand({ sessionId: 'sesion-diario-1', seq: n, commandId: `cmd-diario-${n}-${Date.now()}`, command }), instrument };
+  const command: JyhhDomainCommand = { type: 'instruments.add', payload: { instrument, activityId: `act-diario-${n}` } };
+  return { env: jyhhValidateCommand({ sessionId: 'sesion-diario-1', seq: n, commandId: `cmd-diario-${n}-${Date.now()}`, command }), instrument };
 }
-const countName = (ctx: DbContext, name: string) =>
+const countName = (ctx: JyhhDbContext, name: string) =>
   (ctx.db.prepare('select count(*) n from instruments where name = ?').get(name) as { n: number }).n;
-const entry = (id: string): JournalEntry => ({ id, kind: 'command', sessionId: 's', createdAt: new Date().toISOString(), attempts: 0 });
+const entry = (id: string): JyhhJournalEntry => ({ id, kind: 'command', sessionId: 's', createdAt: new Date().toISOString(), attempts: 0 });
 
 test('archivo: añadir y borrar es duradero (otra instancia lo lee igual) y no duplica por id', () => {
   const dir = tempDir();
-  const j = new PendingJournal(dir);
+  const j = new JyhhPendingJournal(dir);
   j.load();
   j.add(entry('a'));
   j.add(entry('b'));
   j.add(entry('a'));
-  assert.deepEqual(new PendingJournal(dir).list().map((e) => e.id), ['a', 'b']);
+  assert.deepEqual(new JyhhPendingJournal(dir).list().map((e) => e.id), ['a', 'b']);
   j.remove(['a']);
-  assert.deepEqual(new PendingJournal(dir).list().map((e) => e.id), ['b']);
+  assert.deepEqual(new JyhhPendingJournal(dir).list().map((e) => e.id), ['b']);
   assert.ok(fs.existsSync(`${j.file}.prev`), 'se conserva la versión anterior');
   assert.equal(fs.existsSync(`${j.file}.tmp`), false, 'no quedan temporales');
 });
 
 test('corrupción: archivo actual truncado → se recupera la versión anterior, se guarda copia y la anterior queda intacta', () => {
   const dir = tempDir();
-  const j = new PendingJournal(dir);
+  const j = new JyhhPendingJournal(dir);
   j.load();
   j.add(entry('a'));
   j.add(entry('b'));
   const prevBefore = fs.readFileSync(`${j.file}.prev`);
   const actual = fs.readFileSync(j.file, 'utf8');
   fs.writeFileSync(j.file, actual.slice(0, Math.floor(actual.length / 2)));
-  const j2 = new PendingJournal(dir);
+  const j2 = new JyhhPendingJournal(dir);
   const report = j2.load();
   assert.equal(report.source, 'anterior');
   assert.deepEqual(j2.list().map((e) => e.id), ['a']);
   assert.equal(report.corruptCopies.length, 1);
   assert.ok(fs.existsSync(report.corruptCopies[0]), 'copia del dañado conservada');
   assert.deepEqual(fs.readFileSync(`${j.file}.prev`), prevBefore, 'la versión anterior válida no se pisó');
-  assert.deepEqual(new PendingJournal(dir).list().map((e) => e.id), ['a'], 'el actual quedó reescrito y válido');
+  assert.deepEqual(new JyhhPendingJournal(dir).list().map((e) => e.id), ['a'], 'el actual quedó reescrito y válido');
 });
 
 test('corrupción: suma de comprobación alterada → se detecta (no se usa contenido manipulado)', () => {
   const dir = tempDir();
-  const j = new PendingJournal(dir);
+  const j = new JyhhPendingJournal(dir);
   j.load();
   j.add(entry('a'));
   const doc = JSON.parse(fs.readFileSync(j.file, 'utf8'));
   doc.entries.push(entry('inyectada'));
   fs.writeFileSync(j.file, JSON.stringify(doc));
-  const j2 = new PendingJournal(dir);
+  const j2 = new JyhhPendingJournal(dir);
   const report = j2.load();
   assert.equal(report.corruptCopies.length, 1);
   assert.equal(j2.list().some((e) => e.id === 'inyectada'), false);
@@ -103,13 +103,13 @@ test('corrupción: suma de comprobación alterada → se detecta (no se usa cont
 
 test('corrupción total (actual y anterior dañados) → se avisa, se conservan copias y nada se borra', () => {
   const dir = tempDir();
-  const j = new PendingJournal(dir);
+  const j = new JyhhPendingJournal(dir);
   j.load();
   j.add(entry('a'));
   j.add(entry('b'));
   fs.writeFileSync(j.file, '{dañado');
   fs.writeFileSync(`${j.file}.prev`, 'tampoco');
-  const j2 = new PendingJournal(dir);
+  const j2 = new JyhhPendingJournal(dir);
   const report = j2.load();
   assert.equal(report.unrecoverable, true);
   assert.equal(report.corruptCopies.length, 2);
@@ -118,12 +118,12 @@ test('corrupción total (actual y anterior dañados) → se avisa, se conservan 
 
 test('caída durante el renombrado: falta el actual pero el temporal está completo → se recupera del temporal', () => {
   const dir = tempDir();
-  const j = new PendingJournal(dir);
+  const j = new JyhhPendingJournal(dir);
   j.load();
   j.add(entry('a'));
   j.add(entry('b'));
   fs.renameSync(j.file, `${j.file}.tmp`);
-  const j2 = new PendingJournal(dir);
+  const j2 = new JyhhPendingJournal(dir);
   const report = j2.load();
   assert.equal(report.source, 'temporal');
   assert.deepEqual(j2.list().map((e) => e.id), ['a', 'b']);
@@ -147,7 +147,7 @@ test('si el DIARIO no se puede escribir, no se toca SQLite (nunca se guarda algo
   const { ctx, journal, service } = setup();
   const { env } = addCommand('Sin diario');
   journal.failNextWrites = 1;
-  assert.throws(() => service.submitCommand(env, TEST_ACTOR), (e: unknown) => toDbError(e).code === 'IO' && /diario/.test(toDbError(e).message));
+  assert.throws(() => service.submitCommand(env, TEST_ACTOR), (e: unknown) => jyhhToDbError(e).code === 'IO' && /diario/.test(jyhhToDbError(e).message));
   assert.equal(countName(ctx, 'Sin diario'), 0);
   ctx.db.close();
 });
@@ -160,7 +160,7 @@ test('orden: lo pendiente más antiguo se aplica antes que lo nuevo; se borra de
   assert.throws(() => service.submitCommand(a.env, TEST_ACTOR));
   service.submitCommand(b.env, TEST_ACTOR);
   assert.equal(journal.size(), 0);
-  const ids = loadSnapshot(ctx).instruments.map((i) => i.id);
+  const ids = jyhhLoadSnapshot(ctx).instruments.map((i) => i.id);
   assert.ok(ids.indexOf(b.instrument.id) < ids.indexOf(a.instrument.id), 'Segundo quedó más arriba: se aplicó después');
   ctx.db.close();
 });
@@ -213,8 +213,8 @@ test('reinicio con la escritura AÚN fallando → sigue pendiente (no se pierde)
 
 test('operación de una sesión anterior que ya no puede aplicarse → se aparta en rejected-operations.json (no se descarta)', () => {
   const s1 = setup();
-  const lesson = { ...clone(initialSnapshot().lessons[0]), id: 'lec-huerfana', courseId: 'curso-inexistente' };
-  const batch = validateBatch({ sessionId: 'sesion-vieja-1', seq: 1, upserts: { lessons: [lesson] } });
+  const lesson = { ...clone(jyhhInitialSnapshot().lessons[0]), id: 'lec-huerfana', courseId: 'curso-inexistente' };
+  const batch = jyhhValidateBatch({ sessionId: 'sesion-vieja-1', seq: 1, upserts: { lessons: [lesson] } });
   s1.journal.add({ actorUserId: TEST_ACTOR.userId, id: 'sesion-vieja-1#1', kind: 'batch', sessionId: 'sesion-vieja-1', createdAt: new Date().toISOString(), attempts: 0, batch });
   const s2 = restart(s1.ctx, s1.journal.dir);
   const summary = s2.service.recoverFor(TEST_ACTOR, s2.report);
@@ -229,49 +229,49 @@ test('operación de una sesión anterior que ya no puede aplicarse → se aparta
 
 test('lotes registrados solo en el diario quedan absorbidos por el lote real posterior de la misma sesión', () => {
   const { ctx, journal, service } = setup();
-  const base = loadSnapshot(ctx);
+  const base = jyhhLoadSnapshot(ctx);
   const c1 = { ...clone(base.courses[0]), title: 'Paso 1' };
   const c2 = { ...clone(base.courses[0]), title: 'Paso 2' };
-  service.journalOnly({ kind: 'batch', batch: validateBatch({ sessionId: 'sesion-diario-2', seq: 1, upserts: { courses: [c1] } }) }, TEST_ACTOR);
-  service.journalOnly({ kind: 'batch', batch: validateBatch({ sessionId: 'sesion-diario-2', seq: 1, upserts: { courses: [c2] } }) }, TEST_ACTOR);
+  service.journalOnly({ kind: 'batch', batch: jyhhValidateBatch({ sessionId: 'sesion-diario-2', seq: 1, upserts: { courses: [c1] } }) }, TEST_ACTOR);
+  service.journalOnly({ kind: 'batch', batch: jyhhValidateBatch({ sessionId: 'sesion-diario-2', seq: 1, upserts: { courses: [c2] } }) }, TEST_ACTOR);
   assert.equal(journal.size(), 2);
-  service.submitBatch(validateBatch({ sessionId: 'sesion-diario-2', seq: 5, upserts: { courses: [c2] } }), TEST_ACTOR);
+  service.submitBatch(jyhhValidateBatch({ sessionId: 'sesion-diario-2', seq: 5, upserts: { courses: [c2] } }), TEST_ACTOR);
   assert.equal(journal.size(), 0);
-  assert.equal(loadSnapshot(ctx).courses[0].title, 'Paso 2');
+  assert.equal(jyhhLoadSnapshot(ctx).courses[0].title, 'Paso 2');
   ctx.db.close();
 });
 
 test('adaptador: mientras las escrituras fallan, cada operación nueva se registra en el diario (no queda solo en memoria)', async () => {
   const { ctx, journal, service } = setup();
-  const events: PersistenceEvent[] = [];
-  const journaled: JournalEntryInput[] = [];
+  const events: JyhhPersistenceEvent[] = [];
+  const journaled: JyhhJournalEntryInput[] = [];
   const transport = {
-    async applyChanges(batch: ChangeBatch) {
+    async applyChanges(batch: JyhhChangeBatch) {
       try {
-        return { ok: true as const, value: service.submitBatch(validateBatch(clone(batch)), TEST_ACTOR) };
+        return { ok: true as const, value: service.submitBatch(jyhhValidateBatch(clone(batch)), TEST_ACTOR) };
       } catch (err) {
-        return { ok: false as const, error: toDbError(err) };
+        return { ok: false as const, error: jyhhToDbError(err) };
       }
     },
-    async command(envelope: CommandEnvelope): Promise<DbResult<CommandResult>> {
+    async command(envelope: JyhhCommandEnvelope): Promise<JyhhDbResult<JyhhCommandResult>> {
       try {
-        return { ok: true, value: service.submitCommand(validateCommand(clone(envelope)), TEST_ACTOR) };
+        return { ok: true, value: service.submitCommand(jyhhValidateCommand(clone(envelope)), TEST_ACTOR) };
       } catch (err) {
-        return { ok: false, error: toDbError(err) };
+        return { ok: false, error: jyhhToDbError(err) };
       }
     },
-    async journal(input: JournalEntryInput) {
+    async journal(input: JyhhJournalEntryInput) {
       journaled.push(clone(input));
-      const pending = input.kind === 'command' ? service.journalOnly(input, TEST_ACTOR) : service.journalOnly({ kind: 'batch', batch: validateBatch(input.batch) }, TEST_ACTOR);
+      const pending = input.kind === 'command' ? service.journalOnly(input, TEST_ACTOR) : service.journalOnly({ kind: 'batch', batch: jyhhValidateBatch(input.batch) }, TEST_ACTOR);
       return { ok: true as const, value: { journaled: true as const, pending } };
     },
-    async resetDemo(): Promise<DbResult<PersistedSnapshot>> {
+    async resetDemo(): Promise<JyhhDbResult<JyhhPersistedSnapshot>> {
       return { ok: false, error: { code: 'INTERNAL', message: 'no usado' } };
     },
   };
   const timers: Array<() => void> = [];
-  let state = loadSnapshot(ctx);
-  const adapter = new SqlitePersistenceAdapter(transport, 'sesion-adaptador-diario', state, { setTimer: (fn) => (timers.push(fn), 1), clearTimer: () => undefined });
+  let state = jyhhLoadSnapshot(ctx);
+  const adapter = new JyhhSqlitePersistenceAdapter(transport, 'sesion-adaptador-diario', state, { setTimer: (fn) => (timers.push(fn), 1), clearTimer: () => undefined });
   adapter.onEvent((e) => events.push(e));
 
   ctx.hooks!.failNextWrites = 100;
@@ -297,7 +297,7 @@ test('adaptador: mientras las escrituras fallan, cada operación nueva se regist
   const s2 = restart(ctx, journal.dir);
   const summary = s2.service.recoverFor(TEST_ACTOR, s2.report);
   assert.deepEqual([summary.applied, summary.pending, summary.rejected], [3, 0, 0]);
-  const after = loadSnapshot(s2.ctx);
+  const after = jyhhLoadSnapshot(s2.ctx);
   assert.equal(after.instruments.filter((i) => i.name === 'Uno').length, 1);
   assert.equal(after.instruments.filter((i) => i.name === 'Dos').length, 1);
   assert.ok(after.notifications.every((x) => x.unread === false));

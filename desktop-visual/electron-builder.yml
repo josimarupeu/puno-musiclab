@@ -7,8 +7,8 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - "!dist-electron/**/*.map"
-  - backend/main.mjs
-  - backend/preload.cjs
+  - backend/JyhhMain.mjs
+  - backend/JyhhPreload.cjs
   - package.json
   # La interfaz ya va compilada en dist/: no se empaqueta node_modules…
   - "!node_modules/**/*"

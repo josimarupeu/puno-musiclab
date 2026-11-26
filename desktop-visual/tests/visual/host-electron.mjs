@@ -7,4 +7,4 @@ if (process.env.PML_USER_DATA_DIR) {
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-await import(pathToFileURL(path.resolve(here, '../../backend/main.mjs')).href);
+await import(pathToFileURL(path.resolve(here, '../../backend/JyhhMain.mjs')).href);

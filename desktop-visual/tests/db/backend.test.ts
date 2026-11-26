@@ -2,17 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createBackend } from '../../backend/index.ts';
-import { openDatabase } from '../../backend/database/connection.ts';
-import { buildPaths, ensureDirectories } from '../../backend/database/paths.ts';
-import { BackupService, sha256File } from '../../backend/services/backupService.ts';
-import { openWithRecovery, type RecoveryUi } from '../../backend/services/recoveryService.ts';
-import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
-import { createContext } from '../../backend/services/context.ts';
-import { loadSnapshot, applyChanges } from '../../backend/services/snapshotService.ts';
-import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
-import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
-import { migrate } from '../../backend/database/migrator.ts';
+import { jyhhCreateBackend } from '../../backend/JyhhAplicacion.ts';
+import { jyhhOpenDatabase } from '../../backend/repository/JyhhConnection.ts';
+import { jyhhBuildPaths, jyhhEnsureDirectories } from '../../backend/config/JyhhPaths.ts';
+import { JyhhBackupService, jyhhSha256File } from '../../backend/service/JyhhBackupService.ts';
+import { jyhhOpenWithRecovery, type JyhhRecoveryUi } from '../../backend/service/JyhhRecoveryService.ts';
+import { JYHH_MIGRATIONS } from '../../backend/repository/migraciones/index.ts';
+import { jyhhCreateContext } from '../../backend/service/JyhhContext.ts';
+import { jyhhLoadSnapshot, jyhhApplyChanges } from '../../backend/service/JyhhSnapshotService.ts';
+import { jyhhSeedDemoIfEmpty } from '../../backend/seeder/JyhhSeedService.ts';
+import { jyhhInitialSnapshot } from '../../frontend/core/database/JyhhNormalizeSnapshot.ts';
+import { jyhhMigrate } from '../../backend/repository/JyhhMigrator.ts';
 import { clone, tempDir, fakeSafeStorage } from './helpers.ts';
 
 function fakeElectron(root: string) {
@@ -40,7 +40,7 @@ async function startBackend(root: string, env: Record<string, string> = {}) {
   const prev = { ...process.env };
   Object.assign(process.env, env);
   try {
-    const backend = await createBackend({
+    const backend = await jyhhCreateBackend({
       app: f.app as never,
       ipcMain: f.ipcMain as never,
       dialog: f.dialog as never,
@@ -61,7 +61,7 @@ async function startBackend(root: string, env: Record<string, string> = {}) {
   }
 }
 
-const silentUi = (choice: 'restore' | 'new' | 'quit' | 'decline' = 'restore'): RecoveryUi & { calls: string[] } => {
+const silentUi = (choice: 'restore' | 'new' | 'quit' | 'decline' = 'restore'): JyhhRecoveryUi & { calls: string[] } => {
   const calls: string[] = [];
   return {
     calls,
@@ -80,12 +80,12 @@ const silentUi = (choice: 'restore' | 'new' | 'quit' | 'decline' = 'restore'): R
 };
 
 function seededPaths() {
-  const paths = buildPaths(tempDir(), 'test');
-  ensureDirectories(paths);
-  const db = openDatabase(paths.dbFile);
-  migrate(db, MIGRATIONS);
-  const ctx = createContext(db, paths, 'test');
-  seedDemoIfEmpty(ctx);
+  const paths = jyhhBuildPaths(tempDir(), 'test');
+  jyhhEnsureDirectories(paths);
+  const db = jyhhOpenDatabase(paths.dbFile);
+  jyhhMigrate(db, JYHH_MIGRATIONS);
+  const ctx = jyhhCreateContext(db, paths, 'test');
+  jyhhSeedDemoIfEmpty(ctx);
   return { paths, ctx };
 }
 
@@ -107,37 +107,37 @@ test('createBackend en una carpeta vacía: crea la base, migra y queda lista (si
 test('createBackend: cierre con cambios → copia "close" verificada; reabrir conserva los datos', async () => {
   const root = tempDir();
   const first = (await startBackend(root)).backend!;
-  seedDemoIfEmpty(first.ctx);
-  const course = { ...clone(initialSnapshot().courses[0]), title: 'Persistente' };
-  applyChanges(first.ctx, { sessionId: 's', seq: 1, upserts: { courses: [course] }, deletes: {}, order: {} });
+  jyhhSeedDemoIfEmpty(first.ctx);
+  const course = { ...clone(jyhhInitialSnapshot().courses[0]), title: 'Persistente' };
+  jyhhApplyChanges(first.ctx, { sessionId: 's', seq: 1, upserts: { courses: [course] }, deletes: {}, order: {} });
   first.shutdown();
   const closeBackups = first.ctx.backups.list().filter((b) => b.manifest.reason === 'close');
   assert.equal(closeBackups.length, 1);
   assert.ok(first.ctx.backups.verify(closeBackups[0]).ok);
 
   const second = (await startBackend(root)).backend!;
-  assert.equal(loadSnapshot(second.ctx).courses[0].title, 'Persistente');
+  assert.equal(jyhhLoadSnapshot(second.ctx).courses[0].title, 'Persistente');
   assert.ok(second.ctx.backups.list().some((b) => b.manifest.reason === 'close'));
   second.shutdown();
 });
 
 test('copias: verificación detecta archivos alterados, manifiesto falso y esquema más nuevo', () => {
   const { paths, ctx } = seededPaths();
-  const backups = new BackupService(paths, MIGRATIONS, 'test');
+  const backups = new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test');
   const info = backups.create(ctx.db, 'manual');
   assert.equal(backups.verify(info).ok, true);
-  assert.deepEqual(info.manifest.counts.instruments, initialSnapshot().instruments.length);
+  assert.deepEqual(info.manifest.counts.instruments, jyhhInitialSnapshot().instruments.length);
 
   const tampered = backups.create(ctx.db, 'manual');
   fs.appendFileSync(tampered.file, 'x');
   assert.match(backups.verify(tampered).reason ?? '', /SHA-256/);
 
   const newer = backups.create(ctx.db, 'manual');
-  const d = openDatabase(newer.file);
+  const d = jyhhOpenDatabase(newer.file);
   d.pragma('user_version = 9');
   d.close();
   const m = JSON.parse(fs.readFileSync(newer.manifestFile, 'utf8'));
-  m.sha256 = sha256File(newer.file);
+  m.sha256 = jyhhSha256File(newer.file);
   fs.writeFileSync(newer.manifestFile, JSON.stringify(m));
   const relisted = backups.list().find((b) => b.file === newer.file)!;
   assert.match(backups.verify(relisted).reason ?? '', /más nuevo/);
@@ -147,24 +147,24 @@ test('copias: verificación detecta archivos alterados, manifiesto falso y esque
 
 test('restauración segura: la base actual se conserva en replaced/ y la restaurada pasa quick_check', () => {
   const { paths, ctx } = seededPaths();
-  const backups = new BackupService(paths, MIGRATIONS, 'test');
+  const backups = new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test');
   const info = backups.create(ctx.db, 'manual');
-  const course = { ...clone(initialSnapshot().courses[0]), title: 'Después de la copia' };
-  applyChanges(ctx, { sessionId: 's', seq: 1, upserts: { courses: [course] }, deletes: {}, order: {} });
+  const course = { ...clone(jyhhInitialSnapshot().courses[0]), title: 'Después de la copia' };
+  jyhhApplyChanges(ctx, { sessionId: 's', seq: 1, upserts: { courses: [course] }, deletes: {}, order: {} });
   ctx.db.close();
   const { preservedIn } = backups.restore(info, 'replaced');
   assert.ok(preservedIn && fs.existsSync(path.join(preservedIn, 'puno-musiclab.sqlite')), 'base anterior conservada');
-  const reopened = createContext(openDatabase(paths.dbFile), paths, 'test');
-  assert.equal(loadSnapshot(reopened).courses[0].title, initialSnapshot().courses[0].title);
+  const reopened = jyhhCreateContext(jyhhOpenDatabase(paths.dbFile), paths, 'test');
+  assert.equal(jyhhLoadSnapshot(reopened).courses[0].title, jyhhInitialSnapshot().courses[0].title);
   reopened.db.close();
-  const kept = createContext(openDatabase(path.join(preservedIn!, 'puno-musiclab.sqlite'), { readonly: true }), paths, 'test');
-  assert.equal(loadSnapshot(kept).courses[0].title, 'Después de la copia');
+  const kept = jyhhCreateContext(jyhhOpenDatabase(path.join(preservedIn!, 'puno-musiclab.sqlite'), { readonly: true }), paths, 'test');
+  assert.equal(jyhhLoadSnapshot(kept).courses[0].title, 'Después de la copia');
   kept.db.close();
 });
 
 test('restauración: una copia inválida se rechaza ANTES de tocar la base actual', () => {
   const { paths, ctx } = seededPaths();
-  const backups = new BackupService(paths, MIGRATIONS, 'test');
+  const backups = new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test');
   const info = backups.create(ctx.db, 'manual');
   ctx.db.close();
   fs.appendFileSync(info.file, 'alterado');
@@ -175,20 +175,20 @@ test('restauración: una copia inválida se rechaza ANTES de tocar la base actua
 
 test('recuperación: base dañada + copia válida → se conserva la dañada y se restaura tras verificar', async () => {
   const { paths, ctx } = seededPaths();
-  new BackupService(paths, MIGRATIONS, 'test').create(ctx.db, 'manual');
+  new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test').create(ctx.db, 'manual');
   ctx.db.pragma('wal_checkpoint(TRUNCATE)');
   ctx.db.close();
   corrupt(paths.dbFile);
   const damagedBytes = fs.readFileSync(paths.dbFile);
   const ui = silentUi('restore');
-  const out = await openWithRecovery(paths, 'test', ui);
+  const out = await jyhhOpenWithRecovery(paths, 'test', ui);
   assert.ok(out.db, 'base restaurada abierta');
   assert.deepEqual(ui.calls, ['confirmRestoreCorrupt']);
   const preserved = fs.readdirSync(paths.corruptDir).map((d) => path.join(paths.corruptDir, d, 'puno-musiclab.sqlite'));
   assert.equal(preserved.length, 1);
   assert.deepEqual(fs.readFileSync(preserved[0]), damagedBytes, 'la base dañada se conservó intacta');
-  const restored = createContext(out.db!, paths, 'test');
-  assert.deepEqual(loadSnapshot(restored), initialSnapshot());
+  const restored = jyhhCreateContext(out.db!, paths, 'test');
+  assert.deepEqual(jyhhLoadSnapshot(restored), jyhhInitialSnapshot());
   out.db!.close();
 });
 
@@ -199,7 +199,7 @@ test('recuperación: base dañada SIN copia válida → se detiene, no crea base
   corrupt(paths.dbFile);
   const damagedBytes = fs.readFileSync(paths.dbFile);
   const ui = silentUi('restore');
-  const out = await openWithRecovery(paths, 'test', ui);
+  const out = await jyhhOpenWithRecovery(paths, 'test', ui);
   assert.equal(out.db, null);
   assert.ok(ui.calls.some((c) => c.startsWith('fatal:')));
   assert.equal(fs.existsSync(paths.dbFile), false, 'no se creó una base nueva en su lugar');
@@ -209,30 +209,30 @@ test('recuperación: base dañada SIN copia válida → se detiene, no crea base
 
 test('recuperación: si la persona rechaza restaurar, se detiene sin crear nada', async () => {
   const { paths, ctx } = seededPaths();
-  new BackupService(paths, MIGRATIONS, 'test').create(ctx.db, 'manual');
+  new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test').create(ctx.db, 'manual');
   ctx.db.close();
   corrupt(paths.dbFile);
-  const out = await openWithRecovery(paths, 'test', silentUi('decline'));
+  const out = await jyhhOpenWithRecovery(paths, 'test', silentUi('decline'));
   assert.equal(out.db, null);
   assert.equal(fs.existsSync(paths.dbFile), false);
 });
 
 test('falta la base pero hay copias: se pregunta (restaurar/nueva/salir) y se respeta la decisión', async () => {
   const { paths, ctx } = seededPaths();
-  new BackupService(paths, MIGRATIONS, 'test').create(ctx.db, 'manual');
+  new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test').create(ctx.db, 'manual');
   ctx.db.close();
   for (const f of [paths.dbFile, `${paths.dbFile}-wal`, `${paths.dbFile}-shm`]) if (fs.existsSync(f)) fs.renameSync(f, `${f}.apartado`);
-  const restore = await openWithRecovery(paths, 'test', silentUi('restore'));
-  assert.deepEqual(loadSnapshot(createContext(restore.db!, paths, 'test')), initialSnapshot());
+  const restore = await jyhhOpenWithRecovery(paths, 'test', silentUi('restore'));
+  assert.deepEqual(jyhhLoadSnapshot(jyhhCreateContext(restore.db!, paths, 'test')), jyhhInitialSnapshot());
   restore.db!.close();
 });
 
 test('createBackend: base de una versión más nueva → se detiene con aviso y NO modifica el archivo', async () => {
   const root = tempDir();
-  const paths = buildPaths(root, 'test');
-  ensureDirectories(paths);
-  const db = openDatabase(paths.dbFile);
-  migrate(db, MIGRATIONS);
+  const paths = jyhhBuildPaths(root, 'test');
+  jyhhEnsureDirectories(paths);
+  const db = jyhhOpenDatabase(paths.dbFile);
+  jyhhMigrate(db, JYHH_MIGRATIONS);
   db.pragma('user_version = 5');
   db.pragma('wal_checkpoint(TRUNCATE)');
   db.close();
@@ -245,13 +245,13 @@ test('createBackend: base de una versión más nueva → se detiene con aviso y 
 test('createBackend: base dañada con copia → restaura (PML_TEST_RECOVERY=restore) y arranca', async () => {
   const root = tempDir();
   const first = (await startBackend(root)).backend!;
-  seedDemoIfEmpty(first.ctx);
+  jyhhSeedDemoIfEmpty(first.ctx);
   first.ctx.dirty = true;
   first.shutdown();
   corrupt(first.paths.dbFile);
   const { backend } = await startBackend(root, { PML_TEST_RECOVERY: 'restore' });
   assert.ok(backend);
-  assert.deepEqual(loadSnapshot(backend!.ctx), initialSnapshot());
+  assert.deepEqual(jyhhLoadSnapshot(backend!.ctx), jyhhInitialSnapshot());
   assert.equal(fs.readdirSync(backend!.paths.corruptDir).length, 1);
   backend!.shutdown();
 });
@@ -261,11 +261,11 @@ test('recuperación sin copia válida: deja una marca y los arranques siguientes
   ctx.db.pragma('wal_checkpoint(TRUNCATE)');
   ctx.db.close();
   corrupt(paths.dbFile);
-  const first = await openWithRecovery(paths, 'test', silentUi('restore'));
+  const first = await jyhhOpenWithRecovery(paths, 'test', silentUi('restore'));
   assert.equal(first.db, null);
   assert.ok(fs.existsSync(path.join(paths.dataDir, 'RECUPERACION_PENDIENTE.json')));
   const ui = silentUi('restore');
-  const second = await openWithRecovery(paths, 'test', ui);
+  const second = await jyhhOpenWithRecovery(paths, 'test', ui);
   assert.equal(second.db, null);
   assert.ok(ui.calls.some((c) => c === 'fatal:Recuperación pendiente'));
   assert.equal(fs.existsSync(paths.dbFile), false);
@@ -286,7 +286,7 @@ test('apartar la base actual: si falla a mitad, los archivos vuelven a su sitio 
     return original(from, to);
   }) as typeof fs.renameSync;
   try {
-    const backups = new BackupService(paths, MIGRATIONS, 'test');
+    const backups = new JyhhBackupService(paths, JYHH_MIGRATIONS, 'test');
     assert.throws(() => backups.preserveCurrent('replaced'), /no se modificó nada/);
     assert.ok(calls >= 3, 'se movió el primero, falló el segundo y se devolvió el primero');
   } finally {

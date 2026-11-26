@@ -2,37 +2,37 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { DbResult, PersistedSnapshot } from '../../frontend/shared/ipc.ts';
-import { createContext, type DbContext } from '../../backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
-import { loadSnapshot } from '../../backend/services/snapshotService.ts';
-import { resetToDemo } from '../../backend/services/resetService.ts';
-import { attachSecurity } from '../../backend/security/setupSecurity.ts';
-import { executeCommand } from '../../backend/domain/commandBus.ts';
-import { HANDLERS } from '../../backend/domain/handlers.ts';
-import { validateCommand } from '../../backend/validators/commands.ts';
-import { PendingJournal } from '../../backend/journal/pendingJournal.ts';
-import { JournalService } from '../../backend/journal/journalService.ts';
-import { DB_CHANNELS, registerDatabaseIpc, toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
-import { AuthService } from '../../backend/auth/authService.ts';
+import type { JyhhDbResult, JyhhPersistedSnapshot } from '../../frontend/shared/JyhhIpc.ts';
+import { jyhhCreateContext, type JyhhDbContext } from '../../backend/service/JyhhContext.ts';
+import { jyhhSeedDemoIfEmpty } from '../../backend/seeder/JyhhSeedService.ts';
+import { jyhhLoadSnapshot } from '../../backend/service/JyhhSnapshotService.ts';
+import { jyhhResetToDemo } from '../../backend/service/JyhhResetService.ts';
+import { jyhhAttachSecurity } from '../../backend/seguridad/JyhhSetupSecurity.ts';
+import { jyhhExecuteCommand } from '../../backend/service/JyhhCommandBus.ts';
+import { JYHH_HANDLERS } from '../../backend/service/JyhhHandlers.ts';
+import { jyhhValidateCommand } from '../../backend/model/JyhhCommands.ts';
+import { JyhhPendingJournal } from '../../backend/service/JyhhPendingJournal.ts';
+import { JyhhJournalService } from '../../backend/service/JyhhJournalService.ts';
+import { JYHH_DB_CHANNELS, jyhhRegisterDatabaseIpc, jyhhToDbError } from '../../backend/controller/JyhhRegisterDatabaseIpc.ts';
+import { JyhhAuthService } from '../../backend/service/JyhhAuthService.ts';
 import { clone, freshDb, tempDir, testActor, UNUSABLE_HASH } from './helpers.ts';
 
-function seeded(): DbContext {
+function seeded(): JyhhDbContext {
   const { db, paths } = freshDb();
-  const ctx = createContext(db, paths, 'test');
-  attachSecurity(ctx, '01900000-0000-7000-8000-0000000000dd');
-  seedDemoIfEmpty(ctx);
+  const ctx = jyhhCreateContext(db, paths, 'test');
+  jyhhAttachSecurity(ctx, '01900000-0000-7000-8000-0000000000dd');
+  jyhhSeedDemoIfEmpty(ctx);
   return ctx;
 }
 
-function user(ctx: DbContext, id: string, role: 'admin' | 'estudiante', studentId: string | null) {
+function user(ctx: JyhhDbContext, id: string, role: 'admin' | 'estudiante', studentId: string | null) {
   ctx.security!.insertUser({ id, username: id, displayName: id, role, groupOrDept: null, email: null, studentId, passwordHash: UNUSABLE_HASH, mustChangePassword: false, createdBy: null, now: ctx.now() });
   return testActor(role, { userId: id, username: id, studentId, permissions: ctx.security!.permissionsOf(role) });
 }
 
-function fullState(ctx: DbContext) {
+function fullState(ctx: JyhhDbContext) {
   return {
-    data: loadSnapshot(ctx),
+    data: jyhhLoadSnapshot(ctx),
     users: ctx.db.prepare('SELECT id, student_id, status, credential_version FROM users ORDER BY id').all(),
     audit: (ctx.db.prepare('SELECT count(*) n FROM audit_log').get() as { n: number }).n,
     backups: fs.readdirSync(ctx.paths.dbBackupsDir).sort(),
@@ -40,8 +40,8 @@ function fullState(ctx: DbContext) {
 }
 
 let k = 0;
-const env = (command: Parameters<typeof validateCommand>[0] extends unknown ? unknown : never) =>
-  validateCommand({ sessionId: 'sesion-vinculos-1', seq: ++k, commandId: `cmd-vinculos-${k}-${Date.now()}`, command });
+const env = (command: Parameters<typeof jyhhValidateCommand>[0] extends unknown ? unknown : never) =>
+  jyhhValidateCommand({ sessionId: 'sesion-vinculos-1', seq: ++k, commandId: `cmd-vinculos-${k}-${Date.now()}`, command });
 
 test('I3 · data.restore que eliminaría una ficha vinculada a una cuenta: CONSTRAINT y nada cambia (ni datos, ni cuentas, ni diario, ni auditoría)', () => {
   const ctx = seeded();
@@ -51,20 +51,20 @@ test('I3 · data.restore que eliminaría una ficha vinculada a una cuenta: CONST
   const sinLucia = before.data.students.filter((s) => s.id !== 'est-1').map(clone);
   const cmd = { type: 'data.restore', payload: { snapshot: { students: sinLucia, courses: before.data.courses.map(clone) }, activityId: 'act-restaurar-1' } };
   assert.throws(
-    () => executeCommand(ctx, env(cmd), HANDLERS, admin),
-    (e: unknown) => toDbError(e).code === 'CONSTRAINT' && toDbError(e).invalid?.[0]?.id === 'est-1' && /vinculada a una cuenta/.test(toDbError(e).invalid![0].issues[0])
+    () => jyhhExecuteCommand(ctx, env(cmd), JYHH_HANDLERS, admin),
+    (e: unknown) => jyhhToDbError(e).code === 'CONSTRAINT' && jyhhToDbError(e).invalid?.[0]?.id === 'est-1' && /vinculada a una cuenta/.test(jyhhToDbError(e).invalid![0].issues[0])
   );
   assert.deepEqual(fullState(ctx), before, 'nada cambió');
-  const journal = new PendingJournal(path.join(tempDir(), 'journal'));
+  const journal = new JyhhPendingJournal(path.join(tempDir(), 'journal'));
   journal.load();
-  const svc = new JournalService(ctx, journal, HANDLERS, (e) => (['CONSTRAINT', 'VALIDATION', 'FORBIDDEN'].includes(toDbError(e).code) ? 'permanent' : 'transient'));
-  assert.throws(() => svc.submitCommand(env(cmd), admin), (e: unknown) => toDbError(e).code === 'CONSTRAINT');
+  const svc = new JyhhJournalService(ctx, journal, JYHH_HANDLERS, (e) => (['CONSTRAINT', 'VALIDATION', 'FORBIDDEN'].includes(jyhhToDbError(e).code) ? 'permanent' : 'transient'));
+  assert.throws(() => svc.submitCommand(env(cmd), admin), (e: unknown) => jyhhToDbError(e).code === 'CONSTRAINT');
   assert.equal(journal.size(), 0);
   assert.deepEqual(fullState(ctx), before, 'nada cambió');
   assert.equal(ctx.security!.userById('u-lucia')!.student_id, 'est-1', 'el vínculo sigue intacto');
   const sinMateo = before.data.students.filter((s) => s.id !== 'est-2').map(clone);
-  executeCommand(ctx, env({ type: 'data.restore', payload: { snapshot: { students: sinMateo }, activityId: 'act-restaurar-2' } }), HANDLERS, admin);
-  const after = loadSnapshot(ctx);
+  jyhhExecuteCommand(ctx, env({ type: 'data.restore', payload: { snapshot: { students: sinMateo }, activityId: 'act-restaurar-2' } }), JYHH_HANDLERS, admin);
+  const after = jyhhLoadSnapshot(ctx);
   assert.ok(after.students.some((s) => s.id === 'est-1') && !after.students.some((s) => s.id === 'est-2'));
   ctx.db.close();
 });
@@ -72,20 +72,20 @@ test('I3 · data.restore que eliminaría una ficha vinculada a una cuenta: CONST
 test('I3 · resetDemo con una cuenta vinculada a una ficha que no está en la demostración: rechazado ANTES de la copia y nada cambia; por IPC → CONSTRAINT', async () => {
   const ctx = seeded();
   const admin = user(ctx, 'u-admin', 'admin', null);
-  const extra = { ...clone(loadSnapshot(ctx).students[0]), id: 'est-extra-vinculada', code: 'PML-2026-049', name: 'Estudiante Ficticio Vinculado' };
-  executeCommand(ctx, env({ type: 'students.add', payload: { student: extra, activityId: 'act-extra' } }), HANDLERS, admin);
+  const extra = { ...clone(jyhhLoadSnapshot(ctx).students[0]), id: 'est-extra-vinculada', code: 'PML-2026-049', name: 'Estudiante Ficticio Vinculado' };
+  jyhhExecuteCommand(ctx, env({ type: 'students.add', payload: { student: extra, activityId: 'act-extra' } }), JYHH_HANDLERS, admin);
   user(ctx, 'u-extra', 'estudiante', 'est-extra-vinculada');
   const before = fullState(ctx);
-  assert.throws(() => resetToDemo(ctx), (e: unknown) => toDbError(e).code === 'CONSTRAINT' && toDbError(e).invalid?.[0]?.id === 'est-extra-vinculada');
+  assert.throws(() => jyhhResetToDemo(ctx), (e: unknown) => jyhhToDbError(e).code === 'CONSTRAINT' && jyhhToDbError(e).invalid?.[0]?.id === 'est-extra-vinculada');
   assert.deepEqual(fullState(ctx), before, 'nada cambió (tampoco se creó la copia previa)');
-  const handlers = new Map<string, (e: unknown, a?: unknown) => Promise<DbResult<PersistedSnapshot>>>();
-  const auth = new AuthService(ctx, { testMode: true, log: () => undefined, windowOps: { send: () => undefined, resetWindow: async () => undefined } });
+  const handlers = new Map<string, (e: unknown, a?: unknown) => Promise<JyhhDbResult<JyhhPersistedSnapshot>>>();
+  const auth = new JyhhAuthService(ctx, { testMode: true, log: () => undefined, windowOps: { send: () => undefined, resetWindow: async () => undefined } });
   auth.testLogin(5, 'u-admin');
-  registerDatabaseIpc({
+  jyhhRegisterDatabaseIpc({
     ipcMain: { handle: (ch: string, fn: never) => handlers.set(ch, fn), on: () => undefined } as never,
     ctx, auth, isTrustedSender: () => true, senderOrigin: () => 'app://puno-musiclab', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined,
   });
-  const r = await handlers.get(DB_CHANNELS.resetDemo)!({ sender: { id: 5 } });
+  const r = await handlers.get(JYHH_DB_CHANNELS.resetDemo)!({ sender: { id: 5 } });
   assert.equal(r.ok, false);
   assert.equal(!r.ok && r.error.code, 'CONSTRAINT');
   const afterIpc = fullState(ctx);
@@ -99,9 +99,9 @@ test('I3 · resetDemo con la cuenta vinculada a una ficha de la demostración: s
   const ctx = seeded();
   user(ctx, 'u-lucia', 'estudiante', 'est-1');
   const auditBefore = (ctx.db.prepare('SELECT count(*) n FROM audit_log').get() as { n: number }).n;
-  resetToDemo(ctx);
+  jyhhResetToDemo(ctx);
   assert.equal(ctx.security!.userById('u-lucia')!.student_id, 'est-1');
-  assert.ok(loadSnapshot(ctx).students.some((s) => s.id === 'est-1'));
+  assert.ok(jyhhLoadSnapshot(ctx).students.some((s) => s.id === 'est-1'));
   assert.ok((ctx.db.prepare('SELECT count(*) n FROM audit_log').get() as { n: number }).n >= auditBefore, 'la auditoría no se borra');
   assert.ok(fs.readdirSync(ctx.paths.dbBackupsDir).some((f) => f.includes('pre-reset')), 'copia previa');
   ctx.db.close();
