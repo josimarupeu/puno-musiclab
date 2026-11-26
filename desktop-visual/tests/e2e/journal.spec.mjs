@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 2 — Diario local de operaciones pendientes, en Electron con la interfaz y procesos reales.
 // Carpetas de datos TEMPORALES. El cierre inesperado se simula matando el proceso principal.
 import { test, expect, _electron as electron } from '@playwright/test';

@@ -7,8 +7,8 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - "!dist-electron/**/*.map"
-  - electron/main.mjs
-  - electron/preload.cjs
+  - backend/main.mjs
+  - backend/preload.cjs
   - package.json
   # La interfaz ya va compilada en dist/: no se empaqueta node_modules…
   - "!node_modules/**/*"
@@ -22,4 +22,13 @@ asarUnpack:
   - node_modules/better-sqlite3-multiple-ciphers/prebuilds/*.node
 npmRebuild: false
 win:
-  target: dir
+  target: nsis
+# Instalador descargable: asistente con elección de carpeta y accesos directos en el escritorio y el menú Inicio
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Puno MusicLab
+  artifactName: Puno-MusicLab-Setup-${version}.${ext}

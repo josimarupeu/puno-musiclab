@@ -1,20 +1,21 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // createBackend completo (arranque real del proceso principal) con app/dialog/ipc simulados,
 // más copias de seguridad, restauración y recuperación ante corrupción.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createBackend } from '../../electron/backend/index.ts';
-import { openDatabase } from '../../electron/backend/database/connection.ts';
-import { buildPaths, ensureDirectories } from '../../electron/backend/database/paths.ts';
-import { BackupService, sha256File } from '../../electron/backend/services/backupService.ts';
-import { openWithRecovery, type RecoveryUi } from '../../electron/backend/services/recoveryService.ts';
-import { MIGRATIONS } from '../../electron/backend/database/migrations/index.ts';
-import { createContext } from '../../electron/backend/services/context.ts';
-import { loadSnapshot, applyChanges } from '../../electron/backend/services/snapshotService.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { initialSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { migrate } from '../../electron/backend/database/migrator.ts';
+import { createBackend } from '../../backend/index.ts';
+import { openDatabase } from '../../backend/database/connection.ts';
+import { buildPaths, ensureDirectories } from '../../backend/database/paths.ts';
+import { BackupService, sha256File } from '../../backend/services/backupService.ts';
+import { openWithRecovery, type RecoveryUi } from '../../backend/services/recoveryService.ts';
+import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
+import { createContext } from '../../backend/services/context.ts';
+import { loadSnapshot, applyChanges } from '../../backend/services/snapshotService.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { migrate } from '../../backend/database/migrator.ts';
 import { clone, tempDir, fakeSafeStorage } from './helpers.ts';
 
 function fakeElectron(root: string) {

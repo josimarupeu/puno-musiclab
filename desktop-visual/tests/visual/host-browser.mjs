@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Ventana de prueba SIN preload: equivale al modo navegador (sin window.punoDesktop).
 // Solo se usa en las pruebas visuales; no forma parte de la aplicación.
 import { app, BrowserWindow } from 'electron';

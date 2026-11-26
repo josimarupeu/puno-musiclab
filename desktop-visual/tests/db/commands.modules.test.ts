@@ -1,18 +1,19 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 2 — Comandos de Estudiantes, Cursos, Lecciones, Evaluaciones, Cultura, Multimedia, Aula, IA y Sistema.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { CommandResult, DomainCommand } from '../../src/shared/commands.ts';
-import type { PersistedSnapshot } from '../../src/shared/ipc.ts';
-import { initialSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { openDatabase } from '../../electron/backend/database/connection.ts';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { applyChanges, loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { validateBatch } from '../../electron/backend/validators/requests.ts';
-import { validateCommand } from '../../electron/backend/validators/commands.ts';
-import { executeCommand } from '../../electron/backend/domain/commandBus.ts';
-import { HANDLERS } from '../../electron/backend/domain/handlers.ts';
-import { toDbError } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
+import type { CommandResult, DomainCommand } from '../../frontend/shared/commands.ts';
+import type { PersistedSnapshot } from '../../frontend/shared/ipc.ts';
+import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { openDatabase } from '../../backend/database/connection.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { applyChanges, loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { validateBatch } from '../../backend/validators/requests.ts';
+import { validateCommand } from '../../backend/validators/commands.ts';
+import { executeCommand } from '../../backend/domain/commandBus.ts';
+import { HANDLERS } from '../../backend/domain/handlers.ts';
+import { toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
 import { clone, freshDb, TEST_ACTOR, ensureActorUser } from './helpers.ts';
 
 function seeded(): DbContext {

@@ -1,28 +1,29 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 3 — Autorización en el proceso principal: matriz completa, propiedad, campos sensibles, proyección,
 // lotes de diferencias, escalada de privilegios, canales IPC sin sesión, auth:park y exportaciones.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { DomainCommand } from '../../src/shared/commands.ts';
-import { COMMAND_PERMISSIONS, DEFAULT_ROLE_PERMISSIONS, EXPORT_KINDS, EXPORT_PERMISSIONS, PERMISSION_KEYS, ADMIN_ONLY_PERMISSIONS, REDACTED_TEXT, type RoleKey } from '../../src/shared/permissions.ts';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { attachSecurity } from '../../electron/backend/security/setupSecurity.ts';
-import { authorizeBatch, authorizeCommand } from '../../electron/backend/security/authorization.ts';
-import { projectResult, projectSnapshot } from '../../electron/backend/security/projection.ts';
-import { executeCommand } from '../../electron/backend/domain/commandBus.ts';
-import { HANDLERS } from '../../electron/backend/domain/handlers.ts';
-import { validateBatch } from '../../electron/backend/validators/requests.ts';
-import { validateCommand } from '../../electron/backend/validators/commands.ts';
-import { DB_CHANNELS, registerDatabaseIpc, toDbError } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
-import { ADMIN_CHANNELS, AUTH_CHANNELS, PUBLIC_CHANNELS, registerAuthIpc } from '../../electron/backend/ipc/registerAuthIpc.ts';
-import { AuthService } from '../../electron/backend/auth/authService.ts';
-import { AccountsService } from '../../electron/backend/auth/accounts.ts';
-import { ExportService } from '../../electron/backend/exports/exportService.ts';
-import { PendingJournal } from '../../electron/backend/journal/pendingJournal.ts';
-import { JournalService } from '../../electron/backend/journal/journalService.ts';
+import type { DomainCommand } from '../../frontend/shared/commands.ts';
+import { COMMAND_PERMISSIONS, DEFAULT_ROLE_PERMISSIONS, EXPORT_KINDS, EXPORT_PERMISSIONS, PERMISSION_KEYS, ADMIN_ONLY_PERMISSIONS, REDACTED_TEXT, type RoleKey } from '../../frontend/shared/permissions.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { attachSecurity } from '../../backend/security/setupSecurity.ts';
+import { authorizeBatch, authorizeCommand } from '../../backend/security/authorization.ts';
+import { projectResult, projectSnapshot } from '../../backend/security/projection.ts';
+import { executeCommand } from '../../backend/domain/commandBus.ts';
+import { HANDLERS } from '../../backend/domain/handlers.ts';
+import { validateBatch } from '../../backend/validators/requests.ts';
+import { validateCommand } from '../../backend/validators/commands.ts';
+import { DB_CHANNELS, registerDatabaseIpc, toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
+import { ADMIN_CHANNELS, AUTH_CHANNELS, PUBLIC_CHANNELS, registerAuthIpc } from '../../backend/ipc/registerAuthIpc.ts';
+import { AuthService } from '../../backend/auth/authService.ts';
+import { AccountsService } from '../../backend/auth/accounts.ts';
+import { ExportService } from '../../backend/exports/exportService.ts';
+import { PendingJournal } from '../../backend/journal/pendingJournal.ts';
+import { JournalService } from '../../backend/journal/journalService.ts';
 import { clone, freshDb, tempDir, testActor, UNUSABLE_HASH } from './helpers.ts';
 
 function seeded(): DbContext {

@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Micrófono y seguridad del renderer en modo producción (app://).
 // El diálogo nativo se sustituye SOLO dentro de la prueba para simular la respuesta del usuario.
 import { test, expect, _electron as electron } from '@playwright/test';

@@ -17,11 +17,11 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "electron/backend/**/*.ts",
-    "src/shared/**/*.ts",
-    "src/core/database/sqliteRepository.ts",
-    "src/core/database/normalizeSnapshot.ts",
-    "src/core/database/reconcile.ts",
+    "backend/**/*.ts",
+    "frontend/shared/**/*.ts",
+    "frontend/core/database/sqliteRepository.ts",
+    "frontend/core/database/normalizeSnapshot.ts",
+    "frontend/core/database/reconcile.ts",
     "tests/db/**/*.ts"
   ]
 }

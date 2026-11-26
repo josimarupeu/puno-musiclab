@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 4 (SEC-1) — Primitivas de cifrado: formato PMLE, claves, almacén de claves y archivos auxiliares.
 // Solo datos FICTICIOS. Cada propiedad de seguridad tiene un control negativo (alteración, clave errónea, truncado).
 import { test } from 'node:test';
@@ -15,12 +16,12 @@ import {
   encryptBuffer,
   isCipherFile,
   writeEncryptedFileAtomic,
-} from '../../electron/backend/crypto/cipherFile.ts';
-import { checkMatches, deriveKey, keyCheck, newRecoveryKey, normalizeRecoveryKey, recoveryGroups, unwrapKey, wrapKey } from '../../electron/backend/crypto/keys.ts';
-import { KeyService, KeystoreError, type DpapiPort } from '../../electron/backend/crypto/keyService.ts';
-import { activeKeyId, auxKey, clearActiveKey, dbKey, encryptionActive, setActiveKey } from '../../electron/backend/crypto/keyring.ts';
-import { MissingKeyError, openLine, openText, sealLine, sealText } from '../../electron/backend/crypto/secureFiles.ts';
-import { applyCipherKey, isPlainSqliteFile, openDatabase } from '../../electron/backend/database/connection.ts';
+} from '../../backend/crypto/cipherFile.ts';
+import { checkMatches, deriveKey, keyCheck, newRecoveryKey, normalizeRecoveryKey, recoveryGroups, unwrapKey, wrapKey } from '../../backend/crypto/keys.ts';
+import { KeyService, KeystoreError, type DpapiPort } from '../../backend/crypto/keyService.ts';
+import { activeKeyId, auxKey, clearActiveKey, dbKey, encryptionActive, setActiveKey } from '../../backend/crypto/keyring.ts';
+import { MissingKeyError, openLine, openText, sealLine, sealText } from '../../backend/crypto/secureFiles.ts';
+import { applyCipherKey, isPlainSqliteFile, openDatabase } from '../../backend/database/connection.ts';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pml-crypto-'));
 const MARK = 'MARCA-FICTICIA-PML-E4';

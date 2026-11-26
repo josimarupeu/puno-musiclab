@@ -1,19 +1,20 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 3 — Contraseñas, política, configuración inicial, inicio de sesión, límites de intentos,
 // recuperación, cambio obligatorio e invalidación de sesiones. Parámetros scrypt REALES (N=2^17).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, scryptSync } from 'node:crypto';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { attachSecurity } from '../../electron/backend/security/setupSecurity.ts';
-import { AuthService, AuthError } from '../../electron/backend/auth/authService.ts';
-import { AccountsService } from '../../electron/backend/auth/accounts.ts';
-import { hashSecret, normalizeRecoveryCode, parseHash, SCRYPT_MAXMEM, SCRYPT_PARAMS, temporaryPassword, verifySecret, newRecoveryCode } from '../../electron/backend/auth/passwords.ts';
-import { checkPassword, PasswordPolicyError } from '../../electron/backend/auth/passwordPolicy.ts';
-import { COMMON_PASSWORDS, COMMON_PASSWORDS_SHA256 } from '../../electron/backend/auth/data/commonPasswordsData.ts';
-import { CryptoPool, BusyError } from '../../electron/backend/auth/cryptoPool.ts';
-import { UnauthenticatedError } from '../../electron/backend/security/actor.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { toDbError } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { attachSecurity } from '../../backend/security/setupSecurity.ts';
+import { AuthService, AuthError } from '../../backend/auth/authService.ts';
+import { AccountsService } from '../../backend/auth/accounts.ts';
+import { hashSecret, normalizeRecoveryCode, parseHash, SCRYPT_MAXMEM, SCRYPT_PARAMS, temporaryPassword, verifySecret, newRecoveryCode } from '../../backend/auth/passwords.ts';
+import { checkPassword, PasswordPolicyError } from '../../backend/auth/passwordPolicy.ts';
+import { COMMON_PASSWORDS, COMMON_PASSWORDS_SHA256 } from '../../backend/auth/data/commonPasswordsData.ts';
+import { CryptoPool, BusyError } from '../../backend/auth/cryptoPool.ts';
+import { UnauthenticatedError } from '../../backend/security/actor.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
 import { freshDb } from './helpers.ts';
 
 const ADMIN_PW = 'frase de prueba larga para el administrador';

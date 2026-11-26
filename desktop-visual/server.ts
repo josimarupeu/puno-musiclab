@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';

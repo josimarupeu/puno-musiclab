@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 1 · fase 1.0 — motor SQLite (better-sqlite3-multiple-ciphers desde la etapa 4) dentro del PROCESO PRINCIPAL real de Electron 45,
 // en desarrollo y en el ejecutable empaquetado. No modifica la aplicación: la prueba
 // se inyecta con Playwright (app.evaluate) y usa una base temporal en %TEMP%.

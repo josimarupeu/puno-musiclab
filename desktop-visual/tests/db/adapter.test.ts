@@ -1,19 +1,20 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Adaptador del renderer contra el backend REAL (SQLite temporal) a través de un transporte en memoria.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { ApplyResult, ChangeBatch, DbResult, PersistedSnapshot } from '../../src/shared/ipc.ts';
-import { initialSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { SqlitePersistenceAdapter, type PersistenceEvent } from '../../src/core/database/sqliteRepository.ts';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { applyChanges, loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { resetToDemo } from '../../electron/backend/services/resetService.ts';
-import { validateBatch } from '../../electron/backend/validators/requests.ts';
-import { toDbError } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
-import { executeCommand, type HandlerRegistry } from '../../electron/backend/domain/commandBus.ts';
-import { HANDLERS } from '../../electron/backend/domain/handlers.ts';
-import { validateCommand } from '../../electron/backend/validators/commands.ts';
-import type { CommandEnvelope, CommandResult } from '../../src/shared/commands.ts';
+import type { ApplyResult, ChangeBatch, DbResult, PersistedSnapshot } from '../../frontend/shared/ipc.ts';
+import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { SqlitePersistenceAdapter, type PersistenceEvent } from '../../frontend/core/database/sqliteRepository.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { applyChanges, loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { resetToDemo } from '../../backend/services/resetService.ts';
+import { validateBatch } from '../../backend/validators/requests.ts';
+import { toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
+import { executeCommand, type HandlerRegistry } from '../../backend/domain/commandBus.ts';
+import { HANDLERS } from '../../backend/domain/handlers.ts';
+import { validateCommand } from '../../backend/validators/commands.ts';
+import type { CommandEnvelope, CommandResult } from '../../frontend/shared/commands.ts';
 import { clone, freshDb, TEST_ACTOR } from './helpers.ts';
 
 interface Harness {

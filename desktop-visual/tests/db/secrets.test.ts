@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 3 (I2) — Ningún secreto en texto plano en los archivos que produce la aplicación.
 //
 // Secretos FICTICIOS e identificables (prefijo «ficticio-…-pml-…») más los códigos de recuperación y contraseñas
@@ -14,23 +15,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openDatabase } from '../../electron/backend/database/connection.ts';
-import { migrate } from '../../electron/backend/database/migrator.ts';
-import { MIGRATIONS } from '../../electron/backend/database/migrations/index.ts';
-import { buildPaths, ensureDirectories } from '../../electron/backend/database/paths.ts';
-import { createContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { attachSecurity } from '../../electron/backend/security/setupSecurity.ts';
-import { SecurityLedger, stateFromDb } from '../../electron/backend/security/securityLedger.ts';
-import { loadInstallation } from '../../electron/backend/system/installation.ts';
-import { PendingJournal } from '../../electron/backend/journal/pendingJournal.ts';
-import { JournalService } from '../../electron/backend/journal/journalService.ts';
-import { HANDLERS } from '../../electron/backend/domain/handlers.ts';
-import { AuthService } from '../../electron/backend/auth/authService.ts';
-import { AccountsService } from '../../electron/backend/auth/accounts.ts';
-import { ExportService } from '../../electron/backend/exports/exportService.ts';
-import { EXPORT_KINDS } from '../../src/shared/permissions.ts';
+import { openDatabase } from '../../backend/database/connection.ts';
+import { migrate } from '../../backend/database/migrator.ts';
+import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
+import { buildPaths, ensureDirectories } from '../../backend/database/paths.ts';
+import { createContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { attachSecurity } from '../../backend/security/setupSecurity.ts';
+import { SecurityLedger, stateFromDb } from '../../backend/security/securityLedger.ts';
+import { loadInstallation } from '../../backend/system/installation.ts';
+import { PendingJournal } from '../../backend/journal/pendingJournal.ts';
+import { JournalService } from '../../backend/journal/journalService.ts';
+import { HANDLERS } from '../../backend/domain/handlers.ts';
+import { AuthService } from '../../backend/auth/authService.ts';
+import { AccountsService } from '../../backend/auth/accounts.ts';
+import { ExportService } from '../../backend/exports/exportService.ts';
+import { EXPORT_KINDS } from '../../frontend/shared/permissions.ts';
 import { clone, tempDir } from './helpers.ts';
 
 /** Busca cada secreto en cada archivo en UTF-8, UTF-16LE, base64 y base64url. Devuelve los hallazgos. */

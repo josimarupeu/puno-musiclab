@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
@@ -20,11 +21,26 @@ export default defineConfig(() => {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          // El código vive en frontend/, pero la URL pública se mantiene en /src/assets/...
+          // porque los datos ya guardados (SQLite) contienen esas rutas.
+          const srcAssets = path.resolve(__dirname, 'frontend/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+        },
+      },
+      // En desarrollo, /src/assets/... se sirve desde frontend/assets/ (mismas URL que en producción).
+      {
+        name: 'serve-legacy-src-assets',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url && req.url.startsWith('/src/assets/')) {
+              req.url = '/frontend/assets/' + req.url.slice('/src/assets/'.length);
+            }
+            next();
+          });
         },
       },
     ],

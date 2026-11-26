@@ -1,0 +1,60 @@
+/* Puno MusicLab · Autor: JYHH · 2026 */
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #F5C518;
+  --color-on-primary: #151515;
+  --color-primary-hover: #FFE08B;
+  --color-primary-muted: #3D2F00;
+  --color-on-primary-muted: #FFE08B;
+  --color-surface: #151515;
+  --color-on-surface: #FFFFFF;
+  --color-surface-panel: #222222;
+  --color-on-surface-panel: #FFFFFF;
+  --color-surface-elevated: #2A2A2A;
+  --color-surface-subtle: #1C1C1C;
+  --color-on-surface-muted: #AAAAAA;
+  --color-outline: #333333;
+  --color-outline-subtle: #2A2A2A;
+  --color-success: #22C55E;
+  --color-on-success: #052E16;
+  --color-warning: #F59E0B;
+  --color-on-warning: #271400;
+  --color-error: #EF4444;
+  --color-on-error: #1C1C1C;
+  --color-info: #38BDF8;
+  --color-on-info: #082F49;
+
+  --font-display: "Mulish", sans-serif;
+  --font-headline: "Mulish", sans-serif;
+  --font-title: "Mulish", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #151515;
+    color: #FFFFFF;
+    font-family: "Instrument Sans", sans-serif;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #333333 #151515;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

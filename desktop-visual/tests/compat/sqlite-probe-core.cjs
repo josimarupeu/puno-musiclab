@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Fase 1.0 — Prueba de compatibilidad de better-sqlite3 (no forma parte de la aplicación).
 // Usa una base TEMPORAL en el directorio temporal del sistema; nunca userData.
 'use strict';

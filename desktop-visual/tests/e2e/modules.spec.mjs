@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 2 — Flujos reales de cada módulo desde la interfaz, en Electron (comandos de dominio) y en el
 // navegador (localStorage), con comparación de equivalencia. Carpetas de datos TEMPORALES.
 import { test, expect, _electron as electron } from '@playwright/test';

@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 4 (SEC-1) — Arranque de claves y conversión de una instalación en claro (etapas 1–3) al cifrado.
 // Instalación FICTICIA con una marca reconocible en cada tipo de archivo. Control negativo: antes de convertir,
 // el detector encuentra la marca en todos ellos; después, en ninguno (salvo lo que no contiene datos).
@@ -7,22 +8,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import Database from 'better-sqlite3-multiple-ciphers';
-import { isPlainSqliteFile, openDatabase } from '../../electron/backend/database/connection.ts';
-import { migrate } from '../../electron/backend/database/migrator.ts';
-import { MIGRATIONS } from '../../electron/backend/database/migrations/index.ts';
-import { buildPaths, ensureDirectories } from '../../electron/backend/database/paths.ts';
-import { createContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { BackupService } from '../../electron/backend/services/backupService.ts';
-import { PendingJournal } from '../../electron/backend/journal/pendingJournal.ts';
-import { SecurityLedger } from '../../electron/backend/security/securityLedger.ts';
-import { KeyManager } from '../../electron/backend/crypto/keyManager.ts';
-import type { DpapiPort } from '../../electron/backend/crypto/keyService.ts';
-import { clearActiveKey, dbKey, encryptionActive } from '../../electron/backend/crypto/keyring.ts';
-import { encryptSqliteCopy } from '../../electron/backend/crypto/encryptionMigration.ts';
-import { decryptBuffer, encryptBuffer, isCipherFile } from '../../electron/backend/crypto/cipherFile.ts';
-import { openLine, openText } from '../../electron/backend/crypto/secureFiles.ts';
-import { recoveryGroups } from '../../electron/backend/crypto/keys.ts';
+import { isPlainSqliteFile, openDatabase } from '../../backend/database/connection.ts';
+import { migrate } from '../../backend/database/migrator.ts';
+import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
+import { buildPaths, ensureDirectories } from '../../backend/database/paths.ts';
+import { createContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { BackupService } from '../../backend/services/backupService.ts';
+import { PendingJournal } from '../../backend/journal/pendingJournal.ts';
+import { SecurityLedger } from '../../backend/security/securityLedger.ts';
+import { KeyManager } from '../../backend/crypto/keyManager.ts';
+import type { DpapiPort } from '../../backend/crypto/keyService.ts';
+import { clearActiveKey, dbKey, encryptionActive } from '../../backend/crypto/keyring.ts';
+import { encryptSqliteCopy } from '../../backend/crypto/encryptionMigration.ts';
+import { decryptBuffer, encryptBuffer, isCipherFile } from '../../backend/crypto/cipherFile.ts';
+import { openLine, openText } from '../../backend/crypto/secureFiles.ts';
+import { recoveryGroups } from '../../backend/crypto/keys.ts';
 import { tempDir } from './helpers.ts';
 
 const MARK = 'MARCA-FICTICIA-PML-E4-CONVERSION';

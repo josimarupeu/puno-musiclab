@@ -1,9 +1,10 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // normalizeSnapshot (usada por la importación) debe comportarse EXACTAMENTE como loadInitialState() del store.
 // Aquí se copia literalmente el algoritmo original del store como referencia.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as seed from '../../src/data/seedData.ts';
-import { normalizeSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
+import * as seed from '../../frontend/data/seedData.ts';
+import { normalizeSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
 import { clone } from './helpers.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,9 +1,10 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLLECTIONS, type CollectionName } from '../../src/shared/ipc.ts';
-import { initialSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { createContext } from '../../electron/backend/services/context.ts';
-import { DEFINITIONS } from '../../electron/backend/repositories/definitions.ts';
+import { COLLECTIONS, type CollectionName } from '../../frontend/shared/ipc.ts';
+import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { createContext } from '../../backend/services/context.ts';
+import { DEFINITIONS } from '../../backend/repositories/definitions.ts';
 import { clone, count, freshDb } from './helpers.ts';
 
 const seeds = initialSnapshot();

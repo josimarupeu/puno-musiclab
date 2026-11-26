@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 3 — Flujos reales de seguridad en Electron (sin empaquetar, carpetas TEMPORALES, sin red):
 // configuración inicial, inicio de sesión, roles, acceso directo por IPC, cambio de usuario con operaciones
 // pendientes, bloqueo (inactividad, Windows, foco), micrófono bloqueado y funcionamiento sin conexión.

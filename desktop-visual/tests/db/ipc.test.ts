@@ -1,11 +1,12 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Handlers IPC reales (registerDatabaseIpc) con un ipcMain simulado.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { BootstrapResponse, DbResult, PersistedSnapshot } from '../../src/shared/ipc.ts';
-import { initialSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { createContext } from '../../electron/backend/services/context.ts';
-import { loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { DB_CHANNELS, registerDatabaseIpc } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
+import type { BootstrapResponse, DbResult, PersistedSnapshot } from '../../frontend/shared/ipc.ts';
+import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { createContext } from '../../backend/services/context.ts';
+import { loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { DB_CHANNELS, registerDatabaseIpc } from '../../backend/ipc/registerDatabaseIpc.ts';
 import { clone, freshDb, withAuth } from './helpers.ts';
 
 type Handler = (event: unknown, arg?: unknown) => Promise<unknown>;

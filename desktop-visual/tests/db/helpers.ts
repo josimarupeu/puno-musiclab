@@ -1,12 +1,13 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { decryptBuffer, encryptBuffer } from '../../electron/backend/crypto/cipherFile.ts';
-import { openDatabase, type Db } from '../../electron/backend/database/connection.ts';
-import { migrate } from '../../electron/backend/database/migrator.ts';
-import { MIGRATIONS } from '../../electron/backend/database/migrations/index.ts';
-import { buildPaths, ensureDirectories, type DataPaths } from '../../electron/backend/database/paths.ts';
+import { decryptBuffer, encryptBuffer } from '../../backend/crypto/cipherFile.ts';
+import { openDatabase, type Db } from '../../backend/database/connection.ts';
+import { migrate } from '../../backend/database/migrator.ts';
+import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
+import { buildPaths, ensureDirectories, type DataPaths } from '../../backend/database/paths.ts';
 
 /** Carpeta temporal aislada (nunca userData real). */
 export function tempDir(prefix = 'pml-dbtest-'): string {
@@ -41,11 +42,11 @@ export function count(db: Db, table: string, where = 'deleted_at is null'): numb
 }
 
 // ------------------------------------------------------------------ etapa 3
-import type { UserActor } from '../../electron/backend/security/actor.ts';
-import { DEFAULT_ROLE_PERMISSIONS, type RoleKey } from '../../src/shared/permissions.ts';
-import type { DbContext } from '../../electron/backend/services/context.ts';
-import { attachSecurity } from '../../electron/backend/security/setupSecurity.ts';
-import { AuthService } from '../../electron/backend/auth/authService.ts';
+import type { UserActor } from '../../backend/security/actor.ts';
+import { DEFAULT_ROLE_PERMISSIONS, type RoleKey } from '../../frontend/shared/permissions.ts';
+import type { DbContext } from '../../backend/services/context.ts';
+import { attachSecurity } from '../../backend/security/setupSecurity.ts';
+import { AuthService } from '../../backend/auth/authService.ts';
 
 /** Autor de prueba (las operaciones de las etapas 1–2 ahora siempre tienen autor). */
 export function testActor(role: RoleKey = 'admin', over: Partial<UserActor> = {}): UserActor {

@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Recorre todas las pantallas, captura imágenes y compara con la línea base.
 // Comprueba además imágenes cargadas, tipografías y ausencia de peticiones externas.
 import { test, expect, _electron as electron } from '@playwright/test';

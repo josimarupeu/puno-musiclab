@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Configuración de las pruebas visuales, offline y de micrófono (etapa 0).
 // Se ejecutan con el propio Electron (Chromium incluido): no se descargan navegadores.
 import { defineConfig } from '@playwright/test';

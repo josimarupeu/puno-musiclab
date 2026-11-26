@@ -1,14 +1,15 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { COLLECTIONS, type PersistedSnapshot } from '../../src/shared/ipc.ts';
-import { initialSnapshot, normalizeSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { createContext } from '../../electron/backend/services/context.ts';
-import { importLegacy, LegacyImportError, sha256Text } from '../../electron/backend/services/legacyImportService.ts';
-import { bootstrap } from '../../electron/backend/services/bootstrapService.ts';
-import { loadSnapshot, isDataEmpty } from '../../electron/backend/services/snapshotService.ts';
-import { META_INITIALIZED } from '../../electron/backend/services/seedService.ts';
+import { COLLECTIONS, type PersistedSnapshot } from '../../frontend/shared/ipc.ts';
+import { initialSnapshot, normalizeSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { createContext } from '../../backend/services/context.ts';
+import { importLegacy, LegacyImportError, sha256Text } from '../../backend/services/legacyImportService.ts';
+import { bootstrap } from '../../backend/services/bootstrapService.ts';
+import { loadSnapshot, isDataEmpty } from '../../backend/services/snapshotService.ts';
+import { META_INITIALIZED } from '../../backend/services/seedService.ts';
 import { clone, freshDb } from './helpers.ts';
 
 function emptyCtx() {

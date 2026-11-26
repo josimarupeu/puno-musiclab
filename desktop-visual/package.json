@@ -1,11 +1,11 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "productName": "Puno MusicLab",
   "description": "Plataforma educativa musical offline-first para instrumentos tradicionales y cultura musical de Puno.",
   "type": "module",
-  "main": "electron/main.mjs",
+  "main": "backend/main.mjs",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",

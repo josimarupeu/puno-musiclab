@@ -1,14 +1,15 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { COLLECTIONS, type ChangeBatch } from '../../src/shared/ipc.ts';
-import { initialSnapshot } from '../../src/core/database/normalizeSnapshot.ts';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { applyChanges, ConstraintFailure, loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { seedDemoIfEmpty, META_INITIALIZED } from '../../electron/backend/services/seedService.ts';
-import { resetToDemo } from '../../electron/backend/services/resetService.ts';
-import { bootstrap } from '../../electron/backend/services/bootstrapService.ts';
-import { RequestValidationError, validateBatch, validateRestoreSnapshot } from '../../electron/backend/validators/requests.ts';
+import { COLLECTIONS, type ChangeBatch } from '../../frontend/shared/ipc.ts';
+import { initialSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { applyChanges, ConstraintFailure, loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { seedDemoIfEmpty, META_INITIALIZED } from '../../backend/services/seedService.ts';
+import { resetToDemo } from '../../backend/services/resetService.ts';
+import { bootstrap } from '../../backend/services/bootstrapService.ts';
+import { RequestValidationError, validateBatch, validateRestoreSnapshot } from '../../backend/validators/requests.ts';
 import { clone, count, freshDb } from './helpers.ts';
 
 function seededCtx(): DbContext {

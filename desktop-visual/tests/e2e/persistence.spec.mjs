@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 1 · fase 1.6 — Persistencia real en Electron (modo producción app://, red bloqueada).
 // Cada prueba usa una carpeta de datos TEMPORAL (PML_USER_DATA_DIR); nunca %APPDATA%.
 import { test, expect, _electron as electron } from '@playwright/test';

@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 3 — Auditoría (cadena, triggers, transacción, respaldo idempotente), diario con identidad,
 // registro de seguridad ante restauraciones, migración 0002 (datos intactos, interrupción, vaciado único del
 // diario antiguo), identidad de la instalación y ausencia de secretos en texto plano.
@@ -5,26 +6,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openDatabase } from '../../electron/backend/database/connection.ts';
-import { getSchemaVersion, migrate, MigrationError } from '../../electron/backend/database/migrator.ts';
-import { MIGRATIONS } from '../../electron/backend/database/migrations/index.ts';
-import { buildPaths, ensureDirectories } from '../../electron/backend/database/paths.ts';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { attachSecurity } from '../../electron/backend/security/setupSecurity.ts';
-import { SecurityLedger, reconcileWithLedger, stateFromDb } from '../../electron/backend/security/securityLedger.ts';
-import { loadInstallation } from '../../electron/backend/system/installation.ts';
-import { executeCommand } from '../../electron/backend/domain/commandBus.ts';
-import { HANDLERS } from '../../electron/backend/domain/handlers.ts';
-import { validateCommand } from '../../electron/backend/validators/commands.ts';
-import { PendingJournal } from '../../electron/backend/journal/pendingJournal.ts';
-import { JournalService } from '../../electron/backend/journal/journalService.ts';
-import { AuthService } from '../../electron/backend/auth/authService.ts';
-import { AccountsService } from '../../electron/backend/auth/accounts.ts';
-import { createBackend } from '../../electron/backend/index.ts';
-import { toDbError } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
-import type { DomainCommand } from '../../src/shared/commands.ts';
+import { openDatabase } from '../../backend/database/connection.ts';
+import { getSchemaVersion, migrate, MigrationError } from '../../backend/database/migrator.ts';
+import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
+import { buildPaths, ensureDirectories } from '../../backend/database/paths.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { attachSecurity } from '../../backend/security/setupSecurity.ts';
+import { SecurityLedger, reconcileWithLedger, stateFromDb } from '../../backend/security/securityLedger.ts';
+import { loadInstallation } from '../../backend/system/installation.ts';
+import { executeCommand } from '../../backend/domain/commandBus.ts';
+import { HANDLERS } from '../../backend/domain/handlers.ts';
+import { validateCommand } from '../../backend/validators/commands.ts';
+import { PendingJournal } from '../../backend/journal/pendingJournal.ts';
+import { JournalService } from '../../backend/journal/journalService.ts';
+import { AuthService } from '../../backend/auth/authService.ts';
+import { AccountsService } from '../../backend/auth/accounts.ts';
+import { createBackend } from '../../backend/index.ts';
+import { toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
+import type { DomainCommand } from '../../frontend/shared/commands.ts';
 import { clone, freshDb, tempDir, testActor, UNUSABLE_HASH, fakeSafeStorage } from './helpers.ts';
 
 const DEVICE = '01900000-0000-7000-8000-0000000000cc';

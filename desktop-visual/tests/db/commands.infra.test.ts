@@ -1,26 +1,27 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 2 · subetapa 2.1 — Infraestructura de comandos (sin depender de los manejadores de un módulo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ApplyResult, ChangeBatch, DbResult, PersistedSnapshot, BootstrapResponse } from '../../src/shared/ipc.ts';
+import type { ApplyResult, ChangeBatch, DbResult, PersistedSnapshot, BootstrapResponse } from '../../frontend/shared/ipc.ts';
 import {
   OPERATION_COVERAGE,
   STORE_OPERATIONS,
   type CommandEnvelope,
   type CommandResult,
-} from '../../src/shared/commands.ts';
-import { SqlitePersistenceAdapter, type PersistenceEvent } from '../../src/core/database/sqliteRepository.ts';
-import { applyReconcilePatch } from '../../src/core/database/reconcile.ts';
-import { createContext, type DbContext } from '../../electron/backend/services/context.ts';
-import { seedDemoIfEmpty } from '../../electron/backend/services/seedService.ts';
-import { applyChanges, loadSnapshot } from '../../electron/backend/services/snapshotService.ts';
-import { validateBatch, RequestValidationError } from '../../electron/backend/validators/requests.ts';
-import { validateCommand, COMMAND_PAYLOAD_SCHEMAS } from '../../electron/backend/validators/commands.ts';
-import { executeCommand, emptyOutput, type HandlerRegistry } from '../../electron/backend/domain/commandBus.ts';
-import { HANDLERS } from '../../electron/backend/domain/handlers.ts';
-import { DB_CHANNELS, registerDatabaseIpc, toDbError } from '../../electron/backend/ipc/registerDatabaseIpc.ts';
+} from '../../frontend/shared/commands.ts';
+import { SqlitePersistenceAdapter, type PersistenceEvent } from '../../frontend/core/database/sqliteRepository.ts';
+import { applyReconcilePatch } from '../../frontend/core/database/reconcile.ts';
+import { createContext, type DbContext } from '../../backend/services/context.ts';
+import { seedDemoIfEmpty } from '../../backend/services/seedService.ts';
+import { applyChanges, loadSnapshot } from '../../backend/services/snapshotService.ts';
+import { validateBatch, RequestValidationError } from '../../backend/validators/requests.ts';
+import { validateCommand, COMMAND_PAYLOAD_SCHEMAS } from '../../backend/validators/commands.ts';
+import { executeCommand, emptyOutput, type HandlerRegistry } from '../../backend/domain/commandBus.ts';
+import { HANDLERS } from '../../backend/domain/handlers.ts';
+import { DB_CHANNELS, registerDatabaseIpc, toDbError } from '../../backend/ipc/registerDatabaseIpc.ts';
 import { clone, freshDb, TEST_ACTOR, withAuth } from './helpers.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -319,7 +320,7 @@ test('conciliación (función pura): reemplaza, añade al principio, borra y reo
 // ---------------------------------------------------------------- cobertura de las 27 operaciones
 test('cobertura: las 27 operaciones del store figuran en el inventario y cada comando migrado tiene manejador y esquema', () => {
   assert.equal(Object.values(OPERATION_COVERAGE).filter((c) => c.migrated).length, 27, 'las 27 operaciones migradas');
-  const store = fs.readFileSync(path.join(HERE, '../../src/store/useMusicLabStore.tsx'), 'utf8');
+  const store = fs.readFileSync(path.join(HERE, '../../frontend/store/useMusicLabStore.tsx'), 'utf8');
   const iface = store.slice(store.indexOf('interface MusicLabContextValue'), store.indexOf('const MusicLabContext'));
   const NOT_DATA = new Set(['setRoute', 'setClassroomTab', 'setAssessmentTab', 'openInstrumentDetail', 'openCourseDetail', 'openCourseEditor', 'openLessonEditor', 'openStudentDetail', 'openPlayerWithTrack', 'showToast']);
   const ops = [...iface.matchAll(/^\s+([a-zA-Z]+): \(/gm)].map((m) => m[1]).filter((n) => !NOT_DATA.has(n));

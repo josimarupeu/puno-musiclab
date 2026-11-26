@@ -1,15 +1,16 @@
+// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { openDatabase } from '../../electron/backend/database/connection.ts';
+import { openDatabase } from '../../backend/database/connection.ts';
 import {
   checksumOf,
   getSchemaVersion,
   migrate,
   MigrationError,
   type Migration,
-} from '../../electron/backend/database/migrator.ts';
-import { ALL_TABLES, DATA_TABLES, MIGRATIONS } from '../../electron/backend/database/migrations/index.ts';
+} from '../../backend/database/migrator.ts';
+import { ALL_TABLES, DATA_TABLES, MIGRATIONS } from '../../backend/database/migrations/index.ts';
 import { freshDb, tableNames, tempPaths } from './helpers.ts';
 
 test('base nueva: crea las 26 tablas (20 de las etapas 1–2 + 6 de seguridad de la etapa 3), índices, FK y user_version 2', () => {

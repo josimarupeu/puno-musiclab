@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Etapa 2 — Las 27 operaciones del store ejecutadas con las ACCIONES REALES (gancho de prueba __pmlTest)
 // en el navegador (localStorage) y en Electron (comandos en SQLite): equivalencia, cero lotes de diferencias,
 // persistencia al reabrir y aviso de "guardado" solo tras la confirmación. Carpetas de datos TEMPORALES.
@@ -138,7 +139,7 @@ async function electronState(page) {
 }
 
 test('inventario: el recorrido cubre las 27 operaciones del store', () => {
-  const store = fs.readFileSync(path.join(ROOT, 'src', 'shared', 'commands.ts'), 'utf8');
+  const store = fs.readFileSync(path.join(ROOT, 'frontend', 'shared', 'commands.ts'), 'utf8');
   const block = store.slice(store.indexOf('export const STORE_OPERATIONS'), store.indexOf('] as const;'));
   const listed = [...block.matchAll(/'(\w+)',/g)].map((m) => m[1]);
   expect(listed.length).toBe(27);

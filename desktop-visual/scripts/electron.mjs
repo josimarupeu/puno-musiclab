@@ -1,3 +1,4 @@
+// Puno MusicLab · Autor: JYHH · 2026
 // Lanzador multiplataforma de Electron para Puno MusicLab (funciona en cmd, PowerShell y bash).
 //   node scripts/electron.mjs dev            → servidor de desarrollo (tsx server.ts) + Electron
 //   node scripts/electron.mjs prod           → Electron sirviendo dist/ por app:// (requiere build)
