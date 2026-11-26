@@ -1,5 +1,6 @@
 // Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { creditoJYHH } from '../shared/autor';
 import {
   LayoutDashboard,
   Piano,
@@ -245,7 +246,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
             <circle cx="14.5" cy="15" r="2" fill="#151515" />
           </svg>
           <span className="font-label text-[11px] font-semibold tracking-wide text-on-surface-muted">
-            Puno MusicLab Desktop — v2.4.1
+            Puno MusicLab Desktop — v2.4.1 · {creditoJYHH()}
           </span>
         </div>
         <div className="flex items-center gap-1">

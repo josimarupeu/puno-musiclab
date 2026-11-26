@@ -7,6 +7,7 @@ import { KeyRound, Lock, LogIn, Minus, ShieldCheck, Square, X } from 'lucide-rea
 import { desktopBridge } from '../../core/platform/desktopBridge';
 import { PASSWORD_MIN_LENGTH, type AuthState } from '../../shared/auth';
 import type { DbResult } from '../../shared/ipc';
+import { creditoJYHH } from '../../shared/autor';
 
 const INPUT = 'bg-surface border border-outline rounded px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:outline-none w-full';
 const LABEL = 'font-label text-[12px] font-semibold text-on-surface';
@@ -53,6 +54,7 @@ const Brand: React.FC<{ subtitle: string }> = ({ subtitle }) => (
     <div className="flex flex-col">
       <span className="font-headline text-[16px] font-bold text-on-surface tracking-tight">PUNO MUSICLAB</span>
       <span className="font-label text-[12px] font-semibold text-on-surface-muted">{subtitle}</span>
+      <span className="font-label text-[11px] text-on-surface-muted">{creditoJYHH()}</span>
     </div>
   </div>
 );

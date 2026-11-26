@@ -28,6 +28,7 @@ import { AuthService, META_SETUP_COMPLETED, type WindowOps } from './auth/authSe
 import { hashSecret } from './auth/passwords.ts';
 import { newId } from './system/installation.ts';
 import type { SaveDialog } from './exports/exportService.ts';
+import { AUTOR_JYHH, PROYECTO_JYHH } from '../frontend/shared/autor.ts';
 
 export interface BackendOptions {
   app: App;
@@ -83,6 +84,7 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     isolated,
   });
   ensureDirectories(paths);
+  log(`[app] ${PROYECTO_JYHH} · autor ${AUTOR_JYHH}`);
   log(`[db] modo=${paths.mode} base=${paths.dbFile}`);
 
   // Variables de prueba: ignoradas por completo fuera del modo de prueba (nunca en el ejecutable empaquetado)
