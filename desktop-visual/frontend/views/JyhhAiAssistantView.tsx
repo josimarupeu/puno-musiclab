@@ -29,6 +29,7 @@ import {
 import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
 import { JyhhAiSavedMaterial, JyhhExerciseItem } from '../types/JyhhMusiclab';
 import { jyhhExportViaMain } from '../core/platform/JyhhExportFile';
+import { jyhhDesktopBridge } from '../core/platform/JyhhDesktopBridge';
 
 type JyhhAiTab =
   | 'inicio'
@@ -153,7 +154,10 @@ export const JyhhAiAssistantView: React.FC = () => {
   const [jyhhRequireTeacherReview, jyhhSetRequireTeacherReview] = useState(true);
   const [jyhhShowCulturalWarning, jyhhSetShowCulturalWarning] = useState(true);
   const [jyhhAutoSaveHistory, jyhhSetAutoSaveHistory] = useState(true);
-  const [jyhhConnectionStatus, jyhhSetConnectionStatus] = useState<'Conectado' | 'Sin conexión' | 'Verificando'>('Conectado');
+  const jyhhIaEnEscritorio = jyhhDesktopBridge.isElectronRuntime();
+  const [jyhhConnectionStatus, jyhhSetConnectionStatus] = useState<'Conectado' | 'Sin conexión' | 'Verificando'>(
+    jyhhIaEnEscritorio ? 'Sin conexión' : 'Conectado'
+  );
   const [jyhhLatencyMs, jyhhSetLatencyMs] = useState(240);
   const [jyhhLastCheckLabel, jyhhSetLastCheckLabel] = useState('hace 2 min');
 
@@ -869,9 +873,19 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
 
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface-panel border border-outline">
-          <span className="w-2.5 h-2.5 rounded-full bg-success" />
+          <span
+            className={`w-2.5 h-2.5 rounded-full ${
+              jyhhConnectionStatus === 'Conectado' ? 'bg-success' : jyhhConnectionStatus === 'Verificando' ? 'bg-primary' : 'bg-warning'
+            }`}
+          />
           <span className="font-label text-[12px] font-semibold text-on-surface">
-            Servicio IA: Conectado (Apoyo docente)
+            {jyhhConnectionStatus === 'Conectado'
+              ? 'Servicio IA: Conectado (Apoyo docente)'
+              : jyhhConnectionStatus === 'Verificando'
+              ? 'Servicio IA: Verificando…'
+              : jyhhIaEnEscritorio
+              ? 'Servicio IA: No disponible en la versión de escritorio'
+              : 'Servicio IA: Sin conexión'}
           </span>
         </div>
       </section>
@@ -2465,7 +2479,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
                   onChange={(jyhhE) => {
                     const jyhhNext = jyhhE.target.value as 'institucional' | 'local';
                     jyhhSetAiMode(jyhhNext);
-                    jyhhSetConnectionStatus(jyhhNext === 'institucional' ? 'Conectado' : 'Sin conexión');
+                    jyhhSetConnectionStatus(jyhhNext === 'institucional' && !jyhhIaEnEscritorio ? 'Conectado' : 'Sin conexión');
                   }}
                   className="px-3 py-2 rounded bg-surface border border-outline text-on-surface text-[13px]"
                 >
