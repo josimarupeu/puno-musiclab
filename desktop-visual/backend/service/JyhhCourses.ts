@@ -1,4 +1,4 @@
-import type { JyhhCourse } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhCourse } from '../../frontend/types/JyhhMusic.ts';
 import type { JyhhCommandHandler } from './JyhhCommandBus.ts';
 import { jyhhActivity, jyhhEmptyOutput, jyhhInsertNew, jyhhMergeOutputs, jyhhReplaceExisting } from './JyhhHelpers.ts';
 import { jyhhNextUniqueCode } from './JyhhCodes.ts';

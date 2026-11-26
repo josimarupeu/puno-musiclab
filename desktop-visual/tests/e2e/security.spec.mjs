@@ -12,7 +12,7 @@ const ROOT = path.resolve(HERE, '../..');
 const TEST_PW = 'clave de prueba aislada 2026';
 const launched = [];
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const dbFileOf = (ud) => path.join(ud, 'data', 'puno-musiclab.sqlite');
+const dbFileOf = (ud) => path.join(ud, 'data', 'puno-music.sqlite');
 
 function readDb(ud, fn) {
   const db = new Database(dbFileOf(ud), { readonly: true, fileMustExist: true });
@@ -80,9 +80,9 @@ test('configuración inicial real: sin cuentas predeterminadas, códigos una vez
   const codes = page.getByRole('list', { name: 'Códigos de recuperación' }).getByRole('listitem');
   await expect(codes).toHaveCount(10, { timeout: 60_000 });
   const firstCode = (await codes.first().textContent()).trim();
-  await expect(page.getByRole('button', { name: 'Entrar a Puno MusicLab' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Entrar a Puno Music' })).toBeDisabled();
   await page.getByLabel('He guardado los códigos en un lugar seguro.').check();
-  await page.getByRole('button', { name: 'Entrar a Puno MusicLab' }).click();
+  await page.getByRole('button', { name: 'Entrar a Puno Music' }).click();
   await page.locator('aside').waitFor({ timeout: 30_000 });
   await expect(page.getByText('Rol activo: Administrador')).toBeVisible();
   await logout(page);
@@ -328,8 +328,8 @@ test('I1 · exportar historial IA: el docente guarda un archivo sin conversacion
   };
   await login(page, 'docente.prueba');
   await openAiConfig();
-  await expect(page.getByRole('status')).toContainText('Respaldo del historial IA exportado (puno-musiclab-historial-ia.json).');
-  const file = path.join(outDir, 'puno-musiclab-historial-ia.json');
+  await expect(page.getByRole('status')).toContainText('Respaldo del historial IA exportado (puno-music-historial-ia.json).');
+  const file = path.join(outDir, 'puno-music-historial-ia.json');
   const exported = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(exported.format).toBe('pml-ai-history-v1');
   expect('conversations' in exported).toBe(false);

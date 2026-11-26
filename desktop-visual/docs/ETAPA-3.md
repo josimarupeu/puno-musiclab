@@ -134,7 +134,7 @@ domain/commandBus.ts, domain/students.ts, domain/system.ts, ipc/registerDatabase
 journal/pendingJournal.ts, services/backupService.ts, services/context.ts, services/recoveryService.ts,
 services/resetService.ts, validators/commands.ts}`; `package.json`, `playwright.config.mjs`;
 `src/{App.tsx, main.tsx, components/DesktopShell.tsx, core/database/sqliteRepository.ts,
-core/platform/desktopBridge.ts, shared/ipc.ts, store/useMusicLabStore.tsx}`;
+core/platform/desktopBridge.ts, shared/ipc.ts, store/useMusicStore.tsx}`;
 `src/views/{AdminSettings,AiAssistant,Assessments,CourseDetail,Courses,InstrumentDetail,Instruments,LessonEditor,
 MediaLibrary,OfflineCenter,StudentDetail,Students}View.tsx`; `tests/compat/sqlite-compat.spec.mjs`;
 `tests/db/{adapter,backend,commands.infra,commands.instruments,commands.modules,ipc,journal,migrations}.test.ts`,

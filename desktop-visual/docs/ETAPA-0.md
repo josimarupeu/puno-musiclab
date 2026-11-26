@@ -25,13 +25,13 @@ No incluye SQLite, cifrado, UUID, HLC, outbox ni sincronización.
 | P3 | `electron` y `electron-builder` no estaban en `package.json`; faltaba `"main"`. | **Resuelto**. |
 | P4 | `isDev = NODE_ENV !== 'production'`: la app empaquetada habría cargado `localhost:3000`. | **Resuelto**: `app.isPackaged` / `--prod`. |
 | P5 | `ipcMain.handle` registrado dentro de `createMainWindow`. | **Resuelto**: registro único y validación del origen del emisor. |
-| P6 | Rutas absolutas `/src/assets/...` y `fetch('/api/ai/chat')` se rompen con `file://`. | **Resuelto sin tocar `src/`**: protocolo `app://puno-musiclab/` que sirve `dist/`. Las 5 imágenes se verificaron en `dist/` (SHA-256 idéntico) antes de implementarlo. |
+| P6 | Rutas absolutas `/src/assets/...` y `fetch('/api/ai/chat')` se rompen con `file://`. | **Resuelto sin tocar `src/`**: protocolo `app://puno-music/` que sirve `dist/`. Las 5 imágenes se verificaron en `dist/` (SHA-256 idéntico) antes de implementarlo. |
 | P7 | Google Fonts requería Internet. | **Resuelto**: `@fontsource` local (mismos pesos). Diferencia de rasterizado: máx. 0,018 % (Google sirve fuentes variables; fontsource, instancias estáticas). |
 | P8 | La IA no tiene servidor en la app de escritorio. | **Esperado**: `app://…/api/*` responde 503 con mensaje en español que la vista ya muestra. En modo navegador la IA funciona igual. Se habilita en la etapa 8. |
-| P9 | Electron concedía el micrófono sin preguntar. | **Resuelto**: diálogo nativo Permitir/Rechazar (Rechazar por defecto), solo para audio, solo origen `app://puno-musiclab` y ventanas de la app; decisión recordada durante la sesión. Cámara y demás permisos: denegados. |
-| P10 | `name: "react-example"` habría definido la carpeta de datos. | **Resuelto**: `"productName": "Puno MusicLab"` → `%APPDATA%\Puno MusicLab`. |
+| P9 | Electron concedía el micrófono sin preguntar. | **Resuelto**: diálogo nativo Permitir/Rechazar (Rechazar por defecto), solo para audio, solo origen `app://puno-music` y ventanas de la app; decisión recordada durante la sesión. Cámara y demás permisos: denegados. |
+| P10 | `name: "react-example"` habría definido la carpeta de datos. | **Resuelto**: `"productName": "Puno Music"` → `%APPDATA%\Puno Music`. |
 | P11 | `dependencies` incluye herramientas de compilación. | **Mitigado**: `electron-builder.yml` excluye `node_modules` (asar verificado: 92 archivos, 0 de `node_modules`). Reorganizar en la etapa 1. |
-| P12 | `localStorage` depende del origen. | **Documentado**: el origen de producción `app://puno-musiclab` es definitivo; en desarrollo es `http://localhost:3000` (datos separados). |
+| P12 | `localStorage` depende del origen. | **Documentado**: el origen de producción `app://puno-music` es definitivo; en desarrollo es `http://localhost:3000` (datos separados). |
 | P13 | Scripts `start` (`NODE_ENV=…`) y `clean` (`rm -rf`) no funcionan en cmd de Windows. | Pendiente (fuera de alcance). Los nuevos scripts usan `scripts/electron.mjs`, multiplataforma. |
 | P14 | El servidor de desarrollo escucha en `0.0.0.0` (visible en la red local). | Pendiente (fuera de alcance). |
 | P15 | TypeScript 7.0.2 con el `tsconfig` actual. | **Verificado**: `npm run lint` sin errores. |

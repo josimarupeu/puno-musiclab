@@ -9,12 +9,12 @@ import {
   Pencil,
   SlidersHorizontal,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
 export const JyhhCoursesView: React.FC = () => {
-  const { courses: jyhhCourses, openCourseDetail: jyhhOpenCourseDetail, openCourseEditor: jyhhOpenCourseEditor, setRoute: jyhhSetRoute } = jyhhUseMusicLab();
+  const { courses: jyhhCourses, openCourseDetail: jyhhOpenCourseDetail, openCourseEditor: jyhhOpenCourseEditor, setRoute: jyhhSetRoute } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
   const [jyhhSearch, jyhhSetSearch] = useState('');
   const [jyhhInstrumentFilter, jyhhSetInstrumentFilter] = useState('Todos');

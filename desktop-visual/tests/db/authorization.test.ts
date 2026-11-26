@@ -215,7 +215,7 @@ test('canales IPC: sin sesión todos los canales de datos y de administración s
   const journal = new JyhhPendingJournal(path.join(tempDir(), 'journal'));
   journal.load();
   const journalService = new JyhhJournalService(ctx, journal, JYHH_HANDLERS, () => 'permanent');
-  jyhhRegisterDatabaseIpc({ ipcMain, ctx, auth, journalService, isTrustedSender: () => true, senderOrigin: () => 'app://puno-musiclab', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined });
+  jyhhRegisterDatabaseIpc({ ipcMain, ctx, auth, journalService, isTrustedSender: () => true, senderOrigin: () => 'app://puno-music', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined });
   jyhhRegisterAuthIpc({ ipcMain, ctx, auth, journalService, isTrustedSender: () => true, saveDialog: async () => null, log: () => undefined, afterLogout: () => undefined });
   const all = [...handlers.keys()];
   const declared = [...Object.values(JYHH_DB_CHANNELS).filter((c) => !c.includes('flush')), ...Object.values(JYHH_ADMIN_CHANNELS), ...Object.values(JYHH_AUTH_CHANNELS).filter((c) => c !== 'auth:event')];
@@ -251,7 +251,7 @@ test('auth:park: una sola vez, solo sesiones de datos propias y solo operaciones
   const journal = new JyhhPendingJournal(path.join(tempDir(), 'journal'));
   journal.load();
   const journalService = new JyhhJournalService(ctx, journal, JYHH_HANDLERS, () => 'permanent');
-  jyhhRegisterDatabaseIpc({ ipcMain, ctx, auth, journalService, isTrustedSender: () => true, senderOrigin: () => 'app://puno-musiclab', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined });
+  jyhhRegisterDatabaseIpc({ ipcMain, ctx, auth, journalService, isTrustedSender: () => true, senderOrigin: () => 'app://puno-music', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined });
   jyhhRegisterAuthIpc({ ipcMain, ctx, auth, journalService, isTrustedSender: () => true, saveDialog: async () => null, log: () => undefined, afterLogout: () => undefined });
   ctx.security!.insertUser({ id: 'u-est', username: 'lucia', displayName: 'Lucía', role: 'estudiante', groupOrDept: null, email: null, studentId: 'est-1', passwordHash: UNUSABLE_HASH, mustChangePassword: false, createdBy: null, now: ctx.now() });
   auth.testLogin(3, 'lucia');
@@ -351,7 +351,7 @@ test('I1 · exportar historial IA: solo borradores proyectados, sin conversacion
   auth.testLogin(2, 'u-doc-ia');
   await assert.rejects(exports.save(1, { kind: 'aiHistory' }), (e: unknown) => jyhhToDbError(e).code === 'FORBIDDEN');
   const r = await exports.save(2, { kind: 'aiHistory', options: { conversations: [{ role: 'user', text: 'CONVERSACIÓN PRIVADA' }], materials: [{ id: 'inyectado' }] } });
-  assert.deepEqual(r, { saved: true, fileName: 'puno-musiclab-historial-ia.json' });
+  assert.deepEqual(r, { saved: true, fileName: 'puno-music-historial-ia.json' });
   const raw = fs.readFileSync(path.join(dir, r.fileName!), 'utf8');
   const file = JSON.parse(raw);
   assert.equal(file.format, 'pml-ai-history-v1');

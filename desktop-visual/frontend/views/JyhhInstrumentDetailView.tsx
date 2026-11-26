@@ -14,7 +14,7 @@ import {
   ArrowRight,
   Volume2,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { jyhhSoundEngine } from '../audio/JyhhSoundEngine';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
@@ -30,7 +30,7 @@ export const JyhhInstrumentDetailView: React.FC = () => {
     toggleArchiveInstrument: jyhhToggleArchiveInstrument,
     openPlayerWithTrack: jyhhOpenPlayerWithTrack,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
 
   const [jyhhPlayingSample, jyhhSetPlayingSample] = useState(false);

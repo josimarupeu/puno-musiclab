@@ -5,7 +5,7 @@ import { jyhhCryptoPool } from '../service/JyhhCryptoPool.ts';
 export type JyhhKeyPurpose = 'db' | 'aux' | 'media-wrap' | 'check';
 
 export function jyhhDeriveKey(jyhhDek: Buffer, jyhhPurpose: JyhhKeyPurpose): Buffer {
-  return Buffer.from(hkdfSync('sha256', jyhhDek, Buffer.from('puno-musiclab-sec1'), Buffer.from(`pml:${jyhhPurpose}:v1`), 32));
+  return Buffer.from(hkdfSync('sha256', jyhhDek, Buffer.from('puno-music-sec1'), Buffer.from(`pml:${jyhhPurpose}:v1`), 32));
 }
 
 export function jyhhKeyCheck(jyhhDek: Buffer): string {

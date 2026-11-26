@@ -13,7 +13,7 @@ import {
   Target,
   Play,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
@@ -30,7 +30,7 @@ export const JyhhCourseDetailView: React.FC = () => {
     openStudentDetail: jyhhOpenStudentDetail,
     setClassroomTab: jyhhSetClassroomTab,
     setAssessmentTab: jyhhSetAssessmentTab,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
 
   const jyhhCourse = jyhhCourses.find((jyhhC) => jyhhC.id === jyhhSelectedCourseId) ?? jyhhCourses[0];

@@ -18,11 +18,11 @@ import {
   FileAudio,
   CheckCircle2,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { JYHH_ASSETS } from '../data/JyhhSeedData';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { jyhhSoundEngine } from '../audio/JyhhSoundEngine';
-import { JyhhCulturalEntry } from '../types/JyhhMusiclab';
+import { JyhhCulturalEntry } from '../types/JyhhMusic';
 
 type JyhhCultureTab = 'inicio' | 'explorar' | 'repertorio' | 'gestion';
 
@@ -39,7 +39,7 @@ export const JyhhCultureView: React.FC = () => {
     openPlayerWithTrack: jyhhOpenPlayerWithTrack,
     saveCultureEntry: jyhhSaveCultureEntry,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const [jyhhTab, jyhhSetTab] = useState<JyhhCultureTab>('inicio');
   const [jyhhSelectedCultureId, jyhhSetSelectedCultureId] = useState<string | null>(null);

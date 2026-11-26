@@ -6,13 +6,13 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
-import { JyhhStudent } from '../types/JyhhMusiclab';
+import { JyhhStudent } from '../types/JyhhMusic';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
 export const JyhhStudentsView: React.FC = () => {
-  const { students: jyhhStudents, courses: jyhhCourses, instruments: jyhhInstruments, addStudent: jyhhAddStudent, openStudentDetail: jyhhOpenStudentDetail } = jyhhUseMusicLab();
+  const { students: jyhhStudents, courses: jyhhCourses, instruments: jyhhInstruments, addStudent: jyhhAddStudent, openStudentDetail: jyhhOpenStudentDetail } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
   const jyhhCanSensitive = jyhhCan('students.editSensitive');
 
@@ -63,7 +63,7 @@ export const JyhhStudentsView: React.FC = () => {
       group: jyhhGroup,
       level: jyhhLevel,
       status: 'Activo',
-      email: jyhhEmail.trim() || `${jyhhName.trim().toLowerCase().replace(/\s+/g, '.')}@punomusiclab.pe`,
+      email: jyhhEmail.trim() || `${jyhhName.trim().toLowerCase().replace(/\s+/g, '.')}@punomusic.pe`,
       phone: jyhhPhone.trim() || '+51 951 000 120',
       age: jyhhAge,
       dni: jyhhDni.trim() || '76123456',
@@ -387,7 +387,7 @@ export const JyhhStudentsView: React.FC = () => {
                   disabled={!jyhhCanSensitive}
                   title={jyhhCanSensitive ? undefined : 'Solo el Administrador registra estos datos'}
                   onChange={(jyhhE) => jyhhSetEmail(jyhhE.target.value)}
-                  placeholder="nombre@punomusiclab.pe"
+                  placeholder="nombre@punomusic.pe"
                   className="px-3 py-2 rounded bg-surface border border-outline text-on-surface font-body text-[13px]"
                 />
               </div>

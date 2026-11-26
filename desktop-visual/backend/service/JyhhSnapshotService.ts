@@ -7,7 +7,7 @@ import {
   type JyhhInvalidItem,
   type JyhhPersistedSnapshot,
 } from '../../frontend/shared/JyhhIpc.ts';
-import type { JyhhActiveUserRole } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhActiveUserRole } from '../../frontend/types/JyhhMusic.ts';
 import { JYHH_DATA_TABLES } from '../repository/migraciones/index.ts';
 import { JyhhSimulatedIoError, type JyhhDbContext } from './JyhhContext.ts';
 

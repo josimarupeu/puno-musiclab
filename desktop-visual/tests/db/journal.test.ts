@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { JyhhChangeBatch, JyhhDbResult, JyhhJournalEntryInput, JyhhPersistedSnapshot } from '../../frontend/shared/JyhhIpc.ts';
 import type { JyhhCommandEnvelope, JyhhCommandResult, JyhhDomainCommand } from '../../frontend/shared/JyhhCommands.ts';
-import type { JyhhInstrument } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhInstrument } from '../../frontend/types/JyhhMusic.ts';
 import { jyhhInitialSnapshot } from '../../frontend/core/database/JyhhNormalizeSnapshot.ts';
 import { JyhhSqlitePersistenceAdapter, type JyhhPersistenceEvent } from '../../frontend/core/database/JyhhSqliteRepository.ts';
 import { jyhhOpenDatabase } from '../../backend/repository/JyhhConnection.ts';

@@ -83,7 +83,7 @@ test('I3 · resetDemo con una cuenta vinculada a una ficha que no está en la de
   auth.testLogin(5, 'u-admin');
   jyhhRegisterDatabaseIpc({
     ipcMain: { handle: (ch: string, fn: never) => handlers.set(ch, fn), on: () => undefined } as never,
-    ctx, auth, isTrustedSender: () => true, senderOrigin: () => 'app://puno-musiclab', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined,
+    ctx, auth, isTrustedSender: () => true, senderOrigin: () => 'app://puno-music', onImportFailure: async () => 'quit', onNotices: () => undefined, log: () => undefined,
   });
   const r = await handlers.get(JYHH_DB_CHANNELS.resetDemo)!({ sender: { id: 5 } });
   assert.equal(r.ok, false);

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const LEGACY_KEY = 'puno_musiclab_state_v1';
+const LEGACY_KEY = 'puno_music_state_v1';
 const COLLECTIONS = [
   'courses', 'lessons', 'students', 'instruments', 'assessments', 'submissions', 'culture', 'media', 'collections',
   'recordings', 'exercises', 'aiMaterials', 'offlinePacks', 'activities', 'notifications',

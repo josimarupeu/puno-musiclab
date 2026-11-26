@@ -13,9 +13,9 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { jyhhSoundEngine, JYHH_TRACK_MELODIES } from '../audio/JyhhSoundEngine';
-import { JyhhAssessment, JyhhAssessmentTab } from '../types/JyhhMusiclab';
+import { JyhhAssessment, JyhhAssessmentTab } from '../types/JyhhMusic';
 import { JYHH_ASSETS } from '../data/JyhhSeedData';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
@@ -40,7 +40,7 @@ export const JyhhAssessmentsView: React.FC = () => {
     addAssessment: jyhhAddAssessment,
     gradeSubmission: jyhhGradeSubmission,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
 
   const [jyhhSearch, jyhhSetSearch] = useState('');

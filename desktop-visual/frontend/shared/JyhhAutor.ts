@@ -1,5 +1,5 @@
 export const AUTOR_JYHH = 'JYHH';
-export const PROYECTO_JYHH = 'Puno MusicLab';
+export const PROYECTO_JYHH = 'Puno Music';
 export const ANIO_JYHH = 2026;
 
 export function creditoJYHH(): string {

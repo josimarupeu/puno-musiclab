@@ -1,4 +1,4 @@
-# Hoja de ruta oficial de Puno MusicLab
+# Hoja de ruta oficial de Puno Music
 
 Numeración fijada por la dirección del proyecto (25 nov 2026). No se crean etapas ni se cambia la numeración sin
 autorización; cada etapa solo se ejecuta con autorización expresa.

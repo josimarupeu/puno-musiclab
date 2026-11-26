@@ -10,7 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const PROBE_CORE = path.join(HERE, 'sqlite-probe-core.cjs');
 const PACKAGED_DIR = path.join(ROOT, 'release', 'win-unpacked');
-const PACKAGED_EXE = path.join(PACKAGED_DIR, 'Puno MusicLab.exe');
+const PACKAGED_EXE = path.join(PACKAGED_DIR, 'Puno Music.exe');
 const require = createRequire(import.meta.url);
 
 const TARGETS = [

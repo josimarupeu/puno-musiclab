@@ -17,7 +17,7 @@ import type {
   JyhhRecordingTake,
   JyhhRepertoirePiece,
   JyhhStudent,
-} from '../../frontend/types/JyhhMusiclab.ts';
+} from '../../frontend/types/JyhhMusic.ts';
 import type { JyhhCollectionName } from '../../frontend/shared/JyhhIpc.ts';
 
 const JYHH_MAX_TEXT = 200_000;

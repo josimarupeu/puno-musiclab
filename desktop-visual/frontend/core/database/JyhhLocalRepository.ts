@@ -1,6 +1,6 @@
 import { jyhhDesktopBridge } from '../platform/JyhhDesktopBridge';
 
-export const JYHH_LOCAL_STORAGE_KEY = 'puno_musiclab_state_v1';
+export const JYHH_LOCAL_STORAGE_KEY = 'puno_music_state_v1';
 
 export interface JyhhLocalStorageDiagnostics {
   engine: 'sqlite-ipc' | 'browser-local-storage';

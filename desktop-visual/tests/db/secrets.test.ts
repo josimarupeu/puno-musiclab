@@ -138,8 +138,8 @@ test('I2 · ningún secreto en base, WAL, diario, rechazadas, respaldo de audito
     const files = walk(root);
     const rel = files.map((f) => path.relative(root, f).replace(/\\/g, '/'));
     const expect = (re: RegExp, what: string) => assert.ok(rel.some((r) => re.test(r)), `falta ${what} entre los archivos examinados`);
-    expect(/^data\/puno-musiclab\.sqlite$/, 'la base');
-    expect(/^data\/puno-musiclab\.sqlite-wal$/, 'el WAL');
+    expect(/^data\/puno-music\.sqlite$/, 'la base');
+    expect(/^data\/puno-music\.sqlite-wal$/, 'el WAL');
     expect(/^journal\/pending-operations\.json$/, 'el diario');
     expect(/^journal\/rejected-operations\.json$/, 'las operaciones rechazadas');
     expect(/^audit\/audit-fallback\.jsonl$/, 'el respaldo de auditoría');

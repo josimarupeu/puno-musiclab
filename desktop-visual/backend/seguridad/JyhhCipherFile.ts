@@ -55,7 +55,7 @@ export function jyhhIsCipherBuffer(jyhhBuf: Buffer): boolean {
 }
 
 export function jyhhParseHeader(jyhhBuf: Buffer): JyhhCipherHeader {
-  if (jyhhBuf.length < 6 || !jyhhBuf.subarray(0, 4).equals(JYHH_MAGIC)) throw new JyhhCipherFileError('No es un archivo cifrado de Puno MusicLab.');
+  if (jyhhBuf.length < 6 || !jyhhBuf.subarray(0, 4).equals(JYHH_MAGIC)) throw new JyhhCipherFileError('No es un archivo cifrado de Puno Music.');
   if (jyhhBuf[4] !== 1) throw new JyhhCipherFileError(`Versión de formato cifrado no admitida (${jyhhBuf[4]}).`);
   const jyhhIdLen = jyhhBuf[5];
   const jyhhFixedEnd = 6 + jyhhIdLen + 8 + 4;

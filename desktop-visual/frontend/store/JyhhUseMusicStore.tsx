@@ -20,7 +20,7 @@ import {
   JyhhRecordingTake,
   JyhhRepertoirePiece,
   JyhhStudent,
-} from '../types/JyhhMusiclab';
+} from '../types/JyhhMusic';
 import {
   JYHH_INITIAL_ACTIVITIES,
   JYHH_INITIAL_AI_MATERIALS,
@@ -138,7 +138,7 @@ function jyhhLoadInitialState(): JyhhPersistedData {
   };
 }
 
-interface JyhhMusicLabContextValue extends JyhhPersistedData {
+interface JyhhMusicContextValue extends JyhhPersistedData {
   route: JyhhAppRoute;
   setRoute: (r: JyhhAppRoute) => void;
   classroomTab: JyhhClassroomTab;
@@ -191,9 +191,9 @@ interface JyhhMusicLabContextValue extends JyhhPersistedData {
   resetDemoData: () => void;
 }
 
-const JyhhMusicLabContext = createContext<JyhhMusicLabContextValue | null>(null);
+const JyhhMusicContext = createContext<JyhhMusicContextValue | null>(null);
 
-export const JyhhMusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ children: jyhhChildren }) => {
+export const JyhhMusicProvider: React.FC<{ children: React.ReactNode }> = ({ children: jyhhChildren }) => {
   const jyhhSession = jyhhUseSession();
   const jyhhAllowedAction = (jyhhType: JyhhCommandType): boolean => {
     if (jyhhGetPersistence().mode !== 'sqlite') return true;
@@ -862,7 +862,7 @@ export const JyhhMusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ 
   });
 
   return (
-    <JyhhMusicLabContext.Provider
+    <JyhhMusicContext.Provider
       value={{
         ...jyhhData,
         route: jyhhRoute,
@@ -914,14 +914,14 @@ export const JyhhMusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }}
     >
       {jyhhChildren}
-    </JyhhMusicLabContext.Provider>
+    </JyhhMusicContext.Provider>
   );
 };
 
-export function jyhhUseMusicLab() {
-  const jyhhCtx = useContext(JyhhMusicLabContext);
+export function jyhhUseMusic() {
+  const jyhhCtx = useContext(JyhhMusicContext);
   if (!jyhhCtx) {
-    throw new Error('useMusicLab must be used inside MusicLabProvider');
+    throw new Error('useMusic must be used inside MusicProvider');
   }
   return jyhhCtx;
 }

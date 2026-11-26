@@ -29,7 +29,7 @@ const MODES = {
   'electron-prod': { group: 'electron', args: [ROOT, '--prod', '--offline-check'], offline: true },
   packaged: {
     group: 'electron',
-    executablePath: path.join(ROOT, 'release', 'win-unpacked', 'Puno MusicLab.exe'),
+    executablePath: path.join(ROOT, 'release', 'win-unpacked', 'Puno Music.exe'),
     args: ['--offline-check'],
     offline: true,
     realAuth: true,
@@ -60,7 +60,7 @@ async function realSetup(app, page) {
   await page.getByRole('button', { name: 'Crear Administrador' }).click();
   await expect(page.getByRole('list', { name: 'Códigos de recuperación' }).getByRole('listitem')).toHaveCount(10, { timeout: 90_000 });
   await page.getByLabel('He guardado los códigos en un lugar seguro.').check();
-  await page.getByRole('button', { name: 'Entrar a Puno MusicLab' }).click();
+  await page.getByRole('button', { name: 'Entrar a Puno Music' }).click();
   await page.locator('aside').waitFor({ timeout: 30_000 });
   expect(await page.evaluate(() => typeof window.__pmlTest), 'sin gancho __pmlTest').toBe('undefined');
 }

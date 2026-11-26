@@ -1,6 +1,6 @@
-# Empaquetado de Puno MusicLab (etapa 0: solo carpeta sin instalador, --dir)
-appId: org.punomusiclab.desktop
-productName: Puno MusicLab
+# Empaquetado de Puno Music (etapa 0: solo carpeta sin instalador, --dir)
+appId: org.punomusic.desktop
+productName: Puno Music
 directories:
   output: release
 files:
@@ -30,5 +30,5 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: Puno MusicLab
-  artifactName: Puno-MusicLab-Setup-${version}.${ext}
+  shortcutName: Puno Music
+  artifactName: Puno-Music-Setup-${version}.${ext}

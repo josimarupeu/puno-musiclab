@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, Edit3, Archive, RotateCcw, X } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
-import { JyhhInstrument } from '../types/JyhhMusiclab';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
+import { JyhhInstrument } from '../types/JyhhMusic';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
@@ -12,7 +12,7 @@ export const JyhhInstrumentsView: React.FC = () => {
     addInstrument: jyhhAddInstrument,
     updateInstrument: jyhhUpdateInstrument,
     toggleArchiveInstrument: jyhhToggleArchiveInstrument,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
 
   const [jyhhQuery, jyhhSetQuery] = useState('');
@@ -80,7 +80,7 @@ export const JyhhInstrumentsView: React.FC = () => {
         availableCount: Number(jyhhModalInstrument.availableCount ?? 5),
         history:
           jyhhModalInstrument.history ||
-          'Instrumento incorporado al inventario pedagógico de Puno MusicLab.',
+          'Instrumento incorporado al inventario pedagógico de Puno Music.',
         parts: [{ name: 'Cuerpo principal', detail: 'Construcción artesanal o académica' }],
         techniques: [{ name: 'Técnica base', detail: 'Emisión limpia y articulación rítmica' }],
         care: jyhhModalInstrument.care || 'Guardar en estuche ventilado después de cada práctica.',

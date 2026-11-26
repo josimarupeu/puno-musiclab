@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { JyhhChangeBatch, JyhhDbResult, JyhhPersistedSnapshot } from '../../frontend/shared/JyhhIpc.ts';
 import type { JyhhCommandEnvelope, JyhhCommandResult, JyhhDomainCommand } from '../../frontend/shared/JyhhCommands.ts';
-import type { JyhhInstrument } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhInstrument } from '../../frontend/types/JyhhMusic.ts';
 import { jyhhInitialSnapshot } from '../../frontend/core/database/JyhhNormalizeSnapshot.ts';
 import { JyhhSqlitePersistenceAdapter } from '../../frontend/core/database/JyhhSqliteRepository.ts';
 import { jyhhApplyReconcilePatch } from '../../frontend/core/database/JyhhReconcile.ts';

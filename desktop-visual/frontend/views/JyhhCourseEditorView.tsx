@@ -9,8 +9,8 @@ import {
   Users,
   FileText,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
-import { JyhhCourse } from '../types/JyhhMusiclab';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
+import { JyhhCourse } from '../types/JyhhMusic';
 
 export const JyhhCourseEditorView: React.FC = () => {
   const {
@@ -24,7 +24,7 @@ export const JyhhCourseEditorView: React.FC = () => {
     openLessonEditor: jyhhOpenLessonEditor,
     openStudentDetail: jyhhOpenStudentDetail,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const jyhhExistingCourse = jyhhCourses.find((jyhhC) => jyhhC.id === jyhhSelectedCourseId);
   const jyhhIsEditing = Boolean(jyhhExistingCourse);

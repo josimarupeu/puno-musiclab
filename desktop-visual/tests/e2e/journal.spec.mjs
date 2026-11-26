@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const Database = require('better-sqlite3-multiple-ciphers');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const dbFileOf = (ud) => path.join(ud, 'data', 'puno-musiclab.sqlite');
+const dbFileOf = (ud) => path.join(ud, 'data', 'puno-music.sqlite');
 const journalFileOf = (ud) => path.join(ud, 'journal', 'pending-operations.json');
 const launched = [];
 

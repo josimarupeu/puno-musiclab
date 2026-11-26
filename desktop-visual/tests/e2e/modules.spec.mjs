@@ -9,10 +9,10 @@ const require = createRequire(import.meta.url);
 const Database = require('better-sqlite3-multiple-ciphers');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const LEGACY_KEY = 'puno_musiclab_state_v1';
+const LEGACY_KEY = 'puno_music_state_v1';
 
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const dbFileOf = (userData) => path.join(userData, 'data', 'puno-musiclab.sqlite');
+const dbFileOf = (userData) => path.join(userData, 'data', 'puno-music.sqlite');
 const launched = [];
 
 async function launchApp(userData, { browserMode = false } = {}) {

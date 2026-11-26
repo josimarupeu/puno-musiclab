@@ -79,7 +79,7 @@ function legacyInstallation() {
   fs.writeFileSync(path.join(paths.legacyBackupsDir, 'copia-localstorage.json'), JSON.stringify({ alumno: MARK }));
   const corrupt = path.join(paths.corruptDir, '2026-01-01');
   fs.mkdirSync(corrupt, { recursive: true });
-  fs.copyFileSync(paths.dbFile, path.join(corrupt, 'puno-musiclab.sqlite'));
+  fs.copyFileSync(paths.dbFile, path.join(corrupt, 'puno-music.sqlite'));
   fs.writeFileSync(path.join(corrupt, 'basura.bin'), Buffer.concat([randomBytes(100), Buffer.from(MARK)]));
   fs.rmSync(path.join(root, 'wal-copia'));
   return { root, paths, settingsCount: counts };

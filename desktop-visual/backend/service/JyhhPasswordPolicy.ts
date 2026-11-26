@@ -7,7 +7,7 @@ function jyhhCommon(): Set<string> {
   return jyhhCommonSet;
 }
 
-const JYHH_CONTEXT_WORDS = ['puno', 'musiclab', 'music lab', 'conservatorio', 'contraseña', 'contrasena', 'password'];
+const JYHH_CONTEXT_WORDS = ['puno', 'music', 'music lab', 'conservatorio', 'contraseña', 'contrasena', 'password'];
 
 export class JyhhPasswordPolicyError extends Error {
   readonly code = 'PASSWORD_POLICY';

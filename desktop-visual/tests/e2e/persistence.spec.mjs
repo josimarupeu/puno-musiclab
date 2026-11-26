@@ -9,10 +9,10 @@ const require = createRequire(import.meta.url);
 const Database = require('better-sqlite3-multiple-ciphers');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const LEGACY_KEY = 'puno_musiclab_state_v1';
+const LEGACY_KEY = 'puno_music_state_v1';
 
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const dbFileOf = (userData) => path.join(userData, 'data', 'puno-musiclab.sqlite');
+const dbFileOf = (userData) => path.join(userData, 'data', 'puno-music.sqlite');
 
 const launched = [];
 
@@ -317,7 +317,7 @@ test('base dañada al arrancar: se conserva el archivo dañado y se restaura una
   await expect(page.getByRole('button', { name: /Notificaciones: 0 sin leer/ })).toBeVisible();
   const corruptDirs = fs.readdirSync(path.join(userData, 'backups', 'corrupt'));
   expect(corruptDirs.length).toBe(1);
-  expect(fs.readFileSync(path.join(userData, 'backups', 'corrupt', corruptDirs[0], 'puno-musiclab.sqlite'))).toEqual(damaged);
+  expect(fs.readFileSync(path.join(userData, 'backups', 'corrupt', corruptDirs[0], 'puno-music.sqlite'))).toEqual(damaged);
   await closeFromUi(app, page);
 });
 
@@ -333,7 +333,7 @@ test('base dañada SIN copia válida: la app se detiene y no crea una base nueva
   await app.waitForEvent('close', { timeout: 30_000 });
   expect(fs.existsSync(dbFileOf(userData))).toBe(false);
   const corruptDirs = fs.readdirSync(path.join(userData, 'backups', 'corrupt'));
-  expect(fs.readFileSync(path.join(userData, 'backups', 'corrupt', corruptDirs[0], 'puno-musiclab.sqlite'))).toEqual(original);
+  expect(fs.readFileSync(path.join(userData, 'backups', 'corrupt', corruptDirs[0], 'puno-music.sqlite'))).toEqual(original);
 });
 
 const STORAGE_MONITOR = () => {

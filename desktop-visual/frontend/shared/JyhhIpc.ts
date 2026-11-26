@@ -16,14 +16,14 @@ import type {
   JyhhRecordingTake,
   JyhhRepertoirePiece,
   JyhhStudent,
-} from '../types/JyhhMusiclab';
+} from '../types/JyhhMusic';
 import type { JyhhCommandEnvelope, JyhhCommandResult, JyhhDomainCommand } from './JyhhCommands';
 
 export type JyhhJournalEntryInput =
   | { kind: 'command'; sessionId: string; commandId: string; command: JyhhDomainCommand }
   | { kind: 'batch'; batch: JyhhChangeBatch };
 
-export const JYHH_LEGACY_STORAGE_KEY = 'puno_musiclab_state_v1';
+export const JYHH_LEGACY_STORAGE_KEY = 'puno_music_state_v1';
 
 export const JYHH_COLLECTIONS = [
   'instruments',

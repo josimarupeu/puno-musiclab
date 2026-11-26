@@ -29,7 +29,7 @@ function legacyState(): JyhhPersistedSnapshot {
 test('importación: copia previa idéntica, datos iguales a lo que mostraba la interfaz y registro en legacy_imports', () => {
   const ctx = emptyCtx();
   const raw = JSON.stringify(legacyState());
-  const result = jyhhImportLegacy(ctx, raw, 'app://puno-musiclab');
+  const result = jyhhImportLegacy(ctx, raw, 'app://puno-music');
   assert.equal(result.status, 'imported');
   assert.equal(result.rejected.length, 0);
   assert.ok(result.backupFile && fs.existsSync(result.backupFile));
@@ -40,7 +40,7 @@ test('importación: copia previa idéntica, datos iguales a lo que mostraba la i
   assert.equal(rows.length, 1);
   assert.equal(rows[0].status, 'imported');
   assert.equal(rows[0].snapshot_sha256, jyhhSha256Text(raw));
-  assert.equal(rows[0].origin, 'app://puno-musiclab');
+  assert.equal(rows[0].origin, 'app://puno-music');
   assert.equal(ctx.system.meta(JYHH_META_INITIALIZED), 'legacy-import');
   assert.equal((ctx.db.pragma('foreign_key_check') as unknown[]).length, 0);
   ctx.db.close();
@@ -49,10 +49,10 @@ test('importación: copia previa idéntica, datos iguales a lo que mostraba la i
 test('importación duplicada: el mismo almacenamiento no se importa dos veces', () => {
   const ctx = emptyCtx();
   const raw = JSON.stringify(legacyState());
-  const first = jyhhBootstrap(ctx, raw, 'app://puno-musiclab', 's1').response;
+  const first = jyhhBootstrap(ctx, raw, 'app://puno-music', 's1').response;
   assert.equal(first.source, 'legacy-import');
   assert.equal(jyhhImportLegacy(ctx, raw, null).status, 'already-imported');
-  const second = jyhhBootstrap(ctx, raw, 'app://puno-musiclab', 's2').response;
+  const second = jyhhBootstrap(ctx, raw, 'app://puno-music', 's2').response;
   assert.equal(second.source, 'database');
   assert.equal(second.legacyImport?.status, 'already-imported');
   assert.equal(ctx.legacy.list().length, 1);

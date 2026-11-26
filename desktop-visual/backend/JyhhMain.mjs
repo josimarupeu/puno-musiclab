@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const JYHH_APP_SCHEME = 'app';
-const JYHH_APP_HOST = 'puno-musiclab';
+const JYHH_APP_HOST = 'puno-music';
 const JYHH_APP_ORIGIN = `${JYHH_APP_SCHEME}://${JYHH_APP_HOST}`;
 const JYHH_DIST_DIR = path.resolve(__dirname, '../dist');
 
@@ -154,7 +154,7 @@ async function jyhhAskMicrophonePermission(jyhhParent) {
     cancelId: 1,
     noLink: true,
     title: 'Permiso de micrófono',
-    message: 'Puno MusicLab solicita acceso al micrófono',
+    message: 'Puno Music solicita acceso al micrófono',
     detail:
       'Se usará únicamente para grabar tus prácticas en el Aula de Música. Tu decisión se recordará hasta que cierres la aplicación.',
   };
@@ -266,7 +266,7 @@ function jyhhCreateMainWindow() {
     minHeight: 720,
     backgroundColor: '#151515',
     frame: false,
-    title: 'Puno MusicLab Desktop',
+    title: 'Puno Music Desktop',
     webPreferences: {
       preload: path.join(__dirname, 'JyhhPreload.cjs'),
       contextIsolation: true,
@@ -389,7 +389,7 @@ if (!jyhhGotSingleInstanceLock) {
         await dialog.showMessageBox({
           type: 'error',
           buttons: ['Salir'],
-          title: 'Puno MusicLab',
+          title: 'Puno Music',
           message: 'No se pudo iniciar la base de datos local.',
           detail: `${jyhhErr && jyhhErr.message ? jyhhErr.message : String(jyhhErr)}\n\nNo se modificó ningún dato.`,
           noLink: true,

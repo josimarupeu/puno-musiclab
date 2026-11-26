@@ -36,7 +36,7 @@ como opción a consultar, no se implementa.
 
 ## Inventario de las 27 operaciones del store
 
-Extraído de `MusicLabContextValue` (se excluyen navegación y avisos). Columna «Etapa»: subetapa que lo migra.
+Extraído de `MusicContextValue` (se excluyen navegación y avisos). Columna «Etapa»: subetapa que lo migra.
 
 | # | Operación del store | Vistas | Colecciones | Lógica actual (renderer) | Comando | Idempotencia | Etapa |
 |---|---|---|---|---|---|---|---|
@@ -119,7 +119,7 @@ ejecuta dentro de la misma transacción del comando que la produce.
 Objetivo: que un cambio no se pierda si una escritura falla y la aplicación se cierra de forma inesperada.
 
 - Archivo independiente de SQLite (sin cambios de esquema): `<datos>/journal/pending-operations.json`
-  (producción: `%APPDATA%\Puno MusicLab\journal`; desarrollo: junto a la base de desarrollo; pruebas: carpeta temporal).
+  (producción: `%APPDATA%\Puno Music\journal`; desarrollo: junto a la base de desarrollo; pruebas: carpeta temporal).
 - Escritura atómica: temporal + fsync + renombrado, con versión anterior `.prev` y suma SHA-256 del contenido.
   Lectura con protección: actual → temporal completo → anterior; todo archivo dañado se copia a `journal/corrupt/`.
 - Cola ordenada en el proceso principal: cada comando o lote se registra (duradero) ANTES de tocar SQLite, se aplica
@@ -176,7 +176,7 @@ de dominio y `resetDemoData` por su canal propio del proceso principal (copia pr
 El bus comprueba las claves foráneas **antes** de confirmar: una referencia rota (p. ej. una lección de un curso
 inexistente) devuelve `CONSTRAINT` con el registro concreto y no se aplica nada, en lugar de reintentarse sin fin.
 
-**Store** (`src/store/useMusicLabStore.tsx`): las 24 acciones restantes usan `sendCommand`. Los conmutadores
+**Store** (`src/store/useMusicStore.tsx`): las 24 acciones restantes usan `sendCommand`. Los conmutadores
 (favorito, paquete offline, archivar) envían el valor final; «limpiar borradores» y «marcar todas leídas» envían la
 lista de ids afectados; la restauración se valida en el proceso principal y luego se aplica con `data.restore`.
 

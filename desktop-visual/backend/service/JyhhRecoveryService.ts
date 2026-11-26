@@ -106,7 +106,7 @@ export async function jyhhOpenWithRecovery(jyhhPaths: JyhhDataPaths, jyhhAppVers
       jyhhWriteRecoveryMarker(jyhhPaths, { reason: jyhhReason, preservedIn: jyhhPreservedIn });
       await jyhhUi.fatal(
         'Base de datos dañada',
-        `La base de datos de Puno MusicLab está dañada y no hay ninguna copia de seguridad válida.\n\n` +
+        `La base de datos de Puno Music está dañada y no hay ninguna copia de seguridad válida.\n\n` +
           `El archivo original se conservó sin cambios en:\n${jyhhPreservedIn}\n\n` +
           `No se ha creado una base nueva para no ocultar el problema. Se necesita intervención técnica.`
       );

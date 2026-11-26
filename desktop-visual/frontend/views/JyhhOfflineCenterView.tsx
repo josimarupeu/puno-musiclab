@@ -21,7 +21,7 @@ import {
   Wrench,
   Sparkles,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { jyhhExportViaMain } from '../core/platform/JyhhExportFile';
 
 type JyhhOfflineTab =
@@ -166,7 +166,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
     saveCourse: jyhhSaveCourse,
     restoreBackupData: jyhhRestoreBackupData,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const [jyhhTab, jyhhSetTab] = useState<JyhhOfflineTab>('centro');
   const [jyhhIsOnline, jyhhSetIsOnline] = useState(() => navigator.onLine);
@@ -180,7 +180,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
   const [jyhhIncludeAssessments, jyhhSetIncludeAssessments] = useState(true);
   const [jyhhIncludePdfs, jyhhSetIncludePdfs] = useState(true);
   const [jyhhExportDest, jyhhSetExportDest] = useState<'usb' | 'local'>('usb');
-  const [jyhhExportPath, jyhhSetExportPath] = useState('E:\\PunoMusicLab\\Paquetes\\');
+  const [jyhhExportPath, jyhhSetExportPath] = useState('E:\\PunoMusic\\Paquetes\\');
   const [jyhhLastExportName, jyhhSetLastExportName] = useState<string | null>(null);
 
   const jyhhCourseFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -203,7 +203,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
   const jyhhProgressFileInputRef = useRef<HTMLInputElement | null>(null);
   const [jyhhImportedProgressSummary, jyhhSetImportedProgressSummary] = useState<string | null>(null);
 
-  const [jyhhBackupFolder, jyhhSetBackupFolder] = useState('D:\\PunoMusicLab\\Respaldos\\');
+  const [jyhhBackupFolder, jyhhSetBackupFolder] = useState('D:\\PunoMusic\\Respaldos\\');
   const [jyhhBackups, jyhhSetBackups] = useState<JyhhBackupRecord[]>(JYHH_INITIAL_BACKUPS);
   const [jyhhPendingRestoreName, jyhhSetPendingRestoreName] = useState<string | null>(null);
   const jyhhBackupFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -601,7 +601,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
       'Sistema',
       'Verificado'
     );
-    jyhhShowToast('Puno MusicLab actualizado a v2.5.0.');
+    jyhhShowToast('Puno Music actualizado a v2.5.0.');
   };
 
   const JYHH_TABS: Array<{ id: JyhhOfflineTab; label: string; icon: React.ReactNode }> = [
@@ -1073,7 +1073,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
                 type="button"
                 onClick={() => {
                   jyhhSetExportDest('usb');
-                  jyhhSetExportPath('E:\\PunoMusicLab\\Paquetes\\');
+                  jyhhSetExportPath('E:\\PunoMusic\\Paquetes\\');
                 }}
                 className={`p-3 rounded border text-left transition-colors ${
                   jyhhExportDest === 'usb'
@@ -1090,7 +1090,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
                 type="button"
                 onClick={() => {
                   jyhhSetExportDest('local');
-                  jyhhSetExportPath('D:\\PunoMusicLab\\Exportaciones\\');
+                  jyhhSetExportPath('D:\\PunoMusic\\Exportaciones\\');
                 }}
                 className={`p-3 rounded border text-left transition-colors ${
                   jyhhExportDest === 'local'
@@ -1620,7 +1620,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
             </article>
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-1">
               <span className="font-body text-[12px] text-on-surface-muted">
-                Espacio ocupado por Puno MusicLab
+                Espacio ocupado por Puno Music
               </span>
               <span className="font-headline text-[24px] font-bold text-primary tabular-nums">
                 18.4 GB
@@ -1671,7 +1671,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
 
               <div className="pt-3 border-t border-outline-subtle flex flex-wrap items-center justify-between gap-3">
                 <div className="text-[12px] text-on-surface-muted">
-                  Base local: <span className="font-mono text-on-surface">C:\ProgramData\PunoMusicLab\musiclab.db</span>
+                  Base local: <span className="font-mono text-on-surface">C:\ProgramData\PunoMusic\music.db</span>
                 </div>
                 <button
                   type="button"
@@ -1706,11 +1706,11 @@ export const JyhhOfflineCenterView: React.FC = () => {
                 <div className="p-3 rounded bg-surface border border-outline-subtle font-mono text-[11px] text-on-surface-muted flex flex-col gap-1.5">
                   <div>
                     <span className="text-primary block">Multimedia offline:</span>
-                    <span>D:\PunoMusicLab\Biblioteca\</span>
+                    <span>D:\PunoMusic\Biblioteca\</span>
                   </div>
                   <div>
                     <span className="text-primary block">Grabaciones WAV/WebM:</span>
-                    <span>D:\PunoMusicLab\Grabaciones\</span>
+                    <span>D:\PunoMusic\Grabaciones\</span>
                   </div>
                   <div>
                     <span className="text-primary block">Copias .pmlbak:</span>
@@ -1726,7 +1726,7 @@ export const JyhhOfflineCenterView: React.FC = () => {
                     Alerta preventiva de espacio (umbral: 10 GB)
                   </span>
                   <p className="font-body text-[12px] text-on-surface-muted leading-relaxed">
-                    Si el espacio libre desciende por debajo de 10 GB, Puno MusicLab restringirá la descarga automática de videos HD para proteger las grabaciones de evaluación.
+                    Si el espacio libre desciende por debajo de 10 GB, Puno Music restringirá la descarga automática de videos HD para proteger las grabaciones de evaluación.
                   </p>
                 </div>
               </article>

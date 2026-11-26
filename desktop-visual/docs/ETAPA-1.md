@@ -14,7 +14,7 @@ Condiciones obligatorias:
 2. **H12 — `resetDemoData`.** Copia de seguridad primero; después sustitución **transaccional** por los datos de demostración; si falla, se revierte todo.
 3. **H14 — better-sqlite3.** Verificar Node 24, Electron 45, ejecutable empaquetado y extracción del binario (fase 1.0).
 4. **Persistencia.** Un fallo de escritura no descarta cambios posteriores: se conservan los pendientes, se informa y se permite reintentar; ninguna operación antigua sobrescribe cambios recientes.
-5. **Multimedia.** Se conservan registros y metadatos; las URL `blob:` de grabaciones y las rutas `C:\PunoMusicLab\…` de la biblioteca **no son archivos persistentes**. El almacenamiento real de audio y multimedia no se resuelve en esta etapa (etapa 4).
+5. **Multimedia.** Se conservan registros y metadatos; las URL `blob:` de grabaciones y las rutas `C:\PunoMusic\…` de la biblioteca **no son archivos persistentes**. El almacenamiento real de audio y multimedia no se resuelve en esta etapa (etapa 4).
 6. **Recuperación.** Verificar integridad y compatibilidad de una copia antes de restaurarla; nunca eliminar ni sobrescribir la base corrupta; sin copia válida, detenerse y pedir intervención.
 7. **Importación.** El snapshot de `localStorage` se obtiene del renderer antes del bootstrap; la copia JSON se escribe antes de importar; `localStorage` no se borra ni se modifica.
 
@@ -44,7 +44,7 @@ empaquetado; diferencia máxima 0,0181 %; 5/5 imágenes; 0 peticiones externas; 
 `npm run lint` y `npm run build` sin errores.
 
 Sin cambios: `bun.lock`, `crud-persona-spring/` (estado, historial, diff y árbol), `persona.db`,
-`identifier.sqlite` y el `localStorage` real de `%APPDATA%\Puno MusicLab`. No se creó ninguna base de la app.
+`identifier.sqlite` y el `localStorage` real de `%APPDATA%\Puno Music`. No se creó ninguna base de la app.
 
 Incidencia de la prueba (resuelta): `app.process().pid` de Playwright no es el PID del proceso principal de
 Electron en Windows; la comprobación usa el `process.pid` devuelto por el propio proceso principal.
@@ -63,8 +63,8 @@ Electron) → `sqliteRepository.ts` (diferencias por registro, un envío a la ve
 servicios (bootstrap, snapshot, importación, demostración, reinicio, copias, recuperación) → repositorios con SQL fijo
 y parámetros → better-sqlite3 (WAL, foreign_keys, synchronous=FULL, busy_timeout=5000).
 
-Ubicación: producción `%APPDATA%\Puno MusicLab\data\puno-musiclab.sqlite`; desarrollo
-`%APPDATA%\Puno MusicLab Dev\…`; pruebas: carpeta temporal. Copias en `backups\db` (manifiesto .json con SHA-256),
+Ubicación: producción `%APPDATA%\Puno Music\data\puno-music.sqlite`; desarrollo
+`%APPDATA%\Puno Music Dev\…`; pruebas: carpeta temporal. Copias en `backups\db` (manifiesto .json con SHA-256),
 `backups\legacy` (valor original del localStorage), `backups\corrupt` y `backups\replaced` (nunca se borran).
 
 ### Auditoría

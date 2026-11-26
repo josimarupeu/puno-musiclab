@@ -1,5 +1,5 @@
 {
-  "name": "Puno MusicLab",
+  "name": "Puno Music",
   "description": "Conservatorio Digital para la enseñanza musical, gestión académica, aula interactiva e instrumentos tradicionales de Puno.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

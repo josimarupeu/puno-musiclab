@@ -164,7 +164,7 @@ test('resetDemoData: si falla a mitad, se revierte todo y los datos quedan como 
 
 test('bootstrap: base inicializada → se usa tal cual y no reimporta', () => {
   const ctx = seededCtx();
-  const { response } = jyhhBootstrap(ctx, JSON.stringify({ instruments: [] }), 'app://puno-musiclab', 's1');
+  const { response } = jyhhBootstrap(ctx, JSON.stringify({ instruments: [] }), 'app://puno-music', 's1');
   assert.equal(response.source, 'database');
   assert.equal(response.legacyImport?.status, 'skipped-db-initialized');
   assert.equal(response.snapshot.instruments.length, jyhhInitialSnapshot().instruments.length);

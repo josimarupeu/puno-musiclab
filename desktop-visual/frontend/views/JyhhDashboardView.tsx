@@ -18,7 +18,7 @@ import {
   Wind,
   Disc,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 
 const JYHH_SIX_MONTHS_DATA = [
   { label: 'Jun', pct: 62, x: 80, y: 69, h: 103 },
@@ -49,7 +49,7 @@ export const JyhhDashboardView: React.FC = () => {
     setClassroomTab: jyhhSetClassroomTab,
     openCourseEditor: jyhhOpenCourseEditor,
     openInstrumentDetail: jyhhOpenInstrumentDetail,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const [jyhhChartRange, jyhhSetChartRange] = useState<'6m' | 'cycle'>('6m');
   const [jyhhHoveredIdx, jyhhSetHoveredIdx] = useState<number | null>(5);
@@ -88,7 +88,7 @@ export const JyhhDashboardView: React.FC = () => {
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
-            Bienvenido a Puno MusicLab
+            Bienvenido a Puno Music
           </h2>
           <p className="font-body text-[13px] text-on-surface-muted">
             Martes, 24 de noviembre · 3 sesiones de enseñanza programadas para hoy

@@ -1,5 +1,5 @@
 import React from 'react';
-import { JyhhMusicLabProvider, jyhhUseMusicLab } from './store/JyhhUseMusicLabStore';
+import { JyhhMusicProvider, jyhhUseMusic } from './store/JyhhUseMusicStore';
 import { JyhhDesktopShell } from './components/JyhhDesktopShell';
 import { JyhhDashboardView } from './views/JyhhDashboardView';
 import { JyhhInstrumentsView } from './views/JyhhInstrumentsView';
@@ -22,7 +22,7 @@ import { jyhhRouteAllowed } from './core/auth/JyhhRoutes';
 import { JyhhAccessDenied } from './components/auth/JyhhAuthScreens';
 
 const JyhhActiveRouteView: React.FC = () => {
-  const { route: jyhhRoute } = jyhhUseMusicLab();
+  const { route: jyhhRoute } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
   if (!jyhhRouteAllowed(jyhhRoute, jyhhCan)) return <JyhhAccessDenied />;
 
@@ -68,11 +68,11 @@ const JyhhActiveRouteView: React.FC = () => {
 
 export function JyhhApp() {
   return (
-    <JyhhMusicLabProvider>
+    <JyhhMusicProvider>
       <JyhhDesktopShell>
         <JyhhActiveRouteView />
       </JyhhDesktopShell>
-    </JyhhMusicLabProvider>
+    </JyhhMusicProvider>
   );
 }
 

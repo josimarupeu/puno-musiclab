@@ -21,7 +21,7 @@ function setup(trusted = true) {
     ipcMain: fakeIpc as never,
     ctx,
     isTrustedSender: () => trusted,
-    senderOrigin: () => 'app://puno-musiclab',
+    senderOrigin: () => 'app://puno-music',
     onImportFailure: async () => 'quit',
     onNotices: () => undefined,
     log: () => undefined,

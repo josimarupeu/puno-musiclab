@@ -10,13 +10,13 @@ import {
   CalendarCheck,
   Award,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
-import { JyhhStudent } from '../types/JyhhMusiclab';
+import { JyhhStudent } from '../types/JyhhMusic';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
 export const JyhhStudentDetailView: React.FC = () => {
-  const { students: jyhhStudents, courses: jyhhCourses, selectedStudentId: jyhhSelectedStudentId, setRoute: jyhhSetRoute, updateStudent: jyhhUpdateStudent } = jyhhUseMusicLab();
+  const { students: jyhhStudents, courses: jyhhCourses, selectedStudentId: jyhhSelectedStudentId, setRoute: jyhhSetRoute, updateStudent: jyhhUpdateStudent } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
   const jyhhStudent = jyhhStudents.find((jyhhS) => jyhhS.id === jyhhSelectedStudentId) ?? jyhhStudents[0];
 

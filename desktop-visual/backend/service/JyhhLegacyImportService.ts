@@ -137,7 +137,7 @@ export function jyhhImportLegacy(jyhhCtx: JyhhDbContext, jyhhRaw: string, jyhhOr
   const jyhhStartedAt = jyhhCtx.now();
   const jyhhBackupFile = jyhhWriteLegacyBackup(jyhhCtx, jyhhRaw, jyhhSha);
   const jyhhBaseRow = {
-    source: 'localStorage:puno_musiclab_state_v1',
+    source: 'localStorage:puno_music_state_v1',
     origin: jyhhOrigin,
     snapshotSha256: jyhhSha,
     snapshotBytes: Buffer.byteLength(jyhhRaw, 'utf8'),

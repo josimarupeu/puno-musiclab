@@ -3,8 +3,8 @@ import { CheckCircle2, Download, KeyRound, Lock, Pencil, Plus, RotateCcw, Shield
 import type { JyhhAccountInput, JyhhAccountSummary, JyhhAuditRow, JyhhHeldOperationSummary, JyhhRoleMatrixRow } from '../../shared/JyhhAuth';
 import { JYHH_IDLE_MINUTES_MAX, JYHH_IDLE_MINUTES_MIN } from '../../shared/JyhhAuth';
 import { JYHH_ROLE_LABELS, type JyhhRoleKey } from '../../shared/JyhhPermissions';
-import type { JyhhStudent } from '../../types/JyhhMusiclab';
-import { jyhhUseMusicLab } from '../../store/JyhhUseMusicLabStore';
+import type { JyhhStudent } from '../../types/JyhhMusic';
+import { jyhhUseMusic } from '../../store/JyhhUseMusicStore';
 import { jyhhExportViaMain } from '../../core/platform/JyhhExportFile';
 import { JyhhAuthDialog, JyhhErrorNote } from '../auth/JyhhAuthScreens';
 
@@ -34,7 +34,7 @@ const JyhhTemporaryPasswordDialog: React.FC<{ user: string; password: string; on
 );
 
 export const JyhhUsersPanel: React.FC<{ onChanged?: (users: JyhhAccountSummary[]) => void }> = ({ onChanged: jyhhOnChanged }) => {
-  const { students: jyhhStudents, showToast: jyhhShowToast } = jyhhUseMusicLab();
+  const { students: jyhhStudents, showToast: jyhhShowToast } = jyhhUseMusic();
   const [jyhhUsers, jyhhSetUsers] = useState<JyhhAccountSummary[]>([]);
   const [jyhhError, jyhhSetError] = useState<string | null>(null);
   const [jyhhForm, jyhhSetForm] = useState<(JyhhAccountInput & { id?: string }) | null>(null);
@@ -238,7 +238,7 @@ export const JyhhUsersPanel: React.FC<{ onChanged?: (users: JyhhAccountSummary[]
 };
 
 export const JyhhRolesPanel: React.FC = () => {
-  const { showToast: jyhhShowToast } = jyhhUseMusicLab();
+  const { showToast: jyhhShowToast } = jyhhUseMusic();
   const [jyhhRows, jyhhSetRows] = useState<JyhhRoleMatrixRow[]>([]);
   const [jyhhError, jyhhSetError] = useState<string | null>(null);
   useEffect(() => {
@@ -320,7 +320,7 @@ export const JyhhRolesPanel: React.FC = () => {
 const JYHH_OUTCOME_LABEL: Record<JyhhAuditRow['outcome'], string> = { ok: 'Correcto', denied: 'Rechazado', error: 'Fallido', cancelled: 'Cancelado' };
 
 export const JyhhAuditPanel: React.FC = () => {
-  const { showToast: jyhhShowToast } = jyhhUseMusicLab();
+  const { showToast: jyhhShowToast } = jyhhUseMusic();
   const [jyhhRows, jyhhSetRows] = useState<JyhhAuditRow[]>([]);
   const [jyhhNext, jyhhSetNext] = useState<number | null>(null);
   const [jyhhAction, jyhhSetAction] = useState('');
@@ -455,7 +455,7 @@ export const JyhhAuditPanel: React.FC = () => {
 };
 
 export const JyhhSecurityPanel: React.FC = () => {
-  const { showToast: jyhhShowToast } = jyhhUseMusicLab();
+  const { showToast: jyhhShowToast } = jyhhUseMusic();
   const [jyhhMinutes, jyhhSetMinutes] = useState<number | null>(null);
   const [jyhhError, jyhhSetError] = useState<string | null>(null);
   useEffect(() => {

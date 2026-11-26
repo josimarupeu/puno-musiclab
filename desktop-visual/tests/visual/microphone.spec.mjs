@@ -50,7 +50,7 @@ test('Rechazar: se deniega el micrófono y la decisión se respeta en la sesión
   expect(await getUserMedia(page, { audio: true })).toBe('NotAllowedError');
   const calls = await dialogCalls(app);
   expect(calls).toHaveLength(1);
-  expect(calls[0].message).toBe('Puno MusicLab solicita acceso al micrófono');
+  expect(calls[0].message).toBe('Puno Music solicita acceso al micrófono');
   expect(calls[0].buttons).toEqual(['Permitir', 'Rechazar']);
   expect(calls[0].defaultId).toBe(1);
   expect(await getUserMedia(page, { audio: true })).toBe('NotAllowedError');
@@ -130,7 +130,7 @@ test('Seguridad del renderer: sin Node.js, API mínima, CSP, navegación y rutas
     authApi: ['changePassword', 'login', 'logout', 'onEvent', 'park', 'recover', 'setLockHandler', 'setup', 'state', 'unlock'],
     adminApi: ['createUser', 'getRoles', 'getSecurity', 'heldOperations', 'listAudit', 'listUsers', 'regenerateRecoveryCodes', 'resetPassword', 'setPermission', 'setSecurity', 'setUserStatus', 'unlockUser', 'updateUser', 'verifyAudit'],
     exportApi: ['save'],
-    origin: 'app://puno-musiclab',
+    origin: 'app://puno-music',
   });
 
   const prefs = await app.evaluate(({ BrowserWindow }) => {
@@ -167,7 +167,7 @@ test('Seguridad del renderer: sin Node.js, API mínima, CSP, navegación y rutas
 
   await page.evaluate(() => { window.location.href = 'https://example.com/'; });
   await page.waitForTimeout(1000);
-  expect(page.url().startsWith('app://puno-musiclab/')).toBe(true);
+  expect(page.url().startsWith('app://puno-music/')).toBe(true);
   expect(await page.evaluate(() => window.open('https://example.com/') === null)).toBe(true);
   expect(app.windows()).toHaveLength(1);
 

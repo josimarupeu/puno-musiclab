@@ -1,7 +1,7 @@
 import { JYHH_COLLECTIONS, type JyhhCollectionName, type JyhhPersistedSnapshot } from '../../frontend/shared/JyhhIpc.ts';
 import type { JyhhCommandResult } from '../../frontend/shared/JyhhCommands.ts';
 import { JYHH_REDACTED_TEXT, JYHH_SENSITIVE_STUDENT_FIELDS, jyhhViewRoleOf, type JyhhPermissionKey } from '../../frontend/shared/JyhhPermissions.ts';
-import type { JyhhNotificationItem, JyhhPracticeSubmission, JyhhRecordingTake, JyhhStudent } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhNotificationItem, JyhhPracticeSubmission, JyhhRecordingTake, JyhhStudent } from '../../frontend/types/JyhhMusic.ts';
 import type { JyhhDbContext } from '../service/JyhhContext.ts';
 import { jyhhLoadSnapshot } from '../service/JyhhSnapshotService.ts';
 import { jyhhCan, type JyhhUserActor } from './JyhhActor.ts';

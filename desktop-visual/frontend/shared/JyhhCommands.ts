@@ -13,7 +13,7 @@ import type {
   JyhhPracticeSubmission,
   JyhhRecordingTake,
   JyhhStudent,
-} from '../types/JyhhMusiclab';
+} from '../types/JyhhMusic';
 import type { JyhhCollectionName, JyhhEntityMap } from './JyhhIpc';
 
 export interface JyhhCommandMap {

@@ -23,8 +23,8 @@ import {
   Music2,
   X,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
-import { JyhhMediaCollection, JyhhMediaResource } from '../types/JyhhMusiclab';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
+import { JyhhMediaCollection, JyhhMediaResource } from '../types/JyhhMusic';
 import { jyhhSoundEngine, JYHH_TRACK_MELODIES } from '../audio/JyhhSoundEngine';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
@@ -119,7 +119,7 @@ export const JyhhMediaLibraryView: React.FC = () => {
     toggleFavoriteMedia: jyhhToggleFavoriteMedia,
     addCollection: jyhhAddCollection,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
 
   const [jyhhTab, jyhhSetTab] = useState<JyhhMediaTab>('panel');
@@ -346,7 +346,7 @@ export const JyhhMediaLibraryView: React.FC = () => {
       tags: jyhhTags.length > 0 ? jyhhTags : [jyhhImportInstrument],
       description: jyhhImportDescription,
       teacherNotes: 'Recurso importado localmente para uso en aula.',
-      localPath: `C:\\PunoMusicLab\\Biblioteca\\Importados\\${jyhhQ.name}`,
+      localPath: `C:\\PunoMusic\\Biblioteca\\Importados\\${jyhhQ.name}`,
       trackId: jyhhQ.type === 'Audio' ? 'sikuri-taquile' : undefined,
     }));
 
@@ -620,7 +620,7 @@ export const JyhhMediaLibraryView: React.FC = () => {
                   <dt className="text-on-surface-muted font-label">Ubicación en equipo</dt>
                   <dd className="text-primary font-mono text-[11px] break-all mt-0.5 bg-surface px-2.5 py-1.5 rounded border border-outline-subtle">
                     {jyhhSelectedResource.localPath ??
-                      `C:\\PunoMusicLab\\Biblioteca\\${jyhhSelectedResource.title}`}
+                      `C:\\PunoMusic\\Biblioteca\\${jyhhSelectedResource.title}`}
                   </dd>
                 </div>
               </dl>

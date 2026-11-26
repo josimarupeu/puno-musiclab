@@ -14,7 +14,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: '2mb' }));
 
-const SYSTEM_PROMPT = `Eres el Asistente Pedagógico Musical de Puno MusicLab ("Conservatorio Digital" en Puno, Perú).
+const SYSTEM_PROMPT = `Eres el Asistente Pedagógico Musical de Puno Music ("Conservatorio Digital" en Puno, Perú).
 Ayudas a docentes y estudiantes con:
 - Instrumentos tradicionales del Altiplano (Zampoña/Siku con técnica Ira y Arca, Tarka, Pinkillo, Quena, Charango, Bombo Andino, Wankara, Tinya) e instrumentos académicos (Saxofón, Trompeta, Violín, Platillos).
 - Diseño de lecciones, ejercicios de respiración, lectura rítmica en 2/4, 3/4, 4/4, 6/8 y repertorio tradicional puneño (Sikuri de Taquile, Huayño, Diablada, Morenada, Pandilla Puneña).
@@ -114,7 +114,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Puno MusicLab server listening on http://localhost:${PORT}`);
+    console.log(`Puno Music server listening on http://localhost:${PORT}`);
   });
 }
 

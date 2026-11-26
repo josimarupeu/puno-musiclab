@@ -26,8 +26,8 @@ import {
   FolderArchive,
   SlidersHorizontal,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
-import { JyhhAiSavedMaterial, JyhhExerciseItem } from '../types/JyhhMusiclab';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
+import { JyhhAiSavedMaterial, JyhhExerciseItem } from '../types/JyhhMusic';
 import { jyhhExportViaMain } from '../core/platform/JyhhExportFile';
 import { jyhhDesktopBridge } from '../core/platform/JyhhDesktopBridge';
 
@@ -62,7 +62,7 @@ const JYHH_INITIAL_THREADS: JyhhConversationThread[] = [
     messages: [
       {
         role: 'model',
-        text: 'Bienvenido al Asistente Pedagógico de Puno MusicLab. Esta conversación está enfocada en la secuencia didáctica de Sikuri en 2/4 (técnica Ira y Arca). ¿Qué ajuste de tiempo o actividad deseas trabajar?',
+        text: 'Bienvenido al Asistente Pedagógico de Puno Music. Esta conversación está enfocada en la secuencia didáctica de Sikuri en 2/4 (técnica Ira y Arca). ¿Qué ajuste de tiempo o actividad deseas trabajar?',
       },
     ],
   },
@@ -139,7 +139,7 @@ export const JyhhAiAssistantView: React.FC = () => {
     setRoute: jyhhSetRoute,
     setAssessmentTab: jyhhSetAssessmentTab,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const [jyhhTab, jyhhSetTab] = useState<JyhhAiTab>('inicio');
 
@@ -299,7 +299,7 @@ export const JyhhAiAssistantView: React.FC = () => {
   );
 
   const jyhhHandleGenerateClass = async () => {
-    const jyhhPrompt = `Genera una planificación de clase musical para Puno MusicLab con estos parámetros:
+    const jyhhPrompt = `Genera una planificación de clase musical para Puno Music con estos parámetros:
 - Curso: ${jyhhClassCourseName}
 - Instrumento: ${jyhhClassInstrument}
 - Nivel: ${jyhhClassLevel}
@@ -401,7 +401,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves exactas:
   );
 
   const jyhhHandleGenerateExercise = async () => {
-    const jyhhPrompt = `Diseña un ejercicio musical práctico para Puno MusicLab:
+    const jyhhPrompt = `Diseña un ejercicio musical práctico para Puno Music:
 - Instrumento: ${jyhhExInstrument}
 - Nivel: ${jyhhExLevel}
 - Dificultad: ${jyhhExDifficulty}
@@ -523,7 +523,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
       jyhhShowToast('Modo solo historial local activo. Cambia a servicio conectado en Configuración para generar nuevas preguntas.');
       return;
     }
-    const jyhhPrompt = `Elabora ${jyhhEvalQuestionCount} preguntas o actividades de evaluación musical (${jyhhEvalCategory}) en escala vigesimal (20 pts) para Puno MusicLab:
+    const jyhhPrompt = `Elabora ${jyhhEvalQuestionCount} preguntas o actividades de evaluación musical (${jyhhEvalCategory}) en escala vigesimal (20 pts) para Puno Music:
 - Curso: ${jyhhEvalCourse}
 - Instrumento: ${jyhhEvalInstrument}
 - Nivel: ${jyhhEvalLevel}
@@ -821,7 +821,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
     jyhhSetConnectionStatus('Verificando');
     const jyhhStarted = performance.now();
     const jyhhReply = await jyhhCallAiEndpoint(
-      'Responde únicamente con "OK" para comprobar disponibilidad del servicio pedagógico Puno MusicLab.'
+      'Responde únicamente con "OK" para comprobar disponibilidad del servicio pedagógico Puno Music.'
     );
     const jyhhElapsed = Math.max(45, Math.round(performance.now() - jyhhStarted));
     jyhhSetLatencyMs(jyhhElapsed);
@@ -853,7 +853,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
     const jyhhUrl = URL.createObjectURL(jyhhBlob);
     const jyhhA = document.createElement('a');
     jyhhA.href = jyhhUrl;
-    jyhhA.download = 'puno-musiclab-historial-ia.json';
+    jyhhA.download = 'puno-music-historial-ia.json';
     jyhhA.click();
     URL.revokeObjectURL(jyhhUrl);
     jyhhShowToast('Respaldo del historial IA exportado en formato JSON.');
@@ -990,7 +990,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-headline text-[16px] font-bold text-on-surface">
-                    Asistente Pedagógico Puno MusicLab
+                    Asistente Pedagógico Puno Music
                   </h3>
                   <p className="font-body text-[12px] text-on-surface-muted">
                     Las propuestas generadas requieren revisión y criterio del docente antes de aplicarse en aula.
@@ -2424,7 +2424,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
                 Funcionamiento sin conexión (Offline) y servicio externo de IA
               </h3>
               <p className="font-body text-[12px] text-on-surface-muted mt-0.5 leading-relaxed">
-                La generación con IA requiere conexión para consultar el servicio pedagógico. Si trabajas sin conexión, todos los módulos principales de Puno MusicLab (Cursos, Aula de Música, Biblioteca Multimedia, Estudiantes y Evaluaciones) y tu historial guardado siguen funcionando localmente con normalidad.
+                La generación con IA requiere conexión para consultar el servicio pedagógico. Si trabajas sin conexión, todos los módulos principales de Puno Music (Cursos, Aula de Música, Biblioteca Multimedia, Estudiantes y Evaluaciones) y tu historial guardado siguen funcionando localmente con normalidad.
               </p>
             </div>
           </section>
@@ -2484,7 +2484,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
                   className="px-3 py-2 rounded bg-surface border border-outline text-on-surface text-[13px]"
                 >
                   <option value="institucional">
-                    Servicio institucional Puno MusicLab (Recomendado)
+                    Servicio institucional Puno Music (Recomendado)
                   </option>
                   <option value="local">Solo consulta de historial local (Sin conexión)</option>
                 </select>

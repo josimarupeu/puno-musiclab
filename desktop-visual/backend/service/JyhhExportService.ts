@@ -24,7 +24,7 @@ export const JYHH_INSTITUTION_PROFILE = {
 const JYHH_LICENSE_LABEL = 'Institucional (PML-DEMO-****-4821)';
 
 const JYHH_MANUAL_TEXT = [
-  'MANUAL DE USUARIO — PUNO MUSICLAB DESKTOP v2.4.1',
+  'MANUAL DE USUARIO — PUNO MUSIC DESKTOP v2.4.1',
   '==================================================',
   '1. Gestión de Cursos y Lecciones: Crea planes de estudio por instrumento andino.',
   '2. Aula de Música: Usa el reproductor multi-timbre, metrónomo, partituras y grabadora.',
@@ -104,7 +104,7 @@ export class JyhhExportService {
     const jyhhNow = new Date().toISOString();
     switch (jyhhKind) {
       case 'manual':
-        return { name: 'Manual_Usuario_PunoMusicLab_v2.4.1.txt', content: JYHH_MANUAL_TEXT, filters: [{ name: 'Texto', extensions: ['txt'] }], summary: {} };
+        return { name: 'Manual_Usuario_PunoMusic_v2.4.1.txt', content: JYHH_MANUAL_TEXT, filters: [{ name: 'Texto', extensions: ['txt'] }], summary: {} };
       case 'courses': {
         const jyhhSnap = jyhhProjectSnapshot(this.ctx, jyhhActor);
         const jyhhWanted = new Set(jyhhIds(jyhhOptions.courseIds));
@@ -157,12 +157,12 @@ export class JyhhExportService {
           null,
           2
         );
-        return { name: 'puno-musiclab-respaldo-institucional-2026.json', content: jyhhContent, filters: [{ name: 'JSON', extensions: ['json'] }], summary: {} };
+        return { name: 'puno-music-respaldo-institucional-2026.json', content: jyhhContent, filters: [{ name: 'JSON', extensions: ['json'] }], summary: {} };
       }
       case 'technicalLog': {
         const jyhhHead = this.ctx.audit!.head();
         const jyhhContent = [
-          'PUNO MUSICLAB DESKTOP — REGISTRO TÉCNICO LOCAL (v2.4.1)',
+          'PUNO MUSIC DESKTOP — REGISTRO TÉCNICO LOCAL (v2.4.1)',
           `Institución: ${JYHH_INSTITUTION_PROFILE.name}`,
           `Edición de licencia: ${JYHH_LICENSE_LABEL}`,
           '------------------------------------------------------------',
@@ -171,7 +171,7 @@ export class JyhhExportService {
           `[${jyhhNow}] Auditoría: ${jyhhHead.count} registro(s); última huella ${jyhhHead.hash.slice(0, 16)}…`,
           `[${jyhhNow}] Modo de datos: ${this.ctx.paths.mode}`,
         ].join('\n');
-        return { name: 'puno-musiclab-registro-tecnico.log', content: jyhhContent, filters: [{ name: 'Registro', extensions: ['log', 'txt'] }], summary: {} };
+        return { name: 'puno-music-registro-tecnico.log', content: jyhhContent, filters: [{ name: 'Registro', extensions: ['log', 'txt'] }], summary: {} };
       }
       case 'backup': {
         const jyhhSnap = jyhhProjectSnapshot(this.ctx, jyhhActor);
@@ -181,12 +181,12 @@ export class JyhhExportService {
           null,
           2
         );
-        return { name: `PML_Respaldo_Manual_${jyhhStamp}.pmlbak`, content: jyhhContent, filters: [{ name: 'Copia Puno MusicLab', extensions: ['pmlbak'] }], summary: { estudiantes: jyhhSnap.students.length, cursos: jyhhSnap.courses.length } };
+        return { name: `PML_Respaldo_Manual_${jyhhStamp}.pmlbak`, content: jyhhContent, filters: [{ name: 'Copia Puno Music', extensions: ['pmlbak'] }], summary: { estudiantes: jyhhSnap.students.length, cursos: jyhhSnap.courses.length } };
       }
       case 'aiHistory': {
         const jyhhMaterials = jyhhProjectSnapshot(this.ctx, jyhhActor).aiMaterials;
         const jyhhContent = JSON.stringify({ format: 'pml-ai-history-v1', exportedAt: jyhhNow, totalMaterials: jyhhMaterials.length, materials: jyhhMaterials }, null, 2);
-        return { name: 'puno-musiclab-historial-ia.json', content: jyhhContent, filters: [{ name: 'JSON', extensions: ['json'] }], summary: { borradores: jyhhMaterials.length } };
+        return { name: 'puno-music-historial-ia.json', content: jyhhContent, filters: [{ name: 'JSON', extensions: ['json'] }], summary: { borradores: jyhhMaterials.length } };
       }
       case 'audit': {
         const jyhhRows = this.ctx.audit!.list({ limit: 500 }).rows;
@@ -199,7 +199,7 @@ export class JyhhExportService {
         }
         const jyhhVerify = this.ctx.audit!.verify();
         const jyhhContent = JSON.stringify({ format: 'pml-audit-v1', exportedAt: jyhhNow, verification: jyhhVerify, rows: jyhhAll }, null, 2);
-        return { name: `auditoria-puno-musiclab-${jyhhNow.slice(0, 10)}.json`, content: jyhhContent, filters: [{ name: 'JSON', extensions: ['json'] }], summary: { registros: jyhhAll.length } };
+        return { name: `auditoria-puno-music-${jyhhNow.slice(0, 10)}.json`, content: jyhhContent, filters: [{ name: 'JSON', extensions: ['json'] }], summary: { registros: jyhhAll.length } };
       }
     }
   }

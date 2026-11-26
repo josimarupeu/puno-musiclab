@@ -22,7 +22,7 @@ export const JyhhAuthFrame: React.FC<{ children: React.ReactNode }> = ({ childre
           <circle cx="7.5" cy="16.5" r="2" fill="#151515" />
           <circle cx="14.5" cy="15" r="2" fill="#151515" />
         </svg>
-        <span className="font-label text-[11px] font-semibold tracking-wide text-on-surface-muted">Puno MusicLab Desktop — v2.4.1</span>
+        <span className="font-label text-[11px] font-semibold tracking-wide text-on-surface-muted">Puno Music Desktop — v2.4.1</span>
       </div>
       <div className="flex items-center gap-1">
         <button type="button" aria-label="Minimizar ventana" onClick={() => void jyhhDesktopBridge.minimizeWindow()} className="w-8 h-7 rounded-sm flex items-center justify-center text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface transition-colors [-webkit-app-region:no-drag]">
@@ -48,7 +48,7 @@ const JyhhBrand: React.FC<{ subtitle: string }> = ({ subtitle: jyhhSubtitle }) =
       </svg>
     </div>
     <div className="flex flex-col">
-      <span className="font-headline text-[16px] font-bold text-on-surface tracking-tight">PUNO MUSICLAB</span>
+      <span className="font-headline text-[16px] font-bold text-on-surface tracking-tight">PUNO MUSIC</span>
       <span className="font-label text-[12px] font-semibold text-on-surface-muted">{jyhhSubtitle}</span>
       <span className="font-label text-[11px] text-on-surface-muted">{creditoJYHH()}</span>
     </div>
@@ -160,7 +160,7 @@ export const JyhhSetupScreen: React.FC<{ emergency?: boolean; onDone: () => void
         }
       >
         {jyhhCodes ? (
-          <JyhhRecoveryCodesPanel codes={jyhhCodes} onDone={jyhhOnDone} doneLabel="Entrar a Puno MusicLab" />
+          <JyhhRecoveryCodesPanel codes={jyhhCodes} onDone={jyhhOnDone} doneLabel="Entrar a Puno Music" />
         ) : (
           <form className="flex flex-col gap-4" onSubmit={jyhhSubmit}>
             <JyhhField label="Nombre completo">
@@ -229,7 +229,7 @@ export const JyhhLoginScreen: React.FC<{ state: JyhhAuthState; onDone: () => voi
   return (
     <JyhhAuthFrame>
       {jyhhMode === 'login' || jyhhMode === 'recovered' ? (
-        <JyhhAuthCard icon={<LogIn className="w-5 h-5 text-primary" />} title="Iniciar sesión" subtitle="Accede con tu usuario de Puno MusicLab. Funciona sin conexión a Internet.">
+        <JyhhAuthCard icon={<LogIn className="w-5 h-5 text-primary" />} title="Iniciar sesión" subtitle="Accede con tu usuario de Puno Music. Funciona sin conexión a Internet.">
           <form className="flex flex-col gap-4" onSubmit={jyhhLogin}>
             {jyhhMode === 'recovered' && <p className="font-body text-[12px] text-on-surface bg-surface border border-primary rounded px-3 py-2">Contraseña restablecida. Ya puedes iniciar sesión.</p>}
             {jyhhState.adminRecoveryRequired && (

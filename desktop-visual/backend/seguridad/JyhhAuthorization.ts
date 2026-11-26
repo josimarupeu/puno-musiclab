@@ -1,7 +1,7 @@
 import type { JyhhChangeBatch, JyhhCollectionName } from '../../frontend/shared/JyhhIpc.ts';
 import type { JyhhDomainCommand } from '../../frontend/shared/JyhhCommands.ts';
 import { JYHH_COMMAND_PERMISSIONS, JYHH_SENSITIVE_STUDENT_FIELDS, type JyhhPermissionKey } from '../../frontend/shared/JyhhPermissions.ts';
-import type { JyhhStudent } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhStudent } from '../../frontend/types/JyhhMusic.ts';
 import type { JyhhDbContext } from '../service/JyhhContext.ts';
 import { JyhhConstraintFailure } from '../service/JyhhSnapshotService.ts';
 import { jyhhGetSchemaVersion } from '../repository/JyhhMigrator.ts';

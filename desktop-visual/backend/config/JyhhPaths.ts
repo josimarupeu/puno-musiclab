@@ -28,7 +28,7 @@ export interface JyhhResolvePathsOptions {
 
 export function jyhhResolveDataPaths(jyhhOpts: JyhhResolvePathsOptions): JyhhDataPaths {
   const jyhhMode: JyhhDataMode = jyhhOpts.isolated && !jyhhOpts.isPackaged ? 'test' : jyhhOpts.isPackaged ? 'production' : 'development';
-  const jyhhRoot = jyhhMode === 'development' ? path.join(jyhhOpts.appData, 'Puno MusicLab Dev') : jyhhOpts.userData;
+  const jyhhRoot = jyhhMode === 'development' ? path.join(jyhhOpts.appData, 'Puno Music Dev') : jyhhOpts.userData;
   return jyhhBuildPaths(jyhhRoot, jyhhMode);
 }
 
@@ -39,7 +39,7 @@ export function jyhhBuildPaths(jyhhRoot: string, jyhhMode: JyhhDataMode): JyhhDa
     mode: jyhhMode,
     root: jyhhRoot,
     dataDir: jyhhDataDir,
-    dbFile: path.join(jyhhDataDir, 'puno-musiclab.sqlite'),
+    dbFile: path.join(jyhhDataDir, 'puno-music.sqlite'),
     backupsDir: jyhhBackupsDir,
     dbBackupsDir: path.join(jyhhBackupsDir, 'db'),
     legacyBackupsDir: path.join(jyhhBackupsDir, 'legacy'),

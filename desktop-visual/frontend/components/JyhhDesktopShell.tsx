@@ -26,9 +26,9 @@ import {
 } from 'lucide-react';
 import { jyhhUseSession } from '../core/auth/JyhhSession';
 import { jyhhRouteAllowed } from '../core/auth/JyhhRoutes';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { JYHH_ASSETS } from '../data/JyhhSeedData';
-import { JyhhAppRoute } from '../types/JyhhMusiclab';
+import { JyhhAppRoute } from '../types/JyhhMusic';
 import { JyhhMediaImage } from './JyhhMediaImage';
 import { JYHH_ROUTE_META } from '../core/features/JyhhModuleRegistry';
 import { jyhhDesktopBridge } from '../core/platform/JyhhDesktopBridge';
@@ -58,7 +58,7 @@ export const JyhhDesktopShell: React.FC<JyhhDesktopShellProps> = ({ children: jy
     openLessonEditor: jyhhOpenLessonEditor,
     toastMessage: jyhhToastMessage,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhSession = jyhhUseSession();
   const jyhhSessionUser = jyhhSession.user;
   const jyhhCan = jyhhSession.can;
@@ -244,7 +244,7 @@ export const JyhhDesktopShell: React.FC<JyhhDesktopShellProps> = ({ children: jy
             <circle cx="14.5" cy="15" r="2" fill="#151515" />
           </svg>
           <span className="font-label text-[11px] font-semibold tracking-wide text-on-surface-muted">
-            Puno MusicLab Desktop — v2.4.1 · {creditoJYHH()}
+            Puno Music Desktop — v2.4.1 · {creditoJYHH()}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -319,7 +319,7 @@ export const JyhhDesktopShell: React.FC<JyhhDesktopShellProps> = ({ children: jy
               {!jyhhSidebarCompact && (
                 <div className="flex flex-col min-w-0">
                   <span className="font-headline text-[15px] font-bold text-on-surface-panel tracking-tight whitespace-nowrap">
-                    PUNO MUSICLAB
+                    PUNO MUSIC
                   </span>
                   <span className="font-label text-[11px] font-semibold text-on-surface-muted whitespace-nowrap">
                     Conservatorio Digital
@@ -446,7 +446,7 @@ export const JyhhDesktopShell: React.FC<JyhhDesktopShellProps> = ({ children: jy
                     onFocus={() => jyhhSetSearchFocused(true)}
                     onBlur={() => window.setTimeout(() => jyhhSetSearchFocused(false), 180)}
                     onChange={(jyhhE) => jyhhSetSearchQuery(jyhhE.target.value)}
-                    aria-label="Buscar en Puno MusicLab"
+                    aria-label="Buscar en Puno Music"
                     placeholder="Buscar cursos, alumnos..."
                     className="w-full bg-transparent border-0 text-[13px] text-on-surface placeholder-on-surface-muted focus:outline-none py-1.5 px-2.5"
                   />

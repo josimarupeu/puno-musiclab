@@ -1,4 +1,4 @@
-import type { JyhhInstrument } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhInstrument } from '../../frontend/types/JyhhMusic.ts';
 import { jyhhStableStringify } from '../../frontend/shared/JyhhStableStringify.ts';
 import type { JyhhCommandHandler } from './JyhhCommandBus.ts';
 import { jyhhEmptyOutput } from './JyhhCommandBus.ts';

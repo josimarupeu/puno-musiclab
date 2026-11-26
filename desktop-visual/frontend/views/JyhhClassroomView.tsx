@@ -24,9 +24,9 @@ import {
   ArrowRight,
   Gauge,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { jyhhSoundEngine, JYHH_TRACK_MELODIES } from '../audio/JyhhSoundEngine';
-import { JyhhClassroomTab, JyhhExerciseItem } from '../types/JyhhMusiclab';
+import { JyhhClassroomTab, JyhhExerciseItem } from '../types/JyhhMusic';
 
 const JYHH_PRACTICE_TRACKS = [
   { id: 'sikuri-taquile', title: 'Sikuri de Taquile — Melodía guía', meta: 'Zampoña · 72 BPM · 02:45' },
@@ -159,7 +159,7 @@ export const JyhhClassroomView: React.FC = () => {
     updateExerciseStatus: jyhhUpdateExerciseStatus,
     openCourseDetail: jyhhOpenCourseDetail,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const [jyhhActiveTrackId, jyhhSetActiveTrackId] = useState(jyhhSelectedTrackId || 'sikuri-taquile');
   const [jyhhIsPlayingTrack, jyhhSetIsPlayingTrack] = useState(false);

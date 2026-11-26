@@ -103,7 +103,7 @@ test('IPC db:command: mismo control de sesión y orden que los lotes; repetició
     ipcMain: { handle: (ch: string, fn: never) => handlers.set(ch, fn), on: () => undefined } as never,
     ctx,
     isTrustedSender: () => true,
-    senderOrigin: () => 'app://puno-musiclab',
+    senderOrigin: () => 'app://puno-music',
     onImportFailure: async () => 'quit',
     onNotices: () => undefined,
     log: () => undefined,
@@ -306,8 +306,8 @@ test('conciliación (función pura): reemplaza, añade al principio, borra y reo
 
 test('cobertura: las 27 operaciones del store figuran en el inventario y cada comando migrado tiene manejador y esquema', () => {
   assert.equal(Object.values(JYHH_OPERATION_COVERAGE).filter((c) => c.migrated).length, 27, 'las 27 operaciones migradas');
-  const store = fs.readFileSync(path.join(HERE, '../../frontend/store/JyhhUseMusicLabStore.tsx'), 'utf8');
-  const iface = store.slice(store.indexOf('interface JyhhMusicLabContextValue'), store.indexOf('const JyhhMusicLabContext '));
+  const store = fs.readFileSync(path.join(HERE, '../../frontend/store/JyhhUseMusicStore.tsx'), 'utf8');
+  const iface = store.slice(store.indexOf('interface JyhhMusicContextValue'), store.indexOf('const JyhhMusicContext '));
   const NOT_DATA = new Set(['setRoute', 'setClassroomTab', 'setAssessmentTab', 'openInstrumentDetail', 'openCourseDetail', 'openCourseEditor', 'openLessonEditor', 'openStudentDetail', 'openPlayerWithTrack', 'showToast']);
   const ops = [...iface.matchAll(/^\s+([a-zA-Z]+): \(/gm)].map((m) => m[1]).filter((n) => !NOT_DATA.has(n));
   assert.equal(ops.length, 27);

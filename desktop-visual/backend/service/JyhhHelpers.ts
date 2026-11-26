@@ -1,4 +1,4 @@
-import type { JyhhActivityItem } from '../../frontend/types/JyhhMusiclab.ts';
+import type { JyhhActivityItem } from '../../frontend/types/JyhhMusic.ts';
 import type { JyhhCollectionName, JyhhEntityMap } from '../../frontend/shared/JyhhIpc.ts';
 import { jyhhStableStringify } from '../../frontend/shared/JyhhStableStringify.ts';
 import type { JyhhDbContext } from './JyhhContext.ts';

@@ -111,7 +111,7 @@ export async function jyhhCreateBackend(jyhhOpts: JyhhBackendOptions): Promise<J
         cancelId: 1,
         noLink: true,
         title: 'Base de datos dañada',
-        message: 'La base de datos de Puno MusicLab está dañada.',
+        message: 'La base de datos de Puno Music está dañada.',
         detail:
           `Motivo: ${jyhhReason}\n\nEl archivo original se conservó sin cambios en:\n${jyhhPreservedIn}\n\n` +
           `¿Restaurar la copia de seguridad verificada del ${new Date(jyhhBackup.manifest.createdAt).toLocaleString('es-PE')}?`,

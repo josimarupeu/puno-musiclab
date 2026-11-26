@@ -48,7 +48,7 @@ async function startBackend(root: string, env: Record<string, string> = {}) {
       isolated: true,
       testMode: true,
       isTrustedSender: () => true,
-      senderOrigin: () => 'app://puno-musiclab',
+      senderOrigin: () => 'app://puno-music',
       windowOps: { send: () => undefined, resetWindow: async () => undefined },
       saveDialog: async () => null,
       safeStorage: fakeSafeStorage(),
@@ -153,11 +153,11 @@ test('restauración segura: la base actual se conserva en replaced/ y la restaur
   jyhhApplyChanges(ctx, { sessionId: 's', seq: 1, upserts: { courses: [course] }, deletes: {}, order: {} });
   ctx.db.close();
   const { preservedIn } = backups.restore(info, 'replaced');
-  assert.ok(preservedIn && fs.existsSync(path.join(preservedIn, 'puno-musiclab.sqlite')), 'base anterior conservada');
+  assert.ok(preservedIn && fs.existsSync(path.join(preservedIn, 'puno-music.sqlite')), 'base anterior conservada');
   const reopened = jyhhCreateContext(jyhhOpenDatabase(paths.dbFile), paths, 'test');
   assert.equal(jyhhLoadSnapshot(reopened).courses[0].title, jyhhInitialSnapshot().courses[0].title);
   reopened.db.close();
-  const kept = jyhhCreateContext(jyhhOpenDatabase(path.join(preservedIn!, 'puno-musiclab.sqlite'), { readonly: true }), paths, 'test');
+  const kept = jyhhCreateContext(jyhhOpenDatabase(path.join(preservedIn!, 'puno-music.sqlite'), { readonly: true }), paths, 'test');
   assert.equal(jyhhLoadSnapshot(kept).courses[0].title, 'Después de la copia');
   kept.db.close();
 });
@@ -184,7 +184,7 @@ test('recuperación: base dañada + copia válida → se conserva la dañada y s
   const out = await jyhhOpenWithRecovery(paths, 'test', ui);
   assert.ok(out.db, 'base restaurada abierta');
   assert.deepEqual(ui.calls, ['confirmRestoreCorrupt']);
-  const preserved = fs.readdirSync(paths.corruptDir).map((d) => path.join(paths.corruptDir, d, 'puno-musiclab.sqlite'));
+  const preserved = fs.readdirSync(paths.corruptDir).map((d) => path.join(paths.corruptDir, d, 'puno-music.sqlite'));
   assert.equal(preserved.length, 1);
   assert.deepEqual(fs.readFileSync(preserved[0]), damagedBytes, 'la base dañada se conservó intacta');
   const restored = jyhhCreateContext(out.db!, paths, 'test');
@@ -203,7 +203,7 @@ test('recuperación: base dañada SIN copia válida → se detiene, no crea base
   assert.equal(out.db, null);
   assert.ok(ui.calls.some((c) => c.startsWith('fatal:')));
   assert.equal(fs.existsSync(paths.dbFile), false, 'no se creó una base nueva en su lugar');
-  const preserved = fs.readdirSync(paths.corruptDir).map((d) => path.join(paths.corruptDir, d, 'puno-musiclab.sqlite'));
+  const preserved = fs.readdirSync(paths.corruptDir).map((d) => path.join(paths.corruptDir, d, 'puno-music.sqlite'));
   assert.deepEqual(fs.readFileSync(preserved[0]), damagedBytes);
 });
 

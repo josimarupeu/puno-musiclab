@@ -24,7 +24,7 @@ import {
   HelpCircle,
   X,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
 import { jyhhSoundEngine } from '../audio/JyhhSoundEngine';
 import { JyhhMediaImage } from '../components/JyhhMediaImage';
 import { JYHH_ASSETS } from '../data/JyhhSeedData';
@@ -178,7 +178,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
     setRoute: jyhhSetRoute,
     resetDemoData: jyhhResetDemoData,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
 
   const [jyhhTab, jyhhSetTab] = useState<JyhhAdminTab>(jyhhMode === 'settings' ? 'configuracion' : 'panel');
   const jyhhSession = jyhhUseSession();
@@ -234,7 +234,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
   const [jyhhTuningRef, jyhhSetTuningRef] = useState('440');
   const [jyhhAutoOfflineBackup, jyhhSetAutoOfflineBackup] = useState(true);
   const [jyhhCompactSidebar, jyhhSetCompactSidebar] = useState(false);
-  const [jyhhLocalStorageRoot, jyhhSetLocalStorageRoot] = useState('D:\\PunoMusicLab\\');
+  const [jyhhLocalStorageRoot, jyhhSetLocalStorageRoot] = useState('D:\\PunoMusic\\');
 
   const [jyhhLicenseEdition, jyhhSetLicenseEdition] = useState<'Individual' | 'Profesional' | 'Institucional'>('Institucional');
   const [jyhhLicenseType, jyhhSetLicenseType] = useState('Ejemplo demostrativo');
@@ -272,7 +272,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
 
   const jyhhExportTechnicalLogInBrowser = () => {
     const jyhhLogContent = [
-      'PUNO MUSICLAB DESKTOP — REGISTRO TÉCNICO LOCAL (v2.4.1)',
+      'PUNO MUSIC DESKTOP — REGISTRO TÉCNICO LOCAL (v2.4.1)',
       `Institución: ${jyhhInstitution.name}`,
       `Edición de licencia: ${jyhhLicenseEdition} (${jyhhLicenseId})`,
       '------------------------------------------------------------',
@@ -285,7 +285,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
     const jyhhUrl = URL.createObjectURL(jyhhBlob);
     const jyhhA = document.createElement('a');
     jyhhA.href = jyhhUrl;
-    jyhhA.download = 'puno-musiclab-registro-tecnico.log';
+    jyhhA.download = 'puno-music-registro-tecnico.log';
     jyhhA.click();
     URL.revokeObjectURL(jyhhUrl);
     jyhhShowToast('Registro técnico exportado correctamente.');
@@ -300,7 +300,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
 
   const jyhhDownloadManualInBrowser = () => {
     const jyhhManualText = [
-      'MANUAL DE USUARIO — PUNO MUSICLAB DESKTOP v2.4.1',
+      'MANUAL DE USUARIO — PUNO MUSIC DESKTOP v2.4.1',
       '==================================================',
       '1. Gestión de Cursos y Lecciones: Crea planes de estudio por instrumento andino.',
       '2. Aula de Música: Usa el reproductor multi-timbre, metrónomo, partituras y grabadora.',
@@ -311,7 +311,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
     const jyhhUrl = URL.createObjectURL(jyhhBlob);
     const jyhhA = document.createElement('a');
     jyhhA.href = jyhhUrl;
-    jyhhA.download = 'Manual_Usuario_PunoMusicLab_v2.4.1.txt';
+    jyhhA.download = 'Manual_Usuario_PunoMusic_v2.4.1.txt';
     jyhhA.click();
     URL.revokeObjectURL(jyhhUrl);
     jyhhShowToast('Guía de usuario descargada localmente.');
@@ -423,7 +423,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
     const jyhhUrl = URL.createObjectURL(jyhhBlob);
     const jyhhA = document.createElement('a');
     jyhhA.href = jyhhUrl;
-    jyhhA.download = 'puno-musiclab-respaldo-institucional-2026.json';
+    jyhhA.download = 'puno-music-respaldo-institucional-2026.json';
     jyhhA.click();
     URL.revokeObjectURL(jyhhUrl);
     jyhhShowToast('Respaldo institucional exportado en formato JSON.');
@@ -1632,7 +1632,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
                 <span>Activar licencia</span>
               </button>
               <span className="font-body text-[12px] text-on-surface-muted mt-auto">
-                Soporte de licencias: soporte@punomusiclab.edu.pe
+                Soporte de licencias: soporte@punomusic.edu.pe
               </span>
             </form>
           </div>
@@ -1782,7 +1782,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
               </div>
               <div>
                 <h3 className="font-headline text-[19px] font-bold text-on-surface">
-                  PUNO MUSICLAB
+                  PUNO MUSIC
                 </h3>
                 <p className="font-body text-[13px] text-on-surface-muted">
                   Software educativo de música andina y académica · Edición Windows Desktop
@@ -1848,7 +1848,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
                   Contacto y soporte técnico
                 </span>
                 <p className="font-body text-[13px] text-on-surface-muted mt-1">
-                  Correo: soporte@punomusiclab.edu.pe · Teléfono: (051) 364-210 · Atención de lunes a viernes.
+                  Correo: soporte@punomusic.edu.pe · Teléfono: (051) 364-210 · Atención de lunes a viernes.
                 </p>
               </div>
             </section>
@@ -1864,7 +1864,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
                   Información del desarrollador y derechos de uso
                 </span>
                 <p className="font-body text-[13px] text-on-surface-muted mt-1 leading-relaxed">
-                  © 2026 Puno MusicLab — Conservatorio Digital del Altiplano. Uso autorizado conforme a la modalidad de licencia registrada en este equipo.
+                  © 2026 Puno Music — Conservatorio Digital del Altiplano. Uso autorizado conforme a la modalidad de licencia registrada en este equipo.
                 </p>
               </div>
 
@@ -1910,7 +1910,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
                   )}
                   <h4 className="font-headline text-[16px] font-bold text-on-surface">
                     {jyhhSupportModal === 'manual'
-                      ? 'Manual de usuario local — Puno MusicLab Desktop v2.4.1'
+                      ? 'Manual de usuario local — Puno Music Desktop v2.4.1'
                       : 'Preguntas frecuentes (FAQ)'}
                   </h4>
                 </div>
@@ -1969,7 +1969,7 @@ export const JyhhAdminSettingsView: React.FC<JyhhAdminSettingsViewProps> = ({ mo
                 <div className="flex flex-col gap-3 text-[13px]">
                   {[
                     {
-                      q: '¿Puedo usar Puno MusicLab sin conexión a Internet?',
+                      q: '¿Puedo usar Puno Music sin conexión a Internet?',
                       a: 'Sí. Toda la base de cursos, partituras, audio Web Audio y evaluaciones funciona 100% en modo local autónomo.',
                     },
                     {

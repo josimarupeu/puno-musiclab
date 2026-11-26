@@ -1,4 +1,4 @@
-import { JyhhAppRoute } from '../../types/JyhhMusiclab';
+import { JyhhAppRoute } from '../../types/JyhhMusic';
 
 export interface JyhhRouteDescriptor {
   section: string;

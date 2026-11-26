@@ -14,8 +14,8 @@ import {
   Image as ImageIcon,
   X,
 } from 'lucide-react';
-import { jyhhUseMusicLab } from '../store/JyhhUseMusicLabStore';
-import { JyhhLessonItem } from '../types/JyhhMusiclab';
+import { jyhhUseMusic } from '../store/JyhhUseMusicStore';
+import { JyhhLessonItem } from '../types/JyhhMusic';
 import { jyhhUseCan } from '../core/auth/JyhhSession';
 
 export const JyhhLessonEditorView: React.FC = () => {
@@ -27,7 +27,7 @@ export const JyhhLessonEditorView: React.FC = () => {
     setRoute: jyhhSetRoute,
     setClassroomTab: jyhhSetClassroomTab,
     showToast: jyhhShowToast,
-  } = jyhhUseMusicLab();
+  } = jyhhUseMusic();
   const jyhhCan = jyhhUseCan();
 
   const [jyhhCurrentId, jyhhSetCurrentId] = useState(jyhhSelectedLessonId || jyhhLessons[0]?.id || 'lec-3');

@@ -1,4 +1,4 @@
-# Puno MusicLab
+# Puno Music
 
 Aplicación de escritorio para la enseñanza de los instrumentos tradicionales y la cultura musical de Puno.
 Funciona sin Internet y guarda los datos en una base SQLite local.
@@ -25,7 +25,7 @@ npx vite build
 npx electron-builder
 ```
 
-El instalador queda en `release\Puno-MusicLab-Setup-0.1.0.exe`.
+El instalador queda en `release\Puno-Music-Setup-0.1.0.exe`.
 
 ## Estructura
 
