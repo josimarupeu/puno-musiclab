@@ -1,16 +1,4 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type { Migration } from '../migrator.ts';
-
-// ⚠️ Migración inmutable: una vez aplicada en alguna base, NO se modifica (el checksum lo detecta).
-//
-// Etapa 3 — Usuarios, roles, permisos y auditoría (autorizada). SOLO AÑADE:
-// - tablas nuevas (roles, role_permissions, users, recovery_codes, auth_throttle, audit_log);
-// - la columna opcional recordings.owner_user_id (las grabaciones anteriores quedan sin dueño).
-// Ninguna tabla existente se modifica ni se borra; los datos de las etapas 0–2 quedan intactos.
-// Se ejecuta en UNA transacción (migrator.ts) con copia previa y checksum.
-//
-// Preparada para sincronización futura: ids UUIDv7 (texto), origin_device_id y version en cada registro,
-// auditoría ordenable por (device_id, device_seq). Sin enteros autoincrementales como identidad.
 
 const sql = `
 -- ===================================================================== roles

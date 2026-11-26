@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Conecta la seguridad al contexto tras la migración 0002: identidad del equipo, roles de sistema,
-// auditoría (incorporando el archivo de respaldo) y adopción de bases traídas de otra instalación.
 import type { DbContext } from '../services/context.ts';
 import { AuditService } from '../audit/auditService.ts';
 import { SecurityRepository } from '../repositories/securityRepository.ts';
@@ -34,7 +31,6 @@ export function attachSecurity(ctx: DbContext, installationId: string): Security
   try {
     report.fallbackImported = ctx.audit.importFallback().imported;
   } catch {
-    /* se reintentará en el próximo arranque */
   }
   return report;
 }

@@ -1,5 +1,3 @@
--- Puno MusicLab · Autor: JYHH · 2026
--- Puno MusicLab Desktop — Esquema base SQLite local (Modo sin Internet)
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS app_metadata (

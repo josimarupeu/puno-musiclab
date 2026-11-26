@@ -1,8 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Política de contraseñas (se aplica en el proceso principal; la interfaz solo orienta).
-// 15–128 caracteres Unicode (NFC), frases con espacios permitidas, sin reglas de composición (NIST 800-63B).
-// Se rechazan: contraseñas comunes (lista local verificada), las que contienen datos del contexto,
-// repeticiones de un carácter/bloque y secuencias simples.
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../frontend/shared/auth.ts';
 import { COMMON_PASSWORDS } from './data/commonPasswordsData.ts';
 
@@ -23,7 +18,6 @@ export class PasswordPolicyError extends Error {
 }
 
 function isRepetitive(p: string): boolean {
-  // Un mismo bloque de 1 a 4 caracteres repetido (aaaaaaaa…, abcabcabc…)
   for (let size = 1; size <= 4; size++) {
     const block = p.slice(0, size);
     if (block.repeat(Math.ceil(p.length / size)).slice(0, p.length) === p) return true;
@@ -41,7 +35,6 @@ function isSequence(p: string): boolean {
   return false;
 }
 
-/** Valida y devuelve la contraseña normalizada (NFC). Lanza PasswordPolicyError con un motivo claro. */
 export function checkPassword(password: unknown, context: { username?: string; displayName?: string; institution?: string } = {}): string {
   if (typeof password !== 'string') throw new PasswordPolicyError('La contraseña no es válida.');
   const p = password.normalize('NFC');

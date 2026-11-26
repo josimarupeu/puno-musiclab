@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import {
   Send,
@@ -143,7 +142,6 @@ export const AiAssistantView: React.FC = () => {
 
   const [tab, setTab] = useState<AiTab>('inicio');
 
-  // Global AI configuration
   const [tone, setTone] = useState<'Conservatorio / Técnico' | 'Didáctico escolar' | 'Práctico comunitario'>(
     'Conservatorio / Técnico'
   );
@@ -159,11 +157,9 @@ export const AiAssistantView: React.FC = () => {
   const [latencyMs, setLatencyMs] = useState(240);
   const [lastCheckLabel, setLastCheckLabel] = useState('hace 2 min');
 
-  // Shared API error / loading state
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // ==================== TAB 1: INICIO (CHAT) ====================
   const [threads, setThreads] = useState<ConversationThread[]>(INITIAL_THREADS);
   const [activeThreadId, setActiveThreadId] = useState<string>('thr-1');
   const [chatInput, setChatInput] = useState('');
@@ -265,7 +261,6 @@ export const AiAssistantView: React.FC = () => {
     setErrorMsg(null);
   };
 
-  // ==================== TAB 2: GENERADOR DE CLASES ====================
   const [classCourseId, setClassCourseId] = useState(courses[0]?.id ?? 'cur-1');
   const [classCourseName, setClassCourseName] = useState('Zampoña básica');
   const [classInstrument, setClassInstrument] = useState('Zampoña / Siku');
@@ -376,7 +371,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves exactas:
     openLessonEditor(newId);
   };
 
-  // ==================== TAB 3: GENERADOR DE EJERCICIOS ====================
   const [exInstrument, setExInstrument] = useState<ExerciseItem['instrument']>('Charango');
   const [exLevel, setExLevel] = useState<ExerciseItem['level']>('Intermedio');
   const [exDifficulty, setExDifficulty] = useState('Progresiva (68 → 84 BPM)');
@@ -457,7 +451,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
     });
   };
 
-  // ==================== TAB 4: EVALUACIONES ====================
   const EVAL_CATEGORIES = [
     'Teoría musical',
     'Sobre instrumentos',
@@ -607,7 +600,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
     setRoute('assessments');
   };
 
-  // ==================== TAB 5: CULTURA ====================
   const [cultAxis, setCultAxis] = useState('Comparación cultural de tradiciones');
   const [cultTradA, setCultTradA] = useState('Sikuris de Taquile');
   const [cultTradB, setCultTradB] = useState('Sikuris del Barrio Mañazo');
@@ -746,7 +738,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
     setRoute('culture');
   };
 
-  // ==================== TAB 6: HISTORIAL ====================
   const [historySearch, setHistorySearch] = useState('');
   const [historyFilter, setHistoryFilter] = useState<'Todos' | AiSavedMaterial['kind']>('Todos');
   const [historyPeriod, setHistoryPeriod] = useState('Últimos 30 días');
@@ -840,8 +831,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
   };
 
   const handleExportAiHistory = () => {
-    // Electron (etapa 3): el proceso principal genera el archivo solo con los borradores autorizados (sin
-    // conversaciones), abre el diálogo y lo audita. Solo se anuncia éxito si el archivo se guardó.
     void exportViaMain('aiHistory').then((r) => {
       if (!r.handled) exportAiHistoryInBrowser();
       else if (r.saved) showToast(`Respaldo del historial IA exportado (${r.fileName}).`);
@@ -849,7 +838,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
     });
   };
 
-  /** Modo navegador (desarrollo): descarga como antes. */
   const exportAiHistoryInBrowser = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -869,7 +857,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header + Service Status */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -888,7 +876,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       </section>
 
-      {/* 7-Tab Sub-nav */}
+      
       <nav className="flex flex-wrap items-center gap-2 border-b border-outline pb-3">
         {(
           [
@@ -923,7 +911,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         })}
       </nav>
 
-      {/* Global Error Banner if API returns error */}
+      
       {errorMsg && (
         <div className="p-4 rounded-lg bg-error/15 border border-error/40 flex items-start gap-3 text-[13px] text-error">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -934,10 +922,10 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 1: INICIO ==================== */}
+      
       {tab === 'inicio' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left: Conversations Sidebar */}
+          
           <aside className="lg:col-span-4 bg-surface-panel border border-outline rounded-lg p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h3 className="font-headline text-[14px] font-bold text-on-surface">
@@ -982,7 +970,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
             </div>
           </aside>
 
-          {/* Right: Quick Cards + Active Chat */}
+          
           <section className="lg:col-span-8 flex flex-col gap-4">
             <article className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1013,7 +1001,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
                 </select>
               </div>
 
-              {/* 6 Quick Action Cards */}
+              
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                 {(
                   [
@@ -1065,7 +1053,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
               </div>
             </article>
 
-            {/* Chat Box */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg flex flex-col h-[420px] overflow-hidden">
               <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-3">
                 {activeThread.messages.map((m, i) => (
@@ -1142,7 +1130,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 2: GENERADOR DE CLASES ==================== */}
+      
       {tab === 'clases' && (
         <div className="flex flex-col gap-4">
           <div className="bg-surface-panel border border-outline rounded-lg px-5 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -1175,7 +1163,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left Form */}
+            
             <aside className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3.5">
               <h4 className="font-headline text-[15px] font-bold text-on-surface border-b border-outline-subtle pb-2">
                 Solicitar planificación
@@ -1301,7 +1289,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
               </button>
             </aside>
 
-            {/* Right Editable Proposal */}
+            
             <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-subtle pb-3">
                 <h4 className="font-headline text-[15px] font-bold text-on-surface">
@@ -1389,7 +1377,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 3: GENERADOR DE EJERCICIOS ==================== */}
+      
       {tab === 'ejercicios' && (
         <div className="flex flex-col gap-4">
           <div className="bg-surface-panel border border-outline rounded-lg px-5 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -1609,7 +1597,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 4: EVALUACIONES ==================== */}
+      
       {tab === 'evaluaciones' && (
         <div className="flex flex-col gap-4">
           <div className="bg-surface-panel border border-outline rounded-lg px-5 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -1632,7 +1620,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left Parameters */}
+            
             <aside className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3.5">
               <h4 className="font-headline text-[15px] font-bold text-on-surface border-b border-outline-subtle pb-2">
                 Configurar propuesta
@@ -1763,7 +1751,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
               </button>
             </aside>
 
-            {/* Right Teacher Review & Approval */}
+            
             <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-subtle pb-3">
                 <h4 className="font-headline text-[16px] font-bold text-on-surface">
@@ -1874,7 +1862,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 5: CULTURA ==================== */}
+      
       {tab === 'cultura' && (
         <div className="flex flex-col gap-4">
           {showCulturalWarning && (
@@ -1893,7 +1881,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left Exploration Form */}
+            
             <aside className="lg:col-span-4 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3.5">
               <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
                 <h3 className="font-headline text-[15px] font-bold text-on-surface flex items-center gap-2">
@@ -2004,7 +1992,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
               </button>
             </aside>
 
-            {/* Right Cultural Report */}
+            
             <section className="lg:col-span-8 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-subtle pb-3">
                 <div>
@@ -2048,7 +2036,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
                 </div>
               </div>
 
-              {/* Side-by-side comparison cards */}
+              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-surface border border-outline rounded-lg p-4 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
@@ -2133,7 +2121,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
                 </div>
               </div>
 
-              {/* Key Dimensions Table */}
+              
               <div className="bg-surface border border-outline rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -2196,10 +2184,10 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 6: HISTORIAL ==================== */}
+      
       {tab === 'historial' && (
         <div className="flex flex-col gap-4">
-          {/* 5 Summary Metrics */}
+          
           <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <article className="bg-surface-panel border border-outline rounded-lg p-3.5 flex items-center justify-between">
               <div>
@@ -2258,7 +2246,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
             </article>
           </section>
 
-          {/* Filter Toolbar */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <input
@@ -2299,7 +2287,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
             </span>
           </section>
 
-          {/* History Table */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -2411,10 +2399,10 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
         </div>
       )}
 
-      {/* ==================== TAB 7: CONFIGURACIÓN ==================== */}
+      
       {tab === 'configuracion' && (
         <div className="flex flex-col gap-4">
-          {/* Offline & External AI Banner */}
+          
           <section className="bg-surface-panel border border-primary/40 rounded-lg px-5 py-3.5 flex items-start gap-3">
             <WifiOff className="w-5 h-5 text-primary shrink-0 mt-0.5" />
             <div>
@@ -2428,7 +2416,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left: Service Status & Local History */}
+            
             <section className="lg:col-span-6 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
                 <h3 className="font-headline text-[15px] font-bold text-on-surface flex items-center gap-2">
@@ -2521,7 +2509,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con las claves:
               </div>
             </section>
 
-            {/* Right: Pedagogical Generation Preferences */}
+            
             <section className="lg:col-span-6 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
                 <h3 className="font-headline text-[15px] font-bold text-on-surface flex items-center gap-2">

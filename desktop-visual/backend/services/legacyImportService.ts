@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +16,6 @@ export interface RejectedRecord {
   index: number | null;
   id: string | null;
   reason: string[];
-  /** El registro original completo, para no perderlo. */
   record: unknown;
 }
 
@@ -44,16 +42,12 @@ export function sha256Text(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-/**
- * 1) Escribe una copia EXACTA del valor original en backups/legacy y la verifica (antes de importar).
- * No toca el localStorage: el valor llega como texto desde el renderer.
- */
 export function writeLegacyBackup(ctx: DbContext, raw: string, sha: string): string {
   fs.mkdirSync(ctx.paths.legacyBackupsDir, { recursive: true });
   const file = path.join(ctx.paths.legacyBackupsDir, `${fileStamp()}-localstorage-${sha.slice(0, 12)}.json`);
   const fd = fs.openSync(file, 'wx');
   try {
-    fs.writeSync(fd, sealText(raw)); // etapa 4: cifrada si el cifrado está activo
+    fs.writeSync(fd, sealText(raw));
     fs.fsyncSync(fd);
   } finally {
     fs.closeSync(fd);
@@ -64,10 +58,6 @@ export function writeLegacyBackup(ctx: DbContext, raw: string, sha: string): str
   return file;
 }
 
-/**
- * Prepara los datos a importar: misma normalización que la interfaz, validación por registro,
- * ids duplicados, códigos duplicados y referencias por id. Lo que no es válido va a cuarentena (no se pierde).
- */
 export function prepareLegacySnapshot(parsed: unknown): { snapshot: PersistedSnapshot; rejected: RejectedRecord[] } {
   const rejected: RejectedRecord[] = [];
   const normalized = normalizeSnapshot(parsed as Partial<PersistedSnapshot>);
@@ -106,7 +96,6 @@ export function prepareLegacySnapshot(parsed: unknown): { snapshot: PersistedSna
     (out as unknown as Record<string, unknown>)[c] = accepted;
   }
 
-  // Referencias por id (las 4 relaciones con clave foránea)
   const refFilter = <C extends CollectionName>(c: C, check: (item: Record<string, unknown>) => string | null) => {
     const list = (out as unknown as Record<C, Array<Record<string, unknown>>>)[c];
     (out as unknown as Record<C, unknown[]>)[c] = list.filter((item, index) => {
@@ -140,13 +129,6 @@ export function prepareLegacySnapshot(parsed: unknown): { snapshot: PersistedSna
   return { snapshot: out, rejected };
 }
 
-/**
- * Importación controlada del almacenamiento anterior (fase 1.4).
- * - Copia de seguridad del valor original ANTES de importar.
- * - Detección de importaciones previas (SHA-256).
- * - Todo en UNA transacción, con verificación de conteos y relaciones antes de confirmar.
- * - Si falla: se revierte, se registra el fallo y se lanza LegacyImportError (nada se borra).
- */
 export function importLegacy(ctx: DbContext, raw: string, origin: string | null): LegacyImportResult {
   const sha = sha256Text(raw);
   if (ctx.legacy.wasImported(sha)) {
@@ -163,7 +145,6 @@ export function importLegacy(ctx: DbContext, raw: string, origin: string | null)
     startedAt,
   };
 
-  // Mismo comportamiento que la interfaz: si no se podía leer, la app mostraba los datos de demostración.
   let parsed: unknown;
   let prepared: { snapshot: PersistedSnapshot; rejected: RejectedRecord[] };
   try {
@@ -190,7 +171,6 @@ export function importLegacy(ctx: DbContext, raw: string, origin: string | null)
       ctx.db.pragma('defer_foreign_keys = ON');
       importedCounts = insertSnapshot(ctx, prepared.snapshot, now);
       if (ctx.hooks?.failImportAfterInsert) throw new Error('Fallo simulado durante la importación (prueba)');
-      // Verificación antes de confirmar: conteos y relaciones
       const counts = countActive(ctx);
       for (const c of COLLECTIONS) {
         if (counts[c] !== importedCounts[c]) {

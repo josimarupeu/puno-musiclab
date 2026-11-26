@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import {
   Plus,
@@ -58,7 +57,7 @@ export const CoursesView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -91,7 +90,7 @@ export const CoursesView: React.FC = () => {
         </div>
       </section>
 
-      {/* Filters Toolbar */}
+      
       <section className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px] max-w-sm">
           <Search className="w-4 h-4 text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -149,7 +148,7 @@ export const CoursesView: React.FC = () => {
         </div>
       </section>
 
-      {/* Courses Grid */}
+      
       {filtered.length === 0 ? (
         <div className="bg-surface-panel border border-outline rounded-lg p-10 text-center flex flex-col items-center gap-3">
           <BookOpen className="w-8 h-8 text-on-surface-muted" />

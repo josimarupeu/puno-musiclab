@@ -1,15 +1,8 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// 2.6 — Cultura.
 import type { CulturalEntry } from '../../frontend/types/musiclab.ts';
 import type { CommandHandler } from './commandBus.ts';
 import { activity, insertNew, mergeOutputs, replaceExisting } from './helpers.ts';
 import { nextUniqueCode, pad3 } from './codes.ts';
 
-/**
- * culture.save — alta: al principio; código el indicado o CUL-PUN-{n+1}; si está ocupado se asigna uno
- * libre (el renderer usaba el indicado sin comprobar). Actividad «Contenido cultural».
- * Modificación: combinación con lo existente (como el store), código conservado.
- */
 export const saveCulture: CommandHandler<'culture.save'> = (ctx, { entry, isNew, activityId }, now) => {
   if (!isNew) return replaceExisting(ctx, 'culture', entry, now, ['code']);
   const existing = ctx.repos.culture.getById(entry.id);

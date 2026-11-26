@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Adaptador del renderer contra el backend REAL (SQLite temporal) a través de un transporte en memoria.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ApplyResult, ChangeBatch, DbResult, PersistedSnapshot } from '../../frontend/shared/ipc.ts';
@@ -23,7 +21,6 @@ interface Harness {
   sent: ChangeBatch[];
   events: PersistenceEvent[];
   timers: Array<() => void>;
-  /** Pausa el siguiente envío hasta llamar a release(). */
   holdNext(): { release: () => void };
 }
 
@@ -38,7 +35,7 @@ function harness(handlers: HandlerRegistry = HANDLERS): Harness {
   let gate: Promise<void> | null = null;
   const transport = {
     async applyChanges(batch: ChangeBatch): Promise<DbResult<ApplyResult>> {
-      const copy = clone(batch); // simula el clonado del IPC
+      const copy = clone(batch);
       sent.push(copy);
       if (gate) {
         const g = gate;
@@ -142,17 +139,14 @@ test('un fallo de escritura NO descarta cambios: se conservan, se informa y se r
   assert.ok(h.adapter.pendingCount() > 0, 'el cambio sigue pendiente');
   assert.equal(h.timers.length, 1, 'reintento programado');
 
-  // Llegan más cambios mientras falla: no se pierden ni se mezclan con datos viejos
   const s2 = withCourseTitle(withCourseTitle(s1, 0, 'Cambio A2'), 1, 'Cambio B');
   h.adapter.schedule(s2);
   assert.equal(h.sent.length, 1, 'no se insiste en cada cambio mientras hay fallo');
 
-  // Reintento automático: vuelve a fallar (2.º fallo simulado)
   h.timers.shift()!();
   await h.adapter.flush();
   assert.equal(h.adapter.isFailing(), true);
 
-  // Reintento manual (Ctrl+S): ahora funciona y guarda el estado MÁS RECIENTE
   const r3 = await h.adapter.retryNow();
   assert.equal(r3.ok, true);
   const saved = loadSnapshot(h.ctx);
@@ -169,7 +163,6 @@ test('cambios durante un envío en curso: se envían después y ninguno antiguo 
   const hold = h.holdNext();
   h.adapter.schedule(withCourseTitle(base, 0, 'v1'));
   const first = h.adapter.flush();
-  // Mientras el lote v1 está en vuelo, el usuario sigue editando el mismo registro
   h.adapter.schedule(withCourseTitle(base, 0, 'v2'));
   h.adapter.schedule(withCourseTitle(base, 0, 'v3'));
   hold.release();
@@ -192,12 +185,10 @@ test('registro inválido: se aparta solo ese, el resto se guarda; al corregirlo 
   assert.equal(loadSnapshot(h.ctx).courses[0].title, 'Curso guardado');
   assert.equal(loadSnapshot(h.ctx).instruments[0].family, base.instruments[0].family, 'el inválido no entró');
   assert.ok(h.events.some((e) => e.kind === 'invalid'));
-  // No se reenvía mientras siga igual
   const before = h.sent.length;
   h.adapter.schedule({ ...s1 });
   await h.adapter.flush();
   assert.equal(h.sent.length, before);
-  // Corregido → se guarda
   const corregido = { ...malo, family: 'Cuerda' as const };
   h.adapter.schedule({ ...s1, instruments: [corregido, ...base.instruments.slice(1)] });
   await h.adapter.flush();
@@ -238,7 +229,6 @@ test('condición 3: onApplied se llama SOLO tras la confirmación (no al fallar)
   const calls: CommandResult[] = [];
   const st = { ...clone(base.students[0]), id: 'est-ok', name: 'Ficticio', code: 'PML-2026-049' };
   h.ctx.hooks!.failNextWrites = 1;
-  // Mismo orden que el store: el comando se encola en la acción; schedule llega después (efecto tras el render)
   h.adapter.enqueueCommand({ type: 'students.add', payload: { student: st, activityId: 'act-ok' } }, [['students', 'est-ok'], ['activities', 'act-ok']], (r) => calls.push(r));
   h.adapter.schedule({ ...base, students: [st, ...base.students] });
   const r1 = await h.adapter.flush();
@@ -248,7 +238,6 @@ test('condición 3: onApplied se llama SOLO tras la confirmación (no al fallar)
   assert.equal(r2.ok, true);
   assert.equal(calls.length, 1, 'un aviso tras la confirmación');
   assert.equal(calls[0].upserts.students?.find((x) => x.id === 'est-ok')?.code, 'PML-2026-049', 'con el código asignado por el proceso principal');
-  // El aviso de recuperación va después (es el último visible)
   assert.equal(h.events.at(-1)?.kind, 'recovered');
   assert.equal(h.sent.length, 0, 'ningún lote de diferencias');
   h.ctx.db.close();
@@ -258,7 +247,6 @@ test('settings.setRole (etapa 3, decisión B): el proceso principal lo rechaza; 
   const h = harness();
   const base = loadSnapshot(h.ctx);
   h.adapter.enqueueCommand({ type: 'settings.setRole', payload: { role: 'estudiante' } }, []);
-  // En Electron el store ya no cambia el rol en pantalla (setActiveRole no envía nada): el estado sigue igual
   h.adapter.schedule({ ...base });
   await h.adapter.flush();
   assert.equal(loadSnapshot(h.ctx).activeRole, 'docente', 'el rol lo determina la sesión, no la interfaz');

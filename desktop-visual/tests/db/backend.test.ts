@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// createBackend completo (arranque real del proceso principal) con app/dialog/ipc simulados,
-// más copias de seguridad, restauración y recuperación ante corrupción.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -93,7 +90,6 @@ function seededPaths() {
 }
 
 function corrupt(file: string) {
-  // Sobrescribe la cabecera SQLite: el archivo deja de ser una base válida
   const fd = fs.openSync(file, 'r+');
   fs.writeSync(fd, Buffer.from('ARCHIVO DAÑADO POR LA PRUEBA ----'), 0, 32, 0);
   fs.closeSync(fd);
@@ -121,7 +117,6 @@ test('createBackend: cierre con cambios → copia "close" verificada; reabrir co
 
   const second = (await startBackend(root)).backend!;
   assert.equal(loadSnapshot(second.ctx).courses[0].title, 'Persistente');
-  // Al reabrir con datos y sin copia del día anterior → copia diaria
   assert.ok(second.ctx.backups.list().some((b) => b.manifest.reason === 'close'));
   second.shutdown();
 });
@@ -133,12 +128,10 @@ test('copias: verificación detecta archivos alterados, manifiesto falso y esque
   assert.equal(backups.verify(info).ok, true);
   assert.deepEqual(info.manifest.counts.instruments, initialSnapshot().instruments.length);
 
-  // SHA-256 que no coincide
   const tampered = backups.create(ctx.db, 'manual');
   fs.appendFileSync(tampered.file, 'x');
   assert.match(backups.verify(tampered).reason ?? '', /SHA-256/);
 
-  // Esquema más nuevo que la aplicación (manifiesto coherente, base incompatible)
   const newer = backups.create(ctx.db, 'manual');
   const d = openDatabase(newer.file);
   d.pragma('user_version = 9');
@@ -148,7 +141,6 @@ test('copias: verificación detecta archivos alterados, manifiesto falso y esque
   fs.writeFileSync(newer.manifestFile, JSON.stringify(m));
   const relisted = backups.list().find((b) => b.file === newer.file)!;
   assert.match(backups.verify(relisted).reason ?? '', /más nuevo/);
-  // latestValid salta las copias no válidas y devuelve la válida
   assert.equal(backups.latestValid()!.info.file, info.file);
   ctx.db.close();
 });
@@ -165,7 +157,6 @@ test('restauración segura: la base actual se conserva en replaced/ y la restaur
   const reopened = createContext(openDatabase(paths.dbFile), paths, 'test');
   assert.equal(loadSnapshot(reopened).courses[0].title, initialSnapshot().courses[0].title);
   reopened.db.close();
-  // La conservada sigue teniendo el cambio posterior
   const kept = createContext(openDatabase(path.join(preservedIn!, 'puno-musiclab.sqlite'), { readonly: true }), paths, 'test');
   assert.equal(loadSnapshot(kept).courses[0].title, 'Después de la copia');
   kept.db.close();
@@ -256,7 +247,7 @@ test('createBackend: base dañada con copia → restaura (PML_TEST_RECOVERY=rest
   const first = (await startBackend(root)).backend!;
   seedDemoIfEmpty(first.ctx);
   first.ctx.dirty = true;
-  first.shutdown(); // deja una copia 'close'
+  first.shutdown();
   corrupt(first.paths.dbFile);
   const { backend } = await startBackend(root, { PML_TEST_RECOVERY: 'restore' });
   assert.ok(backend);
@@ -273,7 +264,6 @@ test('recuperación sin copia válida: deja una marca y los arranques siguientes
   const first = await openWithRecovery(paths, 'test', silentUi('restore'));
   assert.equal(first.db, null);
   assert.ok(fs.existsSync(path.join(paths.dataDir, 'RECUPERACION_PENDIENTE.json')));
-  // Segundo arranque: sigue detenido, no hay base nueva
   const ui = silentUi('restore');
   const second = await openWithRecovery(paths, 'test', ui);
   assert.equal(second.db, null);
@@ -284,7 +274,6 @@ test('recuperación sin copia válida: deja una marca y los arranques siguientes
 test('apartar la base actual: si falla a mitad, los archivos vuelven a su sitio (nunca queda repartida)', () => {
   const { paths, ctx } = seededPaths();
   ctx.db.close();
-  // Tres archivos a mover (al cerrar, SQLite elimina -wal/-shm: se recrean para la prueba)
   fs.writeFileSync(`${paths.dbFile}-wal`, 'wal');
   fs.writeFileSync(`${paths.dbFile}-shm`, 'shm');
   const present = [paths.dbFile, `${paths.dbFile}-wal`, `${paths.dbFile}-shm`];

@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 2 · subetapa 2.2 — Reglas de negocio de Instrumentos (antes en el renderer).
 import type { Instrument } from '../../frontend/types/musiclab.ts';
 import { stableStringify } from '../../frontend/shared/stableStringify.ts';
 import type { CommandHandler } from './commandBus.ts';
@@ -10,18 +8,11 @@ import { DomainConflict } from './errors.ts';
 
 const withoutCode = (i: Instrument) => stableStringify({ ...i, code: undefined });
 
-/**
- * instruments.add — misma regla que el store: el instrumento va PRIMERO, código INST-{n+1}
- * (n = instrumentos en la lista) y actividad «<nombre> registrado».
- * Mejora: el código es ÚNICO (si la fórmula da uno ocupado, se avanza).
- * Idempotente: repetirlo (aunque sea tras reiniciar) no crea otro registro.
- */
 export const addInstrument: CommandHandler<'instruments.add'> = (ctx, { instrument, activityId }, now) => {
   const repo = ctx.repos.instruments;
   const existing = repo.getById(instrument.id);
   if (existing) {
     if (!existing.deleted && withoutCode(existing.entity) === withoutCode(instrument)) {
-      // Repetición del mismo alta: sin cambios; se devuelve el registro para que la pantalla tenga el código real
       return { ...emptyOutput(), touched: { instruments: [instrument.id], activities: [activityId] } };
     }
     throw new DomainConflict('instruments', instrument.id, 'ya existe un instrumento distinto con ese id');
@@ -47,10 +38,6 @@ export const addInstrument: CommandHandler<'instruments.add'> = (ctx, { instrume
   };
 };
 
-/**
- * instruments.update — reemplaza el registro (como el store). El código es inmutable: lo conserva la base
- * (la interfaz no permite editarlo). Si el instrumento no existe, no hace nada (igual que el store).
- */
 export const updateInstrument: CommandHandler<'instruments.update'> = (ctx, { instrument }, now) => {
   const repo = ctx.repos.instruments;
   const existing = repo.getById(instrument.id);
@@ -65,10 +52,6 @@ export const updateInstrument: CommandHandler<'instruments.update'> = (ctx, { in
   return { ...emptyOutput(), changed: true, touched: { instruments: [entity.id] }, notices };
 };
 
-/**
- * instruments.setArchived — sustituye al toggle: establece el valor final (idempotente).
- * Si el instrumento no existe, no hace nada (igual que el store).
- */
 export const setInstrumentArchived: CommandHandler<'instruments.setArchived'> = (ctx, { id, archived }, now) => {
   const repo = ctx.repos.instruments;
   const existing = repo.getById(id);

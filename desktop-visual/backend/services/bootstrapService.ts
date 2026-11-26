@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import path from 'node:path';
 import type { BootstrapResponse, LegacyImportSummary } from '../../frontend/shared/ipc.ts';
 import type { DbContext } from './context.ts';
@@ -7,16 +6,9 @@ import { META_INITIALIZED, META_INITIALIZED_AT, seedDemoIfEmpty } from './seedSe
 import { isDataEmpty, loadSnapshot } from './snapshotService.ts';
 
 export interface BootstrapNotices {
-  /** Avisos que el proceso principal muestra en un diálogo nativo (sin cambiar la interfaz). */
   unreadableLegacy?: { reason: string; backupFile: string | null };
 }
 
-/**
- * Decide el origen de los datos al abrir la ventana:
- * - Base ya inicializada → se usa tal cual (el almacenamiento anterior NO se vuelve a importar).
- * - Base vacía + almacenamiento anterior → importación controlada.
- * - Base vacía sin almacenamiento anterior → datos de demostración.
- */
 export function bootstrap(
   ctx: DbContext,
   legacyRaw: string | null,
@@ -28,7 +20,6 @@ export function bootstrap(
 
   if (initialized || !isDataEmpty(ctx)) {
     if (!initialized) {
-      // Datos sin marca (no debería ocurrir): se respetan y se marcan, nunca se reemplazan.
       const now = ctx.now();
       ctx.system.putMeta(META_INITIALIZED, 'existing-data', now);
       ctx.system.putMeta(META_INITIALIZED_AT, now, now);

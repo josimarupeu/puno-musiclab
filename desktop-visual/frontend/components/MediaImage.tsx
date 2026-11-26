@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useState } from 'react';
 import { Music } from 'lucide-react';
 

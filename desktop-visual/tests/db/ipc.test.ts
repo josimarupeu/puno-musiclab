@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Handlers IPC reales (registerDatabaseIpc) con un ipcMain simulado.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { BootstrapResponse, DbResult, PersistedSnapshot } from '../../frontend/shared/ipc.ts';

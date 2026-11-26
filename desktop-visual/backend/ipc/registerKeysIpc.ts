@@ -1,11 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 4 (SEC-1) — Canales de gestión del cifrado. TODOS exigen sesión ACTIVA + permiso 🔒 keys.manage
-// (solo Administrador). Ninguno es público. La clave de recuperación solo viaja al renderer mientras está
-// pendiente de confirmar (nunca se guarda en claro ni se registra en la auditoría o en los mensajes).
-//
-// La recuperación de acceso ANTES de abrir la base (otro equipo, perfil restablecido) no pasa por aquí: la
-// gestiona el proceso principal con los canales keys:boot-state / keys:boot-recover, que solo existen durante
-// esa fase (ver main.mjs).
 import type { IpcMain, IpcMainInvokeEvent } from 'electron';
 import type { DbResult } from '../../frontend/shared/ipc.ts';
 import type { DbContext } from '../services/context.ts';
@@ -31,7 +23,6 @@ export interface KeysIpcDeps {
   keys: KeyManager;
   isTrustedSender: (event: IpcMainInvokeEvent) => boolean;
   log: (m: string) => void;
-  /** Tras activar el cifrado: reinicio ordenado (la conversión se hace al iniciar, con la base cerrada). */
   relaunch: () => void;
 }
 

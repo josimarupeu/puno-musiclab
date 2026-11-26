@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -112,7 +111,7 @@ export const CourseEditorView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      { }
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
@@ -153,7 +152,7 @@ export const CourseEditorView: React.FC = () => {
         </div>
       </section>
 
-      {/* 3-Tab Switcher */}
+      { }
       <div className="flex items-center gap-1 border-b border-outline">
         <button
           type="button"
@@ -193,7 +192,7 @@ export const CourseEditorView: React.FC = () => {
         </button>
       </div>
 
-      {/* Tab Content */}
+      { }
       {activeTab === 'general' && (
         <section className="bg-surface-panel border border-outline rounded-lg p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="md:col-span-2 flex flex-col gap-1.5">

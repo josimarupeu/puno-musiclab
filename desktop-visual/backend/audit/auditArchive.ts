@@ -1,8 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Continuidad de la auditoría al restaurar una copia completa.
-// Antes de seguir con la base restaurada, se intenta rescatar de la base dañada (conservada, nunca borrada)
-// los registros de auditoría POSTERIORES a la copia y se guardan en <datos>/audit/audit-archive/<fecha>.jsonl
-// con sus huellas. En la base restaurada se añade 'backup.restored' y, si falta tramo, 'audit.gap'.
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDatabase } from '../database/connection.ts';
@@ -35,7 +30,6 @@ export function archiveAuditTail(preservedDb: string | null | undefined, archive
     try {
       db?.close();
     } catch {
-      /* ignorar */
     }
   }
 }

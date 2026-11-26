@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play,
@@ -162,7 +161,6 @@ export const ClassroomView: React.FC = () => {
     showToast,
   } = useMusicLab();
 
-  // ---------------- REPRODUCTOR STATE ----------------
   const [activeTrackId, setActiveTrackId] = useState(selectedTrackId || 'sikuri-taquile');
   const [isPlayingTrack, setIsPlayingTrack] = useState(false);
   const [trackPosSec, setTrackPosSec] = useState(0);
@@ -203,14 +201,12 @@ export const ClassroomView: React.FC = () => {
     return () => window.clearInterval(id);
   }, [isPlayingTrack, activeTrackId, playbackSpeed, loopAB, currentTrackInfo]);
 
-  // Stop audio when switching away from tab
   useEffect(() => {
     return () => {
       soundEngine.stopSequence();
     };
   }, []);
 
-  // ---------------- METRONOMO STATE ----------------
   const [bpm, setBpm] = useState(72);
   const [metroRunning, setMetroRunning] = useState(false);
   const [timeSignature, setTimeSignature] = useState<'2/4' | '3/4' | '4/4' | '6/8'>('2/4');
@@ -264,7 +260,6 @@ export const ClassroomView: React.FC = () => {
   const tempoLabel =
     bpm < 66 ? 'Largo / Adagio' : bpm < 92 ? 'Andante (Sikuri)' : bpm < 120 ? 'Moderato (Huayño)' : 'Allegro';
 
-  // ---------------- PARTITURAS STATE ----------------
   const [sheetKey, setSheetKey] = useState<'sikuri-taquile' | 'huayno-charango'>('sikuri-taquile');
   const [sheetZoom, setSheetZoom] = useState(100);
   const [sheetPage, setSheetPage] = useState(1);
@@ -300,7 +295,6 @@ export const ClassroomView: React.FC = () => {
     return () => window.clearInterval(id);
   }, [playingSheet, activeSheet, sheetKey]);
 
-  // ---------------- GRABACION STATE ----------------
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [micLevel, setMicLevel] = useState(12);
@@ -392,7 +386,6 @@ export const ClassroomView: React.FC = () => {
     setRecordedBlobUrl(null);
   };
 
-  // ---------------- EJERCICIOS STATE ----------------
   const [exInstrumentFilter, setExInstrumentFilter] = useState('Todos');
   const [exLevelFilter, setExLevelFilter] = useState('Todos');
 
@@ -427,7 +420,7 @@ export const ClassroomView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -445,7 +438,7 @@ export const ClassroomView: React.FC = () => {
         </div>
       </section>
 
-      {/* 6-Tab Sub-Navigation */}
+      
       <nav aria-label="Herramientas del aula" className="flex flex-wrap items-center gap-1.5 border-b border-outline pb-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -468,11 +461,11 @@ export const ClassroomView: React.FC = () => {
         })}
       </nav>
 
-      {/* TAB 1: AULA PRINCIPAL */}
+      
       {classroomTab === 'principal' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-8 flex flex-col gap-5">
-            {/* Continuar lección */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div className="flex flex-col gap-2">
                 <span className="inline-flex w-fit px-2.5 py-0.5 rounded bg-primary-muted text-primary font-label text-[11px] font-semibold">
@@ -513,7 +506,7 @@ export const ClassroomView: React.FC = () => {
               </div>
             </article>
 
-            {/* Mis cursos activos */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <h3 className="font-headline text-[16px] font-bold text-on-surface">
                 Mis cursos activos
@@ -559,9 +552,9 @@ export const ClassroomView: React.FC = () => {
             </article>
           </div>
 
-          {/* Right 4 Cols */}
+          
           <div className="lg:col-span-4 flex flex-col gap-5">
-            {/* 3-Stat Progress Summary */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-5 grid grid-cols-3 gap-3 text-center">
               <div className="p-2.5 rounded bg-surface border border-outline-subtle">
                 <span className="font-headline text-[20px] font-bold text-primary tabular-nums block">
@@ -583,7 +576,7 @@ export const ClassroomView: React.FC = () => {
               </div>
             </article>
 
-            {/* Lecciones pendientes */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
               <h3 className="font-headline text-[15px] font-bold text-on-surface">
                 Lecciones pendientes
@@ -617,7 +610,7 @@ export const ClassroomView: React.FC = () => {
               </ul>
             </article>
 
-            {/* Últimas prácticas */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-[15px] font-bold text-on-surface">
@@ -659,7 +652,7 @@ export const ClassroomView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: REPRODUCTOR MUSICAL */}
+      
       {classroomTab === 'reproductor' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <article className="lg:col-span-8 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-6">
@@ -686,7 +679,7 @@ export const ClassroomView: React.FC = () => {
               </button>
             </div>
 
-            {/* Waveform Visualizer */}
+            
             <div className="p-4 rounded bg-surface border border-outline-subtle flex flex-col gap-3">
               <div className="h-24 flex items-end gap-1">
                 {Array.from({ length: 48 }).map((_, i) => {
@@ -718,7 +711,7 @@ export const ClassroomView: React.FC = () => {
               </div>
             </div>
 
-            {/* Transport & Speed Controls */}
+            
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <button
@@ -749,7 +742,7 @@ export const ClassroomView: React.FC = () => {
                 </button>
               </div>
 
-              {/* Speed */}
+              
               <div className="flex items-center gap-1 bg-surface border border-outline rounded p-1">
                 {[0.5, 0.75, 1, 1.25].map((sp) => (
                   <button
@@ -767,7 +760,7 @@ export const ClassroomView: React.FC = () => {
                 ))}
               </div>
 
-              {/* Volume */}
+              
               <div className="flex items-center gap-2">
                 <Volume2 className="w-4 h-4 text-primary" />
                 <input
@@ -790,7 +783,7 @@ export const ClassroomView: React.FC = () => {
             </div>
           </article>
 
-          {/* Playlist */}
+          
           <article className="lg:col-span-4 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <h3 className="font-headline text-[16px] font-bold text-on-surface">
               Audios de práctica
@@ -825,7 +818,7 @@ export const ClassroomView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: METRONOMO */}
+      
       {classroomTab === 'metronomo' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <article className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col items-center gap-6">
@@ -838,7 +831,7 @@ export const ClassroomView: React.FC = () => {
               </span>
             </div>
 
-            {/* Visual Beat Circles */}
+            
             <div className="flex flex-wrap items-center justify-center gap-3 py-2">
               {Array.from({ length: beatsCount }).map((_, idx) => {
                 const beatNum = idx + 1;
@@ -869,7 +862,7 @@ export const ClassroomView: React.FC = () => {
               })}
             </div>
 
-            {/* BPM Display & Slider */}
+            
             <div className="flex flex-col items-center gap-3 w-full max-w-md">
               <div className="flex items-center gap-4">
                 <button
@@ -931,7 +924,7 @@ export const ClassroomView: React.FC = () => {
             </div>
           </article>
 
-          {/* Config */}
+          
           <article className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-5">
             <h3 className="font-headline text-[16px] font-bold text-on-surface">
               Configuración métrica
@@ -1003,7 +996,7 @@ export const ClassroomView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: VISUALIZADOR DE PARTITURAS */}
+      
       {classroomTab === 'partituras' && (
         <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
           <header className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-outline-subtle">
@@ -1079,7 +1072,7 @@ export const ClassroomView: React.FC = () => {
             </div>
           </header>
 
-          {/* Interactive SVG Musical Staves */}
+          
           <div className="overflow-x-auto bg-surface border border-outline-subtle rounded p-5">
             <div style={{ transform: `scale(${sheetZoom / 100})`, transformOrigin: 'top left' }}>
               <h4 className="font-display text-[20px] font-bold text-on-surface text-center mb-1">
@@ -1180,7 +1173,7 @@ export const ClassroomView: React.FC = () => {
         </article>
       )}
 
-      {/* TAB 5: GRABACION DE PRACTICAS */}
+      
       {classroomTab === 'grabacion' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <article className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-5">
@@ -1210,7 +1203,7 @@ export const ClassroomView: React.FC = () => {
               />
             </div>
 
-            {/* Live Audio Input Meter */}
+            
             <div className="p-4 rounded bg-surface border border-outline-subtle flex flex-col gap-2">
               <div className="flex items-center justify-between text-[11px] font-label text-on-surface-muted">
                 <span>Nivel de entrada de audio</span>
@@ -1226,7 +1219,7 @@ export const ClassroomView: React.FC = () => {
               </div>
             </div>
 
-            {/* Controls */}
+            
             <div className="flex flex-wrap items-center gap-2.5">
               {!isRecording ? (
                 <button
@@ -1277,7 +1270,7 @@ export const ClassroomView: React.FC = () => {
             </div>
           </article>
 
-          {/* Historial de grabaciones */}
+          
           <article className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <h3 className="font-headline text-[16px] font-bold text-on-surface">
               Historial de grabaciones ({recordings.length})
@@ -1346,7 +1339,7 @@ export const ClassroomView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 6: EJERCICIOS MUSICALES */}
+      
       {classroomTab === 'ejercicios' && (
         <div className="flex flex-col gap-4">
           <div className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-wrap items-center gap-3">

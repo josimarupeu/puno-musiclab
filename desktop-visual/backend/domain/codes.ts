@@ -1,10 +1,5 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type { Db } from '../database/connection.ts';
 
-/**
- * Código único con la MISMA fórmula que usaba el renderer (decisión D4), pero sin duplicados:
- * se parte del número que daría la fórmula y, si ya está ocupado por un registro activo, se avanza.
- */
 export function nextUniqueCode(
   db: Db,
   table: 'instruments' | 'courses' | 'students' | 'culture',

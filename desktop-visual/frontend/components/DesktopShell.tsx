@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { creditoJYHH } from '../shared/autor';
 import {
@@ -60,7 +59,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
     toastMessage,
     showToast,
   } = useMusicLab();
-  // Etapa 3: cuenta real de la sesión (Electron). En el modo navegador (desarrollo) se conserva el selector anterior.
   const session = useSession();
   const sessionUser = session.user;
   const can = session.can;
@@ -230,7 +228,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-      {/* Native-style Windows Title Bar */}
+      { }
       <div className="h-9 bg-surface-subtle border-b border-outline flex items-center justify-between px-3 select-none shrink-0 [-webkit-app-region:drag]">
         <div className="flex items-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -293,16 +291,16 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
         </div>
       </div>
 
-      {/* Main Desktop Workspace */}
+      { }
       <div className="flex flex-1 min-h-0">
-        {/* Left Sidebar */}
+        { }
         <aside
           className={`${
             sidebarCompact ? 'w-18' : 'w-64'
           } shrink-0 bg-surface-panel border-r border-outline flex flex-col justify-between py-4 px-3 transition-all duration-150`}
         >
           <div className="flex flex-col gap-4">
-            {/* Brand Logo */}
+            { }
             <button
               type="button"
               onClick={() => setRoute('dashboard')}
@@ -330,7 +328,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
               )}
             </button>
 
-            {/* Primary Navigation */}
+            { }
             <nav aria-label="Menú principal">
               <ul className="flex flex-col gap-1">
                 {primaryNav.filter((item) => routeAllowed(item.route, can)).map((item) => {
@@ -376,7 +374,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
             </nav>
           </div>
 
-          {/* System Navigation */}
+          { }
           <div className="pt-3 border-t border-outline">
             <ul className="flex flex-col gap-1">
               {systemNav.filter((item) => routeAllowed(item.route, can)).map((item) => {
@@ -409,9 +407,9 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
           </div>
         </aside>
 
-        {/* Right Content Area */}
+        { }
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Top Bar */}
+          { }
           <header className="h-16 bg-surface-panel border-b border-outline px-6 flex items-center justify-between gap-5 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <h1 className="font-headline text-[18px] font-bold text-on-surface whitespace-nowrap">
@@ -426,7 +424,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
             </div>
 
             <div className="flex items-center gap-4 shrink-0">
-              {/* Global Search */}
+              { }
               <div className="relative">
                 <form
                   onSubmit={(e) => {
@@ -489,7 +487,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
                 )}
               </div>
 
-              {/* Notifications */}
+              { }
               <div className="relative">
                 <button
                   type="button"
@@ -557,7 +555,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
                 )}
               </div>
 
-              {/* Active User Profile & Role Switcher */}
+              { }
               <div className="relative pl-4 border-l border-outline" data-visual-change={sessionUser ? 'etapa3-cuenta-de-sesion' : undefined}>
                 <button
                   type="button"
@@ -686,12 +684,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({ children }) => {
             </div>
           </header>
 
-          {/* Main Workspace Content */}
+          { }
           <main className="flex-1 p-6 flex flex-col gap-5 min-w-0">{children}</main>
         </div>
       </div>
 
-      {/* Live Toast Notification */}
+      { }
       {toastMessage && (
         <div
           role="status"

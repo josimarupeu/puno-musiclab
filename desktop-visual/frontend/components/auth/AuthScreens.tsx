@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Pantallas de autenticación (configuración inicial, inicio de sesión, recuperación, bloqueo y
-// cambio de contraseña). Mismo sistema de diseño: barra de título de la ventana, paneles, campos y botones.
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KeyRound, Lock, LogIn, Minus, ShieldCheck, Square, X } from 'lucide-react';
@@ -15,7 +12,6 @@ const PRIMARY = 'px-4 py-2 rounded bg-primary text-on-primary text-[13px] font-l
 const SECONDARY = 'px-4 py-2 rounded border border-outline text-on-surface text-[13px] font-label font-semibold hover:bg-surface-elevated inline-flex items-center justify-center gap-2';
 const LINK = 'font-label text-[12px] font-semibold text-primary hover:underline';
 
-/** Barra de título nativa (la ventana no tiene marco): mover, minimizar, maximizar y cerrar. */
 export const AuthFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="min-h-screen flex flex-col bg-surface text-on-surface">
     <div className="h-9 bg-surface-subtle border-b border-outline flex items-center justify-between px-3 select-none shrink-0 [-webkit-app-region:drag]">
@@ -80,7 +76,6 @@ export const ErrorNote: React.FC<{ message: string | null }> = ({ message }) =>
     </p>
   ) : null;
 
-/** Etiqueta asociada al campo; la ayuda va FUERA de la etiqueta (aria-describedby), no en su nombre accesible. */
 const Field: React.FC<{ label: string; children: React.ReactElement<{ id?: string; 'aria-describedby'?: string }>; hint?: string }> = ({ label, children, hint }) => {
   const id = React.useId();
   const hintId = `${id}-ayuda`;
@@ -105,7 +100,6 @@ function errorOf<T>(res: DbResult<T>): string | null {
   return res.ok ? null : res.error.message;
 }
 
-/** Códigos de recuperación: se muestran UNA vez. */
 export const RecoveryCodesPanel: React.FC<{ codes: string[]; onDone: () => void; doneLabel?: string }> = ({ codes, onDone, doneLabel = 'Ya los guardé en un lugar seguro' }) => {
   const [confirmed, setConfirmed] = useState(false);
   return (
@@ -131,7 +125,6 @@ export const RecoveryCodesPanel: React.FC<{ codes: string[]; onDone: () => void;
   );
 };
 
-// ------------------------------------------------------------------ configuración inicial
 export const SetupScreen: React.FC<{ emergency?: boolean; onDone: () => void }> = ({ emergency = false, onDone }) => {
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -193,7 +186,6 @@ export const SetupScreen: React.FC<{ emergency?: boolean; onDone: () => void }> 
   );
 };
 
-// ------------------------------------------------------------------ inicio de sesión y recuperación
 export const LoginScreen: React.FC<{ state: AuthState; onDone: () => void; onEmergency?: () => void }> = ({ state, onDone, onEmergency }) => {
   const [mode, setMode] = useState<'login' | 'recover' | 'recovered'>('login');
   const [username, setUsername] = useState('');
@@ -291,7 +283,6 @@ export const LoginScreen: React.FC<{ state: AuthState; onDone: () => void; onEme
   );
 };
 
-// ------------------------------------------------------------------ bloqueo
 export const LockScreen: React.FC<{ state: AuthState; onDone: () => void }> = ({ state, onDone }) => {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -337,7 +328,6 @@ export const LockScreen: React.FC<{ state: AuthState; onDone: () => void }> = ({
   );
 };
 
-// ------------------------------------------------------------------ cambio de contraseña
 export const ChangePasswordForm: React.FC<{ onDone: () => void; onCancel?: () => void; required?: boolean }> = ({ onDone, onCancel, required = false }) => {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -395,7 +385,6 @@ export const ChangePasswordScreen: React.FC<{ state: AuthState; onDone: () => vo
   </AuthFrame>
 );
 
-/** Ventana superpuesta con el mismo estilo de los modales existentes. */
 export const AuthDialog: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => (
   <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label={title}>
     <div className="w-full max-w-md bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4 shadow-xl">
@@ -410,7 +399,6 @@ export const AuthDialog: React.FC<{ title: string; onClose: () => void; children
   </div>
 );
 
-/** Ruta sin permiso: panel con los componentes existentes. */
 export const AccessDenied: React.FC = () => (
   <section className="bg-surface-panel border border-outline rounded-lg p-8 flex flex-col items-center gap-3 text-center">
     <Lock className="w-8 h-8 text-primary" />
@@ -419,9 +407,7 @@ export const AccessDenied: React.FC = () => (
   </section>
 );
 
-/** Modo navegador: SOLO desarrollo, sin seguridad, aislado de los datos institucionales. */
 export const DevModeBanner: React.FC = () =>
-  // Portal al body: la aplicación sigue montándose una sola vez dentro de #root
   createPortal(
   <div role="note" data-visual-change="etapa3-modo-desarrollo" className="fixed bottom-0 left-0 right-0 z-[60] bg-primary text-on-primary text-center font-label text-[11px] font-semibold py-0.5 pointer-events-none">
     Modo desarrollo (navegador): sin seguridad ni cuentas · solo datos de demostración · no usar con datos institucionales

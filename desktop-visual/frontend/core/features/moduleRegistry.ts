@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { AppRoute } from '../../types/musiclab';
 
 export interface RouteDescriptor {

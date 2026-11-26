@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Flujos reales de seguridad en Electron (sin empaquetar, carpetas TEMPORALES, sin red):
-// configuración inicial, inicio de sesión, roles, acceso directo por IPC, cambio de usuario con operaciones
-// pendientes, bloqueo (inactividad, Windows, foco), micrófono bloqueado y funcionamiento sin conexión.
 import { test, expect, _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -63,7 +59,6 @@ test.afterEach(async () => {
       try {
         process.kill(app.process().pid, 'SIGKILL');
       } catch {
-        /* ignorar */
       }
     }
   }
@@ -160,7 +155,7 @@ test('cambio de usuario con operaciones pendientes: no se ejecutan con la sesió
   await page.getByRole('button', { name: 'Ver detalles' }).first().click();
   await page.getByRole('button', { name: 'Archivar' }).first().click();
   await expect(page.getByRole('status')).toContainText(/no se pudieron guardar|diario/i);
-  await logout(page); // la ventana se limpia y recarga: nada del Administrador queda en memoria
+  await logout(page);
   const journalOwners = () => JSON.parse(fs.readFileSync(path.join(ud, 'journal', 'pending-operations.json'), 'utf8')).entries.map((e) => e.actorUserId);
   expect(journalOwners().length).toBeGreaterThan(0);
   await app.evaluate(() => {
@@ -191,14 +186,13 @@ test('bloqueo de Windows: la ventana se recarga sin datos, lo pendiente se conse
     };
   });
   await app.evaluate(() => {
-    globalThis.__pmlTestHooks.failNextWrites = 1000; // el cambio queda pendiente en pantalla
+    globalThis.__pmlTestHooks.failNextWrites = 1000;
   });
   await page.getByRole('button', { name: /Notificaciones: \d+ sin leer/ }).click();
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
   await app.evaluate(({ powerMonitor }) => powerMonitor.emit('lock-screen'));
   await expect(page.getByRole('heading', { name: 'Sesión bloqueada' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Se bloqueó porque se bloqueó Windows.')).toBeVisible();
-  // La página es otra (recargada): no hay datos privados ni el estado anterior en memoria
   expect(await page.evaluate(() => [Boolean(window.__pmlTest), document.querySelectorAll('aside').length])).toEqual([false, 0]);
   const blocked = await page.evaluate(async () => (await window.punoDesktop.db.bootstrap({ legacyRaw: null })).error?.code);
   expect(blocked).toBe('AUTH_LOCKED');
@@ -229,8 +223,6 @@ test('bloqueo de Windows: la ventana se recarga sin datos, lo pendiente se conse
 test('inactividad del sistema, suspensión y pérdida de foco: bloqueo medido por el proceso principal', async () => {
   const ud = tmp('pml-sec-idle-');
   const { app, page } = await launch(ud, { PML_TEST_ACCOUNTS: 'all', PML_TEST_SESSION: 'none', PML_TEST_IDLE_MS: '1500' });
-  // powerMonitor real de Electron en Windows: devuelve un número de segundos. Durante la prueba nadie usa el
-  // teclado (la inactividad REAL del sistema ya supera 1,5 s), así que se controla el valor.
   expect(await app.evaluate(({ powerMonitor }) => typeof powerMonitor.getSystemIdleTime())).toBe('number');
   await app.evaluate(({ powerMonitor }) => {
     globalThis.__realIdle = powerMonitor.getSystemIdleTime;
@@ -251,7 +243,6 @@ test('inactividad del sistema, suspensión y pérdida de foco: bloqueo medido po
   await page.getByLabel('Contraseña', { exact: true }).fill(TEST_PW);
   await page.getByRole('button', { name: 'Desbloquear' }).click();
   await page.locator('aside').waitFor({ timeout: 30_000 });
-  // Pérdida de foco durante el tiempo configurado (aunque el sistema no esté inactivo)
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].emit('blur'));
   await expect(page.getByRole('heading', { name: 'Sesión bloqueada' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/fuera de la aplicación/)).toBeVisible();
@@ -259,10 +250,8 @@ test('inactividad del sistema, suspensión y pérdida de foco: bloqueo medido po
   await page.getByLabel('Contraseña', { exact: true }).fill(TEST_PW);
   await page.getByRole('button', { name: 'Desbloquear' }).click();
   await page.locator('aside').waitFor({ timeout: 30_000 });
-  // Suspensión del equipo
   await app.evaluate(({ powerMonitor }) => powerMonitor.emit('suspend'));
   await expect(page.getByText('Se bloqueó porque el equipo entró en suspensión.')).toBeVisible({ timeout: 20_000 });
-  // «Cambiar de usuario» desde el bloqueo
   await page.getByRole('button', { name: 'Cambiar de usuario' }).click();
   await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible({ timeout: 20_000 });
   readDb(ud, (db) => {
@@ -292,7 +281,7 @@ test('cuenta nueva desde Administración: contraseña temporal una vez, cambio o
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('heading', { name: 'Cambia tu contraseña' })).toBeVisible();
   expect(await page.evaluate(async () => (await window.punoDesktop.db.bootstrap({ legacyRaw: null })).error?.code)).toBe('PASSWORD_CHANGE_REQUIRED');
-  await page.waitForTimeout(1100); // freno global: 1 intento de autenticación por segundo
+  await page.waitForTimeout(1100);
   await page.getByLabel('Contraseña temporal').fill(temp);
   await page.getByLabel('Nueva contraseña', { exact: true }).fill('mi nueva frase de docente segura');
   await page.getByLabel('Repite la nueva contraseña').fill('mi nueva frase de docente segura');
@@ -301,17 +290,15 @@ test('cuenta nueva desde Administración: contraseña temporal una vez, cambio o
   await expect(page.getByText('Rol activo: Docente')).toBeVisible();
 });
 
-// ------------------------------------------------------------------ C1: notificaciones
 test('C1 · notificaciones: el estudiante no ve actividad de otros estudiantes; el docente las ve todas', async () => {
   const ud = tmp('pml-sec-notif-');
   const { page } = await launch(ud, { PML_TEST_ACCOUNTS: 'all', PML_TEST_SESSION: 'none' });
-  await login(page, 'estudiante.prueba'); // ficha est-1 (Lucía Condori)
+  await login(page, 'estudiante.prueba');
   const bell = page.getByRole('button', { name: /Notificaciones: \d+ sin leer/ });
   await expect(bell).toHaveAccessibleName('Notificaciones: 3 sin leer');
   await bell.click();
   await expect(page.getByText('Lucía Condori subió Toma 4 de Sikuri de Taquile.')).toBeVisible();
   await expect(page.getByText(/Mateo Apaza/)).toHaveCount(0);
-  // Ni siquiera llegan al renderer (no es solo ocultar la campana)
   const inRenderer = await page.evaluate(() => JSON.stringify(window.__pmlTest.state.notifications));
   expect(inRenderer).not.toContain('Mateo');
   await page.keyboard.press('Escape');
@@ -323,12 +310,10 @@ test('C1 · notificaciones: el estudiante no ve actividad de otros estudiantes; 
   await expect(page.getByText(/Mateo Apaza envió/)).toBeVisible();
 });
 
-// ------------------------------------------------------------------ I1: historial del Asistente IA
 test('I1 · exportar historial IA: el docente guarda un archivo sin conversaciones; el estudiante es rechazado sin aviso de éxito; todo auditado', async () => {
   const ud = tmp('pml-sec-aiexp-');
   const outDir = tmp('pml-sec-aiexp-out-');
   const { app, page } = await launch(ud, { PML_TEST_ACCOUNTS: 'all', PML_TEST_SESSION: 'none' });
-  // Diálogo nativo de guardar → carpeta temporal de la prueba
   await app.evaluate(({ dialog }, dir) => {
     dialog.showSaveDialog = async (a, b) => {
       const opts = b ?? a;
@@ -341,7 +326,6 @@ test('I1 · exportar historial IA: el docente guarda un archivo sin conversacion
     await page.locator('main').getByRole('button', { name: 'Configuración', exact: true }).click();
     await page.getByRole('button', { name: 'Exportar respaldo' }).click();
   };
-  // Docente: exporta
   await login(page, 'docente.prueba');
   await openAiConfig();
   await expect(page.getByRole('status')).toContainText('Respaldo del historial IA exportado (puno-musiclab-historial-ia.json).');
@@ -354,7 +338,6 @@ test('I1 · exportar historial IA: el docente guarda un archivo sin conversacion
   fs.rmSync(file);
   await logout(page);
   await page.waitForTimeout(1100);
-  // Estudiante: rechazado, sin archivo y sin aviso de éxito
   await login(page, 'estudiante.prueba');
   await openAiConfig();
   await expect(page.getByRole('status')).toContainText('No tienes permiso para esta exportación.');

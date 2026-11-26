@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import {
   Search,
@@ -15,7 +14,6 @@ import { useCan } from '../core/auth/session';
 export const StudentsView: React.FC = () => {
   const { students, courses, instruments, addStudent, openStudentDetail } = useMusicLab();
   const can = useCan();
-  // Etapa 3 (decisión 6): DNI, edad, correo, teléfono y dirección solo los registra el Administrador
   const canSensitive = can('students.editSensitive');
 
   const [search, setSearch] = useState('');
@@ -25,7 +23,6 @@ export const StudentsView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('Todos');
   const [modalOpen, setModalOpen] = useState(false);
 
-  // New Student Form State
   const [name, setName] = useState('');
   const [instrument, setInstrument] = useState('Zampoña / Siku');
   const [course, setCourse] = useState(courses[0]?.title ?? 'Zampoña básica');
@@ -90,7 +87,7 @@ export const StudentsView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      { }
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -113,7 +110,7 @@ export const StudentsView: React.FC = () => {
         )}
       </section>
 
-      {/* Filters */}
+      { }
       <section className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px] max-w-sm">
           <Search className="w-4 h-4 text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -176,7 +173,7 @@ export const StudentsView: React.FC = () => {
         </div>
       </section>
 
-      {/* Dense Students Table */}
+      { }
       <section className="bg-surface-panel border border-outline rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -252,7 +249,7 @@ export const StudentsView: React.FC = () => {
         </div>
       </section>
 
-      {/* Register Student Modal */}
+      { }
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"

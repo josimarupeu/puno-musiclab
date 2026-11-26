@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React from 'react';
 
 type StatusTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info';

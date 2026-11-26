@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React from 'react';
 import { MusicLabProvider, useMusicLab } from './store/useMusicLabStore';
 import { DesktopShell } from './components/DesktopShell';
@@ -25,7 +24,6 @@ import { AccessDenied } from './components/auth/AuthScreens';
 const ActiveRouteView: React.FC = () => {
   const { route } = useMusicLab();
   const can = useCan();
-  // Etapa 3: ruta sin permiso → «Sin acceso» (los datos ya llegan filtrados por el proceso principal)
   if (!routeAllowed(route, can)) return <AccessDenied />;
 
   switch (route) {

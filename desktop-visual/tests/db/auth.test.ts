@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Contraseñas, política, configuración inicial, inicio de sesión, límites de intentos,
-// recuperación, cambio obligatorio e invalidación de sesiones. Parámetros scrypt REALES (N=2^17).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, scryptSync } from 'node:crypto';
@@ -32,13 +29,11 @@ function secured(): { ctx: DbContext; auth: AuthService; sent: Array<[number, st
     testMode: false,
     log: () => undefined,
     windowOps: { send: (w, c, p) => void sent.push([w, c, p]), resetWindow: async (w) => void resets.push(w) },
-    // Reloj monótono controlado: cada llamada avanza 2 s (supera el freno global de 1 intento/s)
     monotonic: () => (clock += 2000),
   });
   return { ctx, auth, sent, resets };
 }
 
-// ------------------------------------------------------------------ hashes y secretos
 test('scrypt: formato, parámetros OWASP, maxmem obligatorio, verificación y hash distinto por sal', async () => {
   assert.deepEqual(SCRYPT_PARAMS, { N: 131072, r: 8, p: 1 });
   assert.equal(SCRYPT_MAXMEM, 192 * 1024 * 1024);
@@ -51,7 +46,6 @@ test('scrypt: formato, parámetros OWASP, maxmem obligatorio, verificación y ha
   assert.deepEqual(await verifySecret(ADMIN_PW, h1), { ok: true, needsRehash: false });
   assert.equal((await verifySecret(`${ADMIN_PW} `, h1)).ok, false);
   assert.equal((await verifySecret(ADMIN_PW, 'texto-que-no-es-un-hash')).ok, false);
-  // Parámetros antiguos: verifica y pide recalcular
   const old = parseHash(h1)!;
   const weak = `scrypt$v=1$N=16384,r=8,p=1$${old.salt.toString('base64url')}$${scryptSync(ADMIN_PW, old.salt, 32, { N: 16384, r: 8, p: 1 }).toString('base64url')}`;
   assert.deepEqual(await verifySecret(ADMIN_PW, weak), { ok: true, needsRehash: true });
@@ -60,7 +54,7 @@ test('scrypt: formato, parámetros OWASP, maxmem obligatorio, verificación y ha
 test('códigos de recuperación y contraseñas temporales: entropía, formato y normalización', () => {
   const codes = new Set(Array.from({ length: 200 }, () => newRecoveryCode().code));
   assert.equal(codes.size, 200);
-  for (const c of codes) assert.match(c, /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){4}$/); // 20 bits públicos + 80 secretos
+  for (const c of codes) assert.match(c, /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){4}$/);
   const { code } = newRecoveryCode();
   assert.equal(normalizeRecoveryCode(code.toLowerCase().replace(/-/g, ' ')), code);
   assert.equal(normalizeRecoveryCode('corto'), '');
@@ -85,7 +79,6 @@ test('concurrencia criptográfica limitada: 1 a la vez y cola máxima (RATE_LIMI
   assert.equal(maxRunning, 1);
 });
 
-// ------------------------------------------------------------------ política
 test('política: 15–128, lista común verificada, contexto, repeticiones y secuencias', () => {
   assert.equal(COMMON_PASSWORDS.length, 5329);
   assert.equal(createHash('sha256').update(JSON.stringify(COMMON_PASSWORDS), 'utf8').digest('hex'), COMMON_PASSWORDS_SHA256, 'la lista no se alteró');
@@ -106,7 +99,6 @@ test('política: 15–128, lista común verificada, contexto, repeticiones y sec
   assert.equal(checkPassword('ñandú cóndor vicuña sikuri'.normalize('NFD')), 'ñandú cóndor vicuña sikuri'.normalize('NFC'), 'se normaliza NFC');
 });
 
-// ------------------------------------------------------------------ configuración inicial
 test('configuración inicial: sin cuentas predeterminadas, 10 códigos (solo hash), y una sola vez aunque sea simultánea', async () => {
   const { ctx, auth } = secured();
   assert.equal(auth.state(1).phase, 'needsSetup');
@@ -128,7 +120,6 @@ test('configuración inicial: sin cuentas predeterminadas, 10 códigos (solo has
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ inicio de sesión y límites
 test('inicio de sesión: mensaje genérico, bloqueo tras 5 fallos que SOBREVIVE a un reinicio, y desbloqueo por el Administrador', async () => {
   const { ctx, auth } = secured();
   await auth.setup(1, { username: 'directora', displayName: 'Directora', password: ADMIN_PW });
@@ -136,7 +127,6 @@ test('inicio de sesión: mensaje genérico, bloqueo tras 5 fallos que SOBREVIVE 
   await assert.rejects(auth.login(1, { username: 'no-existe', password: 'x' }), (e: unknown) => e instanceof AuthError && e.message === 'Usuario o contraseña incorrectos.');
   for (let i = 0; i < 5; i++) await assert.rejects(auth.login(1, { username: 'directora', password: `mal-${i}` }), (e: unknown) => toDbError(e).code === 'AUTH_FAILED');
   await assert.rejects(auth.login(1, { username: 'directora', password: ADMIN_PW }), (e: unknown) => toDbError(e).code === 'LOCKED_OUT' && (toDbError(e).retryAfterMs ?? 0) > 0);
-  // "Reinicio": un servicio nuevo sobre la misma base sigue bloqueado
   const auth2 = new AuthService(ctx, { testMode: false, log: () => undefined, windowOps: { send: () => undefined, resetWindow: async () => undefined }, monotonic: (() => { let c = 0; return () => (c += 2000); })() });
   await assert.rejects(auth2.login(1, { username: 'directora', password: ADMIN_PW }), (e: unknown) => toDbError(e).code === 'LOCKED_OUT');
   auth2.unlockAccount('directora');
@@ -156,13 +146,11 @@ test('freno global: dos intentos en el mismo segundo → RATE_LIMITED (reloj mon
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ cuentas, cambio obligatorio e invalidación
 test('cuenta nueva: contraseña temporal → fase restringida sin acceso a datos hasta cambiarla; reset invalida sesiones', async () => {
   const { ctx, auth, resets } = secured();
   await auth.setup(1, { username: 'directora', displayName: 'Directora', password: ADMIN_PW });
   const accounts = new AccountsService(ctx, auth);
   const { temporaryPassword: temp } = await accounts.create(1, { username: 'docente.uno', displayName: 'Docente Uno', role: 'docente' });
-  // La docente inicia sesión en la ventana 2
   const st = await auth.login(2, { username: 'docente.uno', password: temp });
   assert.equal(st.phase, 'restricted');
   assert.throws(() => auth.requireActor(2), (e: unknown) => e instanceof UnauthenticatedError && e.code === 'PASSWORD_CHANGE_REQUIRED');
@@ -170,7 +158,6 @@ test('cuenta nueva: contraseña temporal → fase restringida sin acceso a datos
   const after = await auth.changePassword(2, { currentPassword: temp, newPassword: NEW_PW });
   assert.equal(after.phase, 'active');
   assert.equal(auth.requireActor(2).role, 'docente');
-  // El Administrador restablece la contraseña: la sesión de la docente termina en ese momento
   await accounts.resetPassword(1, { id: auth.requireActor(2).userId });
   assert.equal(auth.session(2), null);
   assert.ok(resets.includes(2), 'la ventana se limpia y recarga');
@@ -195,7 +182,6 @@ test('desactivar una cuenta termina su sesión; cambios de permisos se aplican e
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ recuperación
 test('recuperación: un código sirve UNA vez aunque se use dos veces a la vez; cierra sesiones; límite propio de intentos', async () => {
   const { ctx, auth } = secured();
   const { recoveryCodes } = await auth.setup(1, { username: 'directora', displayName: 'Directora', password: ADMIN_PW });
@@ -207,11 +193,9 @@ test('recuperación: un código sirve UNA vez aunque se use dos veces a la vez; 
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1, 'exactamente una recuperación');
   assert.equal(auth.session(1), null, 'la sesión anterior terminó');
   assert.equal((ctx.db.prepare('SELECT count(*) n FROM recovery_codes WHERE used_at IS NULL').get() as { n: number }).n, 9);
-  // La contraseña que quedó es la de la recuperación que ganó
   const winner = results.findIndex((r) => r.status === 'fulfilled') === 0 ? NEW_PW : 'tercera frase larga y distinta';
   assert.equal((await auth.login(2, { username: 'directora', password: winner })).phase, 'active');
   auth.logout(2);
-  // Límite de intentos de recuperación: el intento simultáneo que perdió ya contó como fallo (1) + 4 → bloqueo
   for (let i = 0; i < 4; i++) await assert.rejects(auth.recover({ username: 'directora', code: 'AAAA-BBBB-CCCC-DDDD-EEEE', newPassword: NEW_PW }), (e: unknown) => toDbError(e).code === 'AUTH_FAILED');
   await assert.rejects(auth.recover({ username: 'directora', code: recoveryCodes[1], newPassword: NEW_PW }), (e: unknown) => toDbError(e).code === 'LOCKED_OUT');
   ctx.db.close();

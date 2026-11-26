@@ -1,8 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Lanzador multiplataforma de Electron para Puno MusicLab (funciona en cmd, PowerShell y bash).
-//   node scripts/electron.mjs dev            → servidor de desarrollo (tsx server.ts) + Electron
-//   node scripts/electron.mjs prod           → Electron sirviendo dist/ por app:// (requiere build)
-//   node scripts/electron.mjs offline-check  → como prod, bloqueando toda petición http(s)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +22,6 @@ async function waitForServer(url, timeoutMs = 120_000) {
       const res = await fetch(url);
       if (res.ok) return;
     } catch {
-      // aún no responde
     }
     await new Promise((r) => setTimeout(r, 500));
   }

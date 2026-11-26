@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Exportaciones en Electron: el proceso principal genera el archivo a partir de datos autorizados,
-// elige el nombre y abre el diálogo nativo (export:save). En el modo navegador (desarrollo) no aplica.
 import type { ExportKind } from '../../shared/permissions';
 
 export type ExportOutcome =

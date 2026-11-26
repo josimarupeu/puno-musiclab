@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Wifi,
@@ -174,7 +173,6 @@ export const OfflineCenterView: React.FC = () => {
   const [syncingPackId, setSyncingPackId] = useState<string | null>(null);
   const [logs, setLogs] = useState<TransferLogEntry[]>(INITIAL_LOGS);
 
-  // Tab 2: Exportar (.pmcourse)
   const [selectedExportCourses, setSelectedExportCourses] = useState<string[]>(() =>
     courses.slice(0, 2).map((c) => c.id)
   );
@@ -185,7 +183,6 @@ export const OfflineCenterView: React.FC = () => {
   const [exportPath, setExportPath] = useState('E:\\PunoMusicLab\\Paquetes\\');
   const [lastExportName, setLastExportName] = useState<string | null>(null);
 
-  // Tab 3: Importar (.pmcourse)
   const courseFileInputRef = useRef<HTMLInputElement | null>(null);
   const [importPreview, setImportPreview] = useState<ImportedPackagePreview>(
     DEFAULT_PACKAGE_PREVIEW
@@ -193,7 +190,6 @@ export const OfflineCenterView: React.FC = () => {
   const [duplicateMode, setDuplicateMode] = useState<'update' | 'skip'>('update');
   const [importCompletedInfo, setImportCompletedInfo] = useState<string | null>(null);
 
-  // Tab 4: Progreso (.pmlprogress)
   const [selectedProgressStudents, setSelectedProgressStudents] = useState<string[]>(() =>
     students.slice(0, 3).map((s) => s.id)
   );
@@ -207,17 +203,14 @@ export const OfflineCenterView: React.FC = () => {
   const progressFileInputRef = useRef<HTMLInputElement | null>(null);
   const [importedProgressSummary, setImportedProgressSummary] = useState<string | null>(null);
 
-  // Tab 5: Copias de seguridad
   const [backupFolder, setBackupFolder] = useState('D:\\PunoMusicLab\\Respaldos\\');
   const [backups, setBackups] = useState<BackupRecord[]>(INITIAL_BACKUPS);
   const [pendingRestoreName, setPendingRestoreName] = useState<string | null>(null);
   const backupFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Tab 6: Almacenamiento local
   const [integrityReport, setIntegrityReport] = useState<string | null>(null);
   const [checkingIntegrity, setCheckingIntegrity] = useState(false);
 
-  // Tab 7: Actualizaciones y versiones
   const [installedVersion, setInstalledVersion] = useState('v2.4.1');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(true);
@@ -298,7 +291,6 @@ export const OfflineCenterView: React.FC = () => {
       showToast('Selecciona al menos un curso para exportar.');
       return;
     }
-    // Etapa 3 (Electron): el proceso principal genera el paquete con datos autorizados y abre el diálogo
     const viaMain = await exportViaMain('courses', {
       courseIds: selectedExportCourses,
       includeMedia,
@@ -498,7 +490,6 @@ export const OfflineCenterView: React.FC = () => {
         count = parsed.students.length;
       }
     } catch {
-      // use file name directly
     }
     setImportedProgressSummary(
       `Archivo "${file.name}" consolidado: ${count} registro(s) de estudiantes fusionados sin sobrescribir grabaciones recientes.`
@@ -625,7 +616,7 @@ export const OfflineCenterView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -653,7 +644,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       </section>
 
-      {/* 7-Tab Subnav Strip */}
+      
       <nav
         aria-label="Secciones de funcionamiento offline"
         className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-outline"
@@ -678,10 +669,10 @@ export const OfflineCenterView: React.FC = () => {
         })}
       </nav>
 
-      {/* TAB 1: CENTRO OFFLINE */}
+      
       {tab === 'centro' && (
         <div className="flex flex-col gap-5">
-          {/* 3 System Status Cards */}
+          
           <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
@@ -741,7 +732,7 @@ export const OfflineCenterView: React.FC = () => {
             </article>
           </section>
 
-          {/* 4 Inventory KPIs */}
+          
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <article className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-col gap-1">
               <span className="font-body text-[12px] text-on-surface-muted">
@@ -792,7 +783,7 @@ export const OfflineCenterView: React.FC = () => {
             </article>
           </section>
 
-          {/* 6 Quick Action Shortcuts */}
+          
           <section className="flex flex-col gap-3">
             <h3 className="font-headline text-[16px] font-bold text-on-surface">
               Operaciones portables y resguardo local
@@ -858,7 +849,7 @@ export const OfflineCenterView: React.FC = () => {
             </div>
           </section>
 
-          {/* Study Packs + Transfer Log */}
+          
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             <section className="xl:col-span-7 flex flex-col gap-3">
               <div className="flex items-center justify-between">
@@ -963,7 +954,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: EXPORTAR (.pmcourse) */}
+      
       {tab === 'exportar' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-5">
@@ -1168,7 +1159,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: IMPORTAR (.pmcourse) */}
+      
       {tab === 'importar' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <section className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-4">
@@ -1306,7 +1297,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: TRANSFERENCIA DE PROGRESO (.pmlprogress) */}
+      
       {tab === 'progreso' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-5">
@@ -1464,7 +1455,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 5: COPIAS DE SEGURIDAD */}
+      
       {tab === 'copias' && (
         <div className="flex flex-col gap-5">
           <section className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-wrap items-end justify-between gap-4">
@@ -1612,7 +1603,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 6: ALMACENAMIENTO LOCAL */}
+      
       {tab === 'almacenamiento' && (
         <div className="flex flex-col gap-5">
           <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1744,7 +1735,7 @@ export const OfflineCenterView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 7: ACTUALIZACIONES Y VERSIONES */}
+      
       {tab === 'actualizaciones' && (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

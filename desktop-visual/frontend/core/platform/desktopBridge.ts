@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type { DesktopDbApi } from '../../shared/ipc';
 import type { DesktopAdminApi, DesktopAuthApi, DesktopExportApi } from '../../shared/auth';
 
@@ -17,9 +16,7 @@ export interface ElectronDesktopApi {
       userDataPath: string;
     }>;
   };
-  /** Base de datos SQLite local (etapa 1). Ausente en el modo navegador. */
   db?: DesktopDbApi;
-  /** Etapa 3: autenticación, administración y exportaciones (solo Electron). */
   auth?: DesktopAuthApi;
   admin?: DesktopAdminApi;
   export?: DesktopExportApi;

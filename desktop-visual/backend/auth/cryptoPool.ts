@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Concurrencia de scrypt limitada (cada hash usa 128 MiB): 1 a la vez y una cola máxima.
-// Si la cola está llena se responde RATE_LIMITED en lugar de agotar memoria o CPU.
 export class BusyError extends Error {
   readonly code = 'RATE_LIMITED';
   constructor() {
@@ -37,5 +34,4 @@ export class CryptoPool {
   }
 }
 
-/** Grupo único del proceso principal. */
 export const cryptoPool = new CryptoPool(1, 4);

@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Permiso de lectura de cada ruta (navegación y panel «Sin acceso»). Solo interfaz:
-// los datos de cada módulo ya llegan filtrados por el proceso principal.
 import type { PermissionKey } from '../../shared/permissions';
 
 export const ROUTE_PERMISSIONS: Record<string, PermissionKey | null> = {

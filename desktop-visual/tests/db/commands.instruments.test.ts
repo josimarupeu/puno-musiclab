@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 2 · subetapa 2.2 — Comandos de Instrumentos con los manejadores REALES.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChangeBatch, DbResult, PersistedSnapshot } from '../../frontend/shared/ipc.ts';
@@ -30,10 +28,9 @@ let seqCounter = 0;
 const run = (ctx: DbContext, command: DomainCommand, commandId = `cmd-inst-${++seqCounter}-${Date.now()}`) =>
   executeCommand(ctx, validateCommand({ sessionId: 'sesion-instrumentos', seq: ++seqCounter, commandId, command }), HANDLERS, TEST_ACTOR);
 
-/** Lo mismo que hace addInstrument en el store (para comparar). */
 function newInstrument(state: PersistedSnapshot, name: string, id: string): Instrument {
   const base = clone(initialSnapshot().instruments[0]) as Instrument;
-  delete base.archived; // como en el formulario: un alta no trae 'archived'
+  delete base.archived;
   return { ...base, name, id, code: `INST-${String(state.instruments.length + 1).padStart(3, '0')}` };
 }
 
@@ -56,10 +53,9 @@ test('instruments.add: código INST-{n+1}, primero en la lista y actividad exact
 test('instruments.add: código ÚNICO aunque la fórmula dé uno ya ocupado (p. ej. tras importar)', () => {
   const ctx = seeded();
   const before = loadSnapshot(ctx);
-  // Un instrumento importado ya usa INST-014, justo el código que dará la fórmula (13 activos + 1)
   const imported = { ...clone(before.instruments[1]), id: 'inst-importado', code: 'INST-014' };
   applyChanges(ctx, validateBatch({ sessionId: 's-import-1', seq: 1, upserts: { instruments: [imported] } }));
-  const inst = { ...newInstrument(before, 'Tarka', 'inst-prueba-2'), code: 'INST-014' }; // lo que propondría el renderer
+  const inst = { ...newInstrument(before, 'Tarka', 'inst-prueba-2'), code: 'INST-014' };
   const r = run(ctx, { type: 'instruments.add', payload: { instrument: inst, activityId: 'act-prueba-2' } });
   assert.equal(r.upserts.instruments![0].code, 'INST-015', 'INST-014 ocupado → se avanza a INST-015');
   assert.deepEqual(r.notices, ['El código del instrumento se ajustó a INST-015 para evitar duplicados.']);
@@ -75,7 +71,6 @@ test('instruments.add: repetir el comando no duplica (misma sesión y tras REINI
   run(ctx, cmd, 'cmd-repetido-1');
   const r2 = run(ctx, cmd, 'cmd-repetido-1');
   assert.equal(r2.replayed, true);
-  // "Reinicio": contexto nuevo sobre el mismo archivo (sin memoria de comandos)
   ctx.db.close();
   const ctx2 = createContext(openDatabase(ctx.paths.dbFile), ctx.paths, 'test');
   const r3 = run(ctx2, cmd, 'cmd-repetido-1');
@@ -142,7 +137,6 @@ test('instruments.setArchived: valor explícito e idempotente (sustituye al togg
   ctx.db.close();
 });
 
-// ------------------------------------------------------------- equivalencia con el store y sin escrituras dobles
 test('equivalencia: mismas operaciones que el store → la base queda igual que la pantalla y la red de seguridad no envía nada', async () => {
   const ctx = seeded();
   const batches: ChangeBatch[] = [];
@@ -178,7 +172,6 @@ test('equivalencia: mismas operaciones que el store → la base queda igual que 
     if (e.kind === 'reconcile') state = applyReconcilePatch(state, e.patch);
   });
 
-  // Réplica literal de las acciones del store (addInstrument, updateInstrument, toggleArchiveInstrument)
   const add = (name: string, n: number) => {
     const created = newInstrument(state, name, `inst-eq-${n}`);
     const activityId = `act-eq-${n}`;
@@ -261,19 +254,18 @@ test('colisión de código confirmada ANTES de que llegue el estado: la pantalla
       if (e.message) events.push(e.message);
     }
   });
-  const created = { ...newInstrument(start, 'Tarka', 'inst-colision'), code: 'INST-014' }; // lo que propone el renderer
-  // 1) El store aplica el cambio optimista (instrumento + actividad) y encola el comando
+  const created = { ...newInstrument(start, 'Tarka', 'inst-colision'), code: 'INST-014' };
   state = {
     ...state,
     instruments: [created, ...state.instruments],
     activities: [{ id: 'act-colision', title: 'Tarka registrado', subtitle: 'Inventario · Código INST-014', timeAgo: 'Ahora', icon: 'inventory' }, ...state.activities.slice(0, 7)],
   };
   adapter.enqueueCommand({ type: 'instruments.add', payload: { instrument: created, activityId: 'act-colision' } }, [['instruments', created.id], ['activities', 'act-colision']]);
-  await adapter.flush(); // 2) el comando se confirma ANTES de que llegue el estado
-  adapter.schedule(state); // 3) llega el estado: la conciliación aplazada se calcula y el oyente corrige "state"
+  await adapter.flush();
+  adapter.schedule(state);
   assert.equal(state.instruments[0].code, 'INST-015', 'la pantalla se concilió con el código real');
   assert.equal(state.activities[0].subtitle, 'Inventario · Código INST-015');
-  adapter.schedule(state); // 4) el store envía su estado ya conciliado
+  adapter.schedule(state);
   await adapter.flush();
   const db = loadSnapshot(ctx);
   assert.equal(db.instruments[0].code, 'INST-015');

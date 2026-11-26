@@ -1,13 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 4 (SEC-1) — Formato de archivo cifrado «PMLE».
-//
-// AES-256-GCM por bloques de 64 KiB: acceso aleatorio (avance en audio/vídeo con peticiones Range) y
-// autenticación de cada bloque. Nonce del bloque i = prefijo aleatorio(8) ‖ i(4). Datos asociados (AAD) =
-// campos fijos de la cabecera ‖ i ‖ «es el último bloque». Así se detecta reordenar, mezclar, truncar o alargar:
-// el tamaño en claro (no secreto) se comprueba contra la estructura y el bloque final lleva su propia marca.
-//
-// Cabecera (en claro, sin datos personales):
-//   "PMLE" | versión(1)=1 | longitud keyId(1) | keyId (ASCII) | prefijo del nonce(8) | tamaño de bloque(4) | tamaño en claro(8)
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 
@@ -28,9 +18,7 @@ export interface CipherHeader {
   noncePrefix: Buffer;
   chunkSize: number;
   plainSize: number;
-  /** Cabecera completa (incluye el tamaño). */
   headerBytes: Buffer;
-  /** Parte fija autenticada (sin el tamaño). */
   aadBase: Buffer;
 }
 
@@ -103,7 +91,6 @@ export function chunkCount(plainSize: number, chunkSize: number): number {
   return Math.max(1, Math.ceil(plainSize / chunkSize));
 }
 
-/** Tamaño exacto que debe tener en disco un archivo con esa cabecera. */
 export function expectedFileSize(h: CipherHeader): number {
   return h.headerBytes.length + h.plainSize + chunkCount(h.plainSize, h.chunkSize) * TAG;
 }
@@ -126,7 +113,6 @@ function openChunk(key: Buffer, h: CipherHeader, index: number, sealed: Buffer):
   }
 }
 
-/** Cifra un búfer completo (archivos pequeños: diario, registro de seguridad, JSON). */
 export function encryptBuffer(plain: Buffer, key: Buffer, keyId: string, chunkSize = CHUNK_SIZE): Buffer {
   if (key.length !== 32) throw new CipherFileError('La clave debe tener 32 bytes.');
   const prefix = randomBytes(8);
@@ -137,7 +123,6 @@ export function encryptBuffer(plain: Buffer, key: Buffer, keyId: string, chunkSi
   return Buffer.concat(parts);
 }
 
-/** Descifra y AUTENTICA un búfer completo. Cualquier alteración lanza CipherFileError. */
 export function decryptBuffer(data: Buffer, key: Buffer): Buffer {
   const h = parseHeader(data);
   if (data.length !== expectedFileSize(h)) throw new CipherFileError('Tamaño del archivo cifrado incoherente (truncado o alterado).');
@@ -151,7 +136,6 @@ export function decryptBuffer(data: Buffer, key: Buffer): Buffer {
   return Buffer.concat(out);
 }
 
-/** Escritura atómica de un archivo cifrado (temporal + fsync + renombrado; opcionalmente conserva .prev). */
 export function writeEncryptedFileAtomic(file: string, plain: Buffer, key: Buffer, keyId: string, keepPrevious = false): void {
   const tmp = `${file}.tmp`;
   const fd = fs.openSync(tmp, 'w');
@@ -165,9 +149,6 @@ export function writeEncryptedFileAtomic(file: string, plain: Buffer, key: Buffe
   fs.renameSync(tmp, file);
 }
 
-// ------------------------------------------------------------------ archivos grandes (multimedia)
-
-/** Escritor en flujo. Retiene el último bloque hasta cerrar (para marcarlo como final) y escribe el tamaño al final. */
 export class CipherFileWriter {
   private readonly fd: number;
   private readonly prefix = randomBytes(8);
@@ -204,7 +185,6 @@ export class CipherFileWriter {
     }
   }
 
-  /** Cierra (último bloque marcado como final + tamaño en la cabecera + fsync) y devuelve el tamaño en claro. */
   close(): number {
     if (this.done) return this.total;
     this.done = true;
@@ -218,21 +198,18 @@ export class CipherFileWriter {
     return this.total;
   }
 
-  /** Abandona la escritura y elimina el archivo parcial. */
   abort(): void {
     if (!this.done) {
       this.done = true;
       try {
         fs.closeSync(this.fd);
       } catch {
-        /* ignorar */
       }
     }
     fs.rmSync(this.file, { force: true });
   }
 }
 
-/** Lector con acceso aleatorio: devuelve [start, end] en claro, autenticando cada bloque leído. */
 export class CipherFileReader {
   readonly header: CipherHeader;
   private readonly fd: number;
@@ -265,7 +242,6 @@ export class CipherFileReader {
     return openChunk(this.key, this.header, i, buf);
   }
 
-  /** Bytes en claro del intervalo [start, end] (ambos incluidos). */
   read(start: number, end: number): Buffer {
     if (this.size === 0) return Buffer.alloc(0);
     if (start < 0 || end >= this.size || start > end) throw new CipherFileError('Intervalo fuera del archivo.');
@@ -280,7 +256,6 @@ export class CipherFileReader {
     return Buffer.concat(parts);
   }
 
-  /** Verifica TODOS los bloques (integridad completa del archivo). */
   verifyAll(): void {
     for (let i = 0; i < chunkCount(this.size, this.header.chunkSize); i++) this.readChunk(i);
   }
@@ -289,7 +264,6 @@ export class CipherFileReader {
     try {
       fs.closeSync(this.fd);
     } catch {
-      /* ignorar */
     }
   }
 }

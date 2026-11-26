@@ -1,17 +1,12 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// normalizeSnapshot (usada por la importación) debe comportarse EXACTAMENTE como loadInitialState() del store.
-// Aquí se copia literalmente el algoritmo original del store como referencia.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as seed from '../../frontend/data/seedData.ts';
 import { normalizeSnapshot } from '../../frontend/core/database/normalizeSnapshot.ts';
 import { clone } from './helpers.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function referenceLoadInitialState(parsed: any) {
   try {
     if (parsed) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const parsedMedia = (parsed.media ?? seed.INITIAL_MEDIA).map((m: any) => ({
         ...m,
         category:
@@ -41,7 +36,6 @@ function referenceLoadInitialState(parsed: any) {
       };
     }
   } catch {
-    /* defaults */
   }
   return normalizeSnapshot(null);
 }

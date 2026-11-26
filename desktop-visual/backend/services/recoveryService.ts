@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDatabase, quickCheck, type Db } from '../database/connection.ts';
@@ -8,23 +7,16 @@ import { MIGRATIONS } from '../database/migrations/index.ts';
 
 export type RecoveryChoice = 'restore' | 'new' | 'quit';
 
-/** Interacción con la persona (diálogos nativos en la app; respuestas fijas en las pruebas). */
 export interface RecoveryUi {
-  /** Base dañada con copia válida disponible: ¿restaurar? */
   confirmRestoreCorrupt(info: { preservedIn: string; backup: BackupInfo; reason: string }): Promise<boolean>;
-  /** No hay base pero sí copias: ¿restaurar la última, empezar con una nueva o salir? */
   chooseWhenMissing(info: { backup: BackupInfo }): Promise<RecoveryChoice>;
-  /** Error que obliga a detenerse (intervención necesaria). */
   fatal(title: string, message: string): Promise<void>;
 }
 
 export interface OpenOutcome {
   db: Db | null;
-  /** Qué ocurrió, para el registro. */
   events: string[];
-  /** Etapa 3: base dañada conservada cuando se restauró una copia (para rescatar su auditoría). */
   preservedCorrupt?: string | null;
-  /** Etapa 3: se restauró una copia completa. */
   restoredFromBackup?: boolean;
 }
 
@@ -33,13 +25,6 @@ function isCorruptionError(err: unknown): boolean {
   return code.startsWith('SQLITE_CORRUPT') || code.startsWith('SQLITE_NOTADB') || code === 'QUICK_CHECK_FAILED';
 }
 
-/**
- * Abre la base con comprobación de integridad. Reglas (condición 6):
- * - La base dañada NUNCA se borra ni se sobrescribe: se mueve a backups/corrupt/<fecha>/.
- * - Antes de restaurar, la copia se verifica (SHA-256, integridad, versión y checksums).
- * - Sin copia válida: se detiene y se pide intervención.
- */
-/** Marca de "intervención necesaria": mientras exista, la app no crea ni abre ninguna base. */
 export function recoveryMarkerFile(paths: DataPaths): string {
   return path.join(paths.dataDir, 'RECUPERACION_PENDIENTE.json');
 }
@@ -68,14 +53,12 @@ export async function openWithRecovery(paths: DataPaths, appVersion: string, ui:
   const backups = new BackupService(paths, MIGRATIONS, appVersion);
   const events: string[] = [];
 
-  // Una recuperación anterior quedó sin resolver: NO se crea una base nueva en silencio.
   if (fs.existsSync(recoveryMarkerFile(paths))) {
     let detail = '';
     try {
       const m = JSON.parse(fs.readFileSync(recoveryMarkerFile(paths), 'utf8')) as { baseConservadaEn?: string; motivo?: string };
       detail = `\n\nMotivo: ${m.motivo ?? ''}\nBase conservada en: ${m.baseConservadaEn ?? ''}`;
     } catch {
-      /* marca ilegible: igualmente se detiene */
     }
     await ui.fatal(
       'Recuperación pendiente',

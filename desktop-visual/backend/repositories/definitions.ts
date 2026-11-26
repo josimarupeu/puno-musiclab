@@ -1,12 +1,8 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Mapa FIJO entidad ↔ tabla. Los nombres de tablas y columnas del SQL salen solo de aquí,
-// nunca de datos recibidos por IPC.
 import type { CollectionName } from '../../frontend/shared/ipc.ts';
 
 export type FieldKind = 'text' | 'number' | 'bool' | 'json';
 
 export interface FieldDef {
-  /** Clave en el objeto JS; admite una ruta con punto (p. ej. 'rubric.afinacion'). */
   key: string;
   column: string;
   kind: FieldKind;
@@ -177,7 +173,6 @@ export const DEFINITIONS: Record<CollectionName, EntityDefinition> = {
   },
 };
 
-/** Claves de primer nivel conocidas (para separar los campos adicionales). */
 export function topLevelKeys(def: EntityDefinition): Set<string> {
   return new Set(def.fields.map((f) => f.key.split('.')[0]));
 }
@@ -204,7 +199,6 @@ function setPath(obj: Record<string, unknown>, keyPath: string, value: unknown):
 
 export type SqlValue = string | number | null;
 
-/** Objeto JS (ya validado) → valores de columnas. Campos no previstos → extra_json. */
 export function toRow(def: EntityDefinition, entity: Record<string, unknown>): { values: Record<string, SqlValue>; extra: string | null } {
   const values: Record<string, SqlValue> = {};
   for (const f of def.fields) {
@@ -235,7 +229,6 @@ export function toRow(def: EntityDefinition, entity: Record<string, unknown>): {
   return { values, extra };
 }
 
-/** Fila → objeto JS con la misma forma que en la interfaz (los opcionales NULL quedan ausentes). */
 export function fromRow<T>(def: EntityDefinition, row: Record<string, unknown>): T {
   const out: Record<string, unknown> = {};
   if (typeof row.extra_json === 'string') Object.assign(out, JSON.parse(row.extra_json) as Record<string, unknown>);

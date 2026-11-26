@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { randomUUID } from 'node:crypto';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron';
 import type { DbError, DbResult } from '../../frontend/shared/ipc.ts';
@@ -42,17 +41,11 @@ export interface IpcDeps {
   onImportFailure: (error: LegacyImportError) => Promise<'retry' | 'quit'>;
   onNotices: (event: IpcMainInvokeEvent, notices: BootstrapNotices) => void;
   log: (message: string) => void;
-  /** Manejadores de comandos (por defecto, los del dominio). */
   handlers?: HandlerRegistry;
-  /** Diario de operaciones pendientes: toda escritura pasa por él (etapa 2). */
   journalService?: JournalService;
-  /** Etapa 3: sesiones y autenticación. TODOS los canales de datos exigen una sesión activa. */
   auth: AuthService;
-  /** Identificador de la ventana que envía (por defecto webContents.id). */
   windowIdOf?: (event: IpcMainInvokeEvent | Electron.IpcMainEvent) => number;
-  /** Datos aislados de pruebas sin empaquetar (habilita ganchos del renderer). */
   testMode?: boolean;
-  /** Informe de carga del diario al iniciar (daños detectados): se comunica en el primer arranque de datos. */
   journalLoadReport?: import('../journal/pendingJournal.ts').JournalLoadReport;
 }
 
@@ -63,7 +56,6 @@ export class StaleBatchError extends Error {
   }
 }
 
-/** Traduce cualquier error a un DbError sin trazas internas ni rutas. */
 export function toDbError(err: unknown): DbError {
   if (err instanceof StaleBatchError) return { code: 'STALE', message: err.message };
   if (err instanceof UnknownCommandError) return { code: 'VALIDATION', message: err.message };
@@ -101,7 +93,6 @@ export function registerDatabaseIpc(deps: IpcDeps): { getFlushResolver: () => Ma
   if (deps.journalService) deps.journalService.isLiveSession = (id) => sessions.has(id);
   const flushWaiters = new Map<string, (r: unknown) => void>();
 
-  /** Sesión de datos válida SOLO para la ventana y la sesión de autenticación que la abrieron. */
   const dataSession = (wcId: number, sessionId: string): DataSession => {
     const s = sessions.get(sessionId);
     if (!s || s.wcId !== wcId || !auth.ownsDataSession(wcId, sessionId)) throw new StaleBatchError('Sesión desconocida: recarga la ventana.');
@@ -119,7 +110,6 @@ export function registerDatabaseIpc(deps: IpcDeps): { getFlushResolver: () => Ma
       } catch (err) {
         const dbError = toDbError(err);
         if (dbError.code === 'INTERNAL' || dbError.code === 'IO') deps.log(`[db] ${channel}: ${(err as Error)?.message ?? err}`);
-        // Rechazos y fallos se auditan aparte (la operación ya se revirtió)
         if (dbError.code === 'FORBIDDEN' || dbError.code === 'UNAUTHENTICATED' || dbError.code === 'AUTH_LOCKED' || dbError.code === 'PASSWORD_CHANGE_REQUIRED') {
           ctx.audit?.record({ action: `ipc.${channel}`, outcome: 'denied', actor, details: { codigo: dbError.code, motivo: dbError.message } });
         } else if (actor && (channel === DB_CHANNELS.command || channel === DB_CHANNELS.applyChanges || channel === DB_CHANNELS.resetDemo)) {
@@ -133,11 +123,9 @@ export function registerDatabaseIpc(deps: IpcDeps): { getFlushResolver: () => Ma
   handle(DB_CHANNELS.bootstrap, async (event, arg, actor, wcId) => {
     const { legacyRaw } = validateBootstrapRequest(arg);
     const sessionId = randomUUID();
-    // Antes de cargar los datos: se reproducen SOLO las operaciones pendientes de ESTE usuario
     const loadReport = deps.journalLoadReport ?? { source: 'actual' as const, corruptCopies: [], unrecoverable: false };
-    deps.journalLoadReport = undefined; // el aviso de daño se da una sola vez
+    deps.journalLoadReport = undefined;
     const recovery = deps.journalService ? deps.journalService.recoverFor(actor, loadReport) : null;
-    // La importación del almacenamiento anterior y los datos de demostración solo los inicia un Administrador
     const initializer = can(actor, 'data.resetDemo');
     for (;;) {
       try {
@@ -165,7 +153,7 @@ export function registerDatabaseIpc(deps: IpcDeps): { getFlushResolver: () => Ma
           deps.log(`[db] ${err.message}`);
           const choice = await deps.onImportFailure(err);
           if (choice === 'retry') {
-            auth.requireActor(wcId); // la sesión pudo terminar durante el diálogo
+            auth.requireActor(wcId);
             continue;
           }
         }
@@ -178,28 +166,24 @@ export function registerDatabaseIpc(deps: IpcDeps): { getFlushResolver: () => Ma
     if (ctx.hooks?.stats) ctx.hooks.stats.applyChanges += 1;
     const batch = validateBatch(arg);
     const s = dataSession(wcId, batch.sessionId);
-    // Un lote antiguo nunca puede sobrescribir cambios más recientes
     if (batch.seq <= s.seq) throw new StaleBatchError(`Lote antiguo (${batch.seq} ≤ ${s.seq}) rechazado.`);
-    authorizeBatch(ctx, actor, batch); // antes del diario: un lote no autorizado nunca se registra
-    // Diario → SQLite (en orden) → borrado del diario
+    authorizeBatch(ctx, actor, batch);
     const result = deps.journalService ? deps.journalService.submitBatch(batch, actor) : applyChanges(ctx, authorizeBatch(ctx, actor, batch));
     s.seq = batch.seq;
     return result;
   });
 
-  // Comandos de dominio (etapa 2): mismo control de sesión y de orden que los lotes de diferencias
   handle(DB_CHANNELS.command, (_event, arg, actor, wcId) => {
     if (ctx.hooks?.stats) ctx.hooks.stats.commands += 1;
     const envelope = validateCommand(arg);
     const s = dataSession(wcId, envelope.sessionId);
-    // Repetición de un comando ya aplicado POR ESTE USUARIO (p. ej. respuesta perdida): mismo resultado
     const previous = previouslyApplied(ctx, envelope.commandId, actor);
     if (previous) {
       s.seq = Math.max(s.seq, envelope.seq);
       return projectResult(ctx, actor, { ...previous, seq: envelope.seq, replayed: true });
     }
     if (envelope.seq <= s.seq) throw new StaleBatchError(`Envío antiguo (${envelope.seq} ≤ ${s.seq}) rechazado.`);
-    authorizeCommand(ctx, actor, envelope.command); // antes del diario (y otra vez dentro de la transacción)
+    authorizeCommand(ctx, actor, envelope.command);
     const result = deps.journalService
       ? deps.journalService.submitCommand(envelope, actor)
       : executeCommand(ctx, envelope, deps.handlers ?? HANDLERS, actor);
@@ -207,12 +191,10 @@ export function registerDatabaseIpc(deps: IpcDeps): { getFlushResolver: () => Ma
     return projectResult(ctx, actor, { ...result, seq: envelope.seq });
   });
 
-  // Solo registrar en el diario (el renderer lo usa mientras las escrituras fallan)
   handle(DB_CHANNELS.journal, (_event, arg, actor, wcId) => {
     const input = validateJournalInput(arg);
     dataSession(wcId, input.kind === 'command' ? input.sessionId : input.batch.sessionId);
     if (!deps.journalService) throw new Error('Diario no disponible');
-    // No es una vía alternativa: misma autorización que la escritura real
     if (input.kind === 'command') authorizeCommand(ctx, actor, input.command);
     else authorizeBatch(ctx, actor, input.batch);
     const pending = input.kind === 'command'

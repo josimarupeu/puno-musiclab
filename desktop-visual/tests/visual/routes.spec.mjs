@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Recorre todas las pantallas, captura imágenes y compara con la línea base.
-// Comprueba además imágenes cargadas, tipografías y ausencia de peticiones externas.
 import { test, expect, _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,7 +11,7 @@ const ROOT = path.resolve(HERE, '../..');
 const BASELINE_DIR = path.join(HERE, '__baseline__');
 const ACTUAL_DIR = path.join(HERE, '__actual__');
 const DIFF_DIR = path.join(HERE, '__diff__');
-const MAX_DIFF_RATIO = 0.001; // 0,1 % de píxeles por pantalla
+const MAX_DIFF_RATIO = 0.001;
 const REQUIRED_FONTS = ['Instrument Sans', 'Mulish', 'Source Code Pro'];
 const EXPECTED_IMAGES = [
   'teacher_carlos_portrait_1795560441074.jpg',
@@ -35,8 +32,6 @@ const MODES = {
     executablePath: path.join(ROOT, 'release', 'win-unpacked', 'Puno MusicLab.exe'),
     args: ['--offline-check'],
     offline: true,
-    // Etapa 3: el ejecutable empaquetado NO tiene modo de prueba: se entra por la configuración inicial real.
-    // Estas variables DEBEN ignorarse (si alguna actuara, la prueba fallaría).
     realAuth: true,
     hostileEnv: { PML_TEST_SESSION: 'admin.prueba', PML_TEST_ACCOUNTS: 'all', PML_TEST_FAIL_WRITES: '1000', PML_TEST_IDLE_MS: '1', PML_TEST_CLOSE_UNSAVED: '1' },
   },
@@ -44,10 +39,7 @@ const MODES = {
 
 const PACKAGED_ADMIN = { displayName: 'Prof. Carlos Mamani', username: 'admin.empaquetado', password: 'frase del administrador del ejecutable empaquetado' };
 
-/** Flujo REAL de autenticación (configuración inicial con la interfaz) y comprobación de ausencia de mecanismos de prueba. */
 async function realSetup(app, page) {
-  // getLastWebPreferences() no informa «devTools» en el empaquetado: se comprueba de forma FUNCIONAL
-  // (se intenta abrirlas y deben seguir cerradas).
   const probe = await app.evaluate(async ({ BrowserWindow }) => {
     const wc = BrowserWindow.getAllWindows()[0].webContents;
     wc.openDevTools({ mode: 'detach' });
@@ -111,7 +103,6 @@ const isLocalUrl = (u) =>
   /^(https?|wss?):\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
 
 async function settle(page) {
-  // Aparta el puntero (texto de la barra de título) para no capturar estados :hover
   await page.mouse.move(120, 18);
   await page.evaluate(async () => {
     window.scrollTo(0, 0);
@@ -125,12 +116,6 @@ async function settle(page) {
   await page.waitForTimeout(800);
 }
 
-/**
- * Etapa 3 — Cambios VISUALES autorizados (decisiones B y 12): la franja «Modo desarrollo» del navegador y la
- * cuenta de la sesión en la cabecera. Se excluye SOLO el rectángulo exacto de esos elementos (medido en el
- * DOM en el momento de la captura); el resto de la pantalla mantiene el umbral del 0,1 %. Se comprueba que
- * el elemento existe y que la zona excluida es pequeña.
- */
 const MAX_MASK_RATIO = 0.025;
 
 async function visualChangeRects(page) {
@@ -153,7 +138,6 @@ function compare(baselineFile, actualBuf, diffFile, masks = []) {
   if (base.width !== act.width || base.height !== act.height) {
     return { ok: false, reason: `tamaño distinto ${base.width}x${base.height} → ${act.width}x${act.height}` };
   }
-  // La captura empieza en la posición 0: un elemento fijo aparece donde está en la ventana
   let masked = 0;
   for (const m of masks) {
     const y0 = m.y;
@@ -220,7 +204,6 @@ test('pantallas, imágenes, tipografías y red', async ({}, testInfo) => {
       await go(page);
       await settle(page);
     } catch (err) {
-      // Diagnóstico de fallos intermitentes: paso, sección visible, captura y errores de consola
       const diagDir = path.join(ROOT, 'test-results', 'diagnostico', modeName);
       fs.mkdirSync(diagDir, { recursive: true });
       await page.screenshot({ path: path.join(diagDir, `${name}.png`) }).catch(() => undefined);
@@ -243,7 +226,6 @@ test('pantallas, imágenes, tipografías y red', async ({}, testInfo) => {
     meta.screens[name] = { imageCount: images.length };
 
     if (!mode.baseline) {
-      // Los elementos nuevos autorizados DEBEN estar presentes (navegador: franja; Electron: cuenta de la sesión)
       const expectedChange = mode.group === 'browser' ? 'etapa3-modo-desarrollo' : 'etapa3-cuenta-de-sesion';
       const present = masks.some((m) => m.id === expectedChange && m.w > 0 && m.h > 0);
       const cmp = present
@@ -300,7 +282,6 @@ test('pantallas, imágenes, tipografías y red', async ({}, testInfo) => {
     expect(fonts.some((f) => f.startsWith(family)), `fuente ${family} cargada`).toBe(true);
   }
   expect(pageErrors, 'errores de JavaScript').toEqual([]);
-  // Tras la etapa 0 ningún modo debe pedir recursos a Internet (localhost del servidor de desarrollo no cuenta)
   expect(meta.externalRequests, 'peticiones externas').toEqual([]);
   if (mode.offline) {
     expect(blockedByMain, 'el modo --offline-check debe estar activo').not.toBeNull();

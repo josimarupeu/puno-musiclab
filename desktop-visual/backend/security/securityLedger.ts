@@ -1,21 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Registro de seguridad FUERA de la base: <datos>/security/security-ledger.json
-//
-// Problema: restaurar una copia completa de SQLite devolvería contraseñas antiguas, cuentas desactivadas,
-// permisos revocados y códigos de recuperación ya usados. Este registro guarda el ÚLTIMO estado de seguridad
-// conocido (sin secretos: solo versiones, estados, roles, matriz de permisos e ids de códigos usados) y una
-// "época" que también vive en la base (app_metadata.security_epoch).
-//
-// Al iniciar:
-// - época de la base ≥ época del registro → la base es la más reciente: el registro se actualiza desde ella;
-// - época de la base < época del registro → la base es una copia ANTERIOR: se reaplica lo más restrictivo
-//   (cuentas desactivadas, roles y matriz actuales, códigos usados) y las cuentas cuyas credenciales
-//   cambiaron después de la copia quedan RETENIDAS hasta que un Administrador restablezca su contraseña.
-//   Si ningún Administrador queda utilizable → recuperación administrativa explícita, documentada y auditada.
-//
-// Escritura atómica (temporal + fsync + renombrado, .prev) con suma SHA-256. Si el archivo está dañado se
-// conserva una copia y se usa la versión anterior; sin ninguna válida, se reconstruye desde la base.
-// Límite: quien controle la cuenta de Windows puede borrar este archivo y la base a la vez.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,13 +49,11 @@ export class SecurityLedger {
         const parsed = JSON.parse(text) as LedgerFile;
         if (parsed?.format === 1 && parsed.state && sum(parsed.state) === parsed.checksum) return { state: parsed.state, damaged };
       } catch {
-        /* dañado */
       }
       damaged = true;
       try {
         fs.copyFileSync(f, path.join(path.dirname(f), `${fileStamp()}-dañado-${path.basename(f)}`));
       } catch {
-        /* ignorar */
       }
     }
     return { state: null, damaged };
@@ -99,7 +79,6 @@ export function dbEpoch(ctx: DbContext): number {
   return Number(ctx.system.meta(META_SECURITY_EPOCH) ?? 0) || 0;
 }
 
-/** Incrementa la época DENTRO de la transacción del cambio de seguridad. */
 export function bumpEpoch(ctx: DbContext, now: string): number {
   const next = dbEpoch(ctx) + 1;
   ctx.system.putMeta(META_SECURITY_EPOCH, String(next), now);
@@ -135,10 +114,6 @@ export interface ReconcileReport {
   auditGap: { fromSeq: number; toSeq: number; lastKnownHash: string } | null;
 }
 
-/**
- * Compara la base con el registro y, si la base es una copia anterior, reaplica lo más restrictivo.
- * Se llama al iniciar, DESPUÉS de migrar y ANTES de abrir la interfaz. Todo en una transacción.
- */
 export function reconcileWithLedger(
   ctx: DbContext,
   repo: SecurityRepository,
@@ -158,7 +133,7 @@ export function reconcileWithLedger(
   ctx.db.transaction(() => {
     for (const [userId, last] of Object.entries(state.users)) {
       const cur = repo.userById(userId);
-      if (!cur) continue; // la cuenta se creó después de la copia: no existe en esta base
+      if (!cur) continue;
       if (last.status === 'desactivado' && cur.status === 'activo') {
         repo.setStatus(userId, 'desactivado', now);
         report.deactivated.push(userId);
@@ -174,7 +149,6 @@ export function reconcileWithLedger(
       const gen = state.recoveryGenerations[userId] ?? 0;
       if (gen > 0) repo.invalidateGenerationsBelow(userId, gen, now);
     }
-    // Matriz de permisos: la última conocida (nunca se recuperan permisos revocados)
     const m = repo.matrix();
     for (const role of ['docente', 'estudiante'] as const) {
       const want = new Set(state.roles[role]);

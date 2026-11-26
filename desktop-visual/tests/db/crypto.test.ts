@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 4 (SEC-1) — Primitivas de cifrado: formato PMLE, claves, almacén de claves y archivos auxiliares.
-// Solo datos FICTICIOS. Cada propiedad de seguridad tiene un control negativo (alteración, clave errónea, truncado).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,7 +23,6 @@ import { applyCipherKey, isPlainSqliteFile, openDatabase } from '../../backend/d
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pml-crypto-'));
 const MARK = 'MARCA-FICTICIA-PML-E4';
 
-/** Sustituto de DPAPI para pruebas: AES con una clave fija del «equipo». */
 function fakeDpapi(machine = randomBytes(32), ok = true): DpapiPort & { machine: Buffer } {
   return {
     machine,
@@ -38,7 +34,6 @@ function fakeDpapi(machine = randomBytes(32), ok = true): DpapiPort & { machine:
 const wrapLike = (k: Buffer, data: Buffer) => encryptBuffer(data, k, 'dpapi').toString('base64url');
 const unwrapLike = (k: Buffer, s: string) => decryptBuffer(Buffer.from(s, 'base64url'), k);
 
-// ------------------------------------------------------------------ formato PMLE
 test('PMLE: ida y vuelta con tamaños límite (0, 1, bloque-1, bloque, bloque+1, varios bloques)', () => {
   const key = randomBytes(32);
   for (const n of [0, 1, CHUNK_SIZE - 1, CHUNK_SIZE, CHUNK_SIZE + 1, 3 * CHUNK_SIZE + 17]) {
@@ -70,12 +65,10 @@ test('PMLE: clave errónea, bit alterado, truncado, alargado y bloques reordenad
   }
   assert.throws(() => decryptBuffer(enc.subarray(0, enc.length - 1), key), CipherFileError);
   assert.throws(() => decryptBuffer(Buffer.concat([enc, Buffer.from([0])]), key), CipherFileError);
-  // Truncado a frontera de bloque con el tamaño reescrito: el último bloque restante no lleva la marca de final
   const headerLen = enc.length - plain.length - 3 * 16;
   const cut = Buffer.from(enc.subarray(0, headerLen + 2 * (CHUNK_SIZE + 16)));
   cut.writeBigUInt64BE(BigInt(2 * CHUNK_SIZE), headerLen - 8);
   assert.throws(() => decryptBuffer(cut, key), CipherFileError, 'truncado en frontera');
-  // Intercambio de los dos primeros bloques
   const sw = Buffer.from(enc);
   const s = CHUNK_SIZE + 16;
   enc.copy(sw, headerLen, headerLen + s, headerLen + 2 * s);
@@ -101,12 +94,10 @@ test('PMLE: escritor en flujo + lector con acceso aleatorio (intervalos tipo Ran
   assert.throws(() => r.read(0, plain.length), CipherFileError);
   r.verifyAll();
   r.close();
-  // Archivo vacío
   const e = path.join(dir, 'e.pmle');
   const we = new CipherFileWriter(e, key, 'k1');
   assert.equal(we.close(), 0);
   assert.equal(decryptBuffer(fs.readFileSync(e), key).length, 0);
-  // Lector: truncado detectado al abrir; bloque alterado al leer
   const t = path.join(dir, 't.pmle');
   fs.writeFileSync(t, fs.readFileSync(f).subarray(0, 1000));
   assert.throws(() => new CipherFileReader(t, key), CipherFileError);
@@ -118,7 +109,6 @@ test('PMLE: escritor en flujo + lector con acceso aleatorio (intervalos tipo Ran
   assert.ok(rx.read(0, 10).equals(plain.subarray(0, 11)), 'los bloques intactos se leen');
   assert.throws(() => rx.read(plain.length - 10, plain.length - 1), CipherFileError);
   rx.close();
-  // abort elimina el parcial
   const p = path.join(dir, 'p.pmle');
   const wp = new CipherFileWriter(p, key, 'k1');
   wp.write(randomBytes(1000));
@@ -137,7 +127,6 @@ test('PMLE: escritura atómica con .prev', () => {
   assert.equal(fs.existsSync(`${f}.tmp`), false);
 });
 
-// ------------------------------------------------------------------ claves
 test('claves: derivación separada por finalidad, envoltura y comprobación', () => {
   const dek = randomBytes(32);
   const ks = (['db', 'aux', 'media-wrap', 'check'] as const).map((p) => deriveKey(dek, p).toString('hex'));
@@ -162,7 +151,6 @@ test('clave de recuperación: 260 bits, formato en grupos y normalización toler
   assert.notEqual(newRecoveryKey(), k);
 });
 
-// ------------------------------------------------------------------ almacén de claves
 test('almacén: alta, apertura con DPAPI, recuperación en otro equipo y sin puerta trasera', async () => {
   const dir = tmp();
   const dp = fakeDpapi();
@@ -179,7 +167,6 @@ test('almacén: alta, apertura con DPAPI, recuperación en otro equipo y sin pue
   assert.ok(a.dek.equals(fresh.dek));
   assert.equal(a.keyId, fresh.keyId);
 
-  // Otro equipo / perfil: su DPAPI no puede abrir
   const other = new KeyService(dir, fakeDpapi());
   await assert.rejects(other.unlockWithDpapi(), (e: KeystoreError) => e.code === 'DPAPI_FAILED');
   await assert.rejects(other.recoverWithKey(newRecoveryKey(), 'inst-2'), (e: KeystoreError) => e.code === 'RECOVERY_FAILED');
@@ -190,7 +177,6 @@ test('almacén: alta, apertura con DPAPI, recuperación en otro equipo y sin pue
   assert.equal(other.read().authorizedInstallation, 'inst-2');
   await assert.rejects(ks.unlockWithDpapi(), 'el equipo anterior ya no tiene la envoltura vigente');
 
-  // Nueva clave de recuperación: la anterior deja de servir
   const regen = await other.regenerateRecovery(fresh.dek);
   other.write(regen.body);
   await assert.rejects(other.recoverWithKey(fresh.recoveryKey, 'inst-2'), (e: KeystoreError) => e.code === 'RECOVERY_FAILED');
@@ -204,7 +190,7 @@ test('almacén: DPAPI no disponible, archivo dañado (usa .prev) y ambos dañado
   const ks = new KeyService(dir, fakeDpapi());
   const fresh = await ks.prepareNew('i');
   ks.write(fresh.body);
-  ks.write(fresh.body); // crea .prev
+  ks.write(fresh.body);
   const txt = fs.readFileSync(ks.file, 'utf8');
   fs.writeFileSync(ks.file, txt.replace('"check": "', '"check": "X'));
   assert.equal(ks.read().keyId, fresh.keyId, 'se usa .prev');
@@ -215,7 +201,6 @@ test('almacén: DPAPI no disponible, archivo dañado (usa .prev) y ambos dañado
   assert.throws(() => ks.read(), (e: KeystoreError) => e.code === 'NO_KEYSTORE');
 });
 
-// ------------------------------------------------------------------ anillo y archivos auxiliares
 test('archivos auxiliares: en claro sin cifrado; cifrados con clave; sin clave no se leen', () => {
   clearActiveKey();
   assert.equal(encryptionActive(), false);
@@ -245,7 +230,6 @@ test('archivos auxiliares: en claro sin cifrado; cifrados con clave; sin clave n
   }
 });
 
-// ------------------------------------------------------------------ base SQLCipher
 test('base cifrada: sin texto en claro en la base ni en el WAL; clave errónea o ausente fallan', () => {
   const dir = tmp();
   const f = path.join(dir, 'p.sqlite');
@@ -262,7 +246,6 @@ test('base cifrada: sin texto en claro en la base ni en el WAL; clave errónea o
   again.close();
   assert.throws(() => openDatabase(f, { key: randomBytes(32) }), /NOTADB|not a database/i);
   assert.throws(() => openDatabase(f, { key: null }), /NOTADB|not a database/i);
-  // Control negativo: sin clave la base queda en claro
   const g = path.join(dir, 'c.sqlite');
   const c = openDatabase(g, { key: null });
   c.exec(`CREATE TABLE t(v TEXT); INSERT INTO t VALUES ('${MARK}')`);

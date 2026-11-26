@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 1 · fase 1.6 — Persistencia real en Electron (modo producción app://, red bloqueada).
-// Cada prueba usa una carpeta de datos TEMPORAL (PML_USER_DATA_DIR); nunca %APPDATA%.
 import { test, expect, _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,7 +14,6 @@ const LEGACY_KEY = 'puno_musiclab_state_v1';
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const dbFileOf = (userData) => path.join(userData, 'data', 'puno-musiclab.sqlite');
 
-/** Aplicaciones abiertas por la prueba en curso: se cierran (o se terminan) siempre al acabar. */
 const launched = [];
 
 async function launch(userData, { dev = false, env = {} } = {}) {
@@ -41,7 +37,6 @@ test.afterEach(async () => {
     try {
       pid = await Promise.race([app.evaluate(() => process.pid), new Promise((r) => setTimeout(() => r(null), 2_000))]);
     } catch {
-      /* ya cerrada */
     }
     const closed = await Promise.race([
       app.close().then(() => true, () => true),
@@ -51,13 +46,11 @@ test.afterEach(async () => {
       try {
         process.kill(pid, 'SIGKILL');
       } catch {
-        /* ignorar */
       }
     }
   }
 });
 
-/** Cierra con el botón de la barra de título (pasa por el vaciado de cambios y la copia al salir). */
 async function closeFromUi(app, page) {
   const closed = app.waitForEvent('close');
   await page.getByRole('button', { name: 'Cerrar vista actual' }).click();
@@ -79,7 +72,6 @@ async function waitForDb(userData, predicate, timeout = 10_000) {
     try {
       if (readDb(userData, predicate)) return;
     } catch {
-      /* base ocupada un instante: se reintenta */
     }
     if (Date.now() - start > timeout) throw new Error('La base no reflejó el cambio a tiempo');
     await new Promise((r) => setTimeout(r, 150));
@@ -88,7 +80,6 @@ async function waitForDb(userData, predicate, timeout = 10_000) {
 
 const nav = (page, label) => page.locator('aside').getByRole('button', { name: label }).first().click();
 
-/** Administración → pestaña Licencias → botón Restaurar datos iniciales (ubicación real en la vista). */
 async function setIdleMinutes(page, minutes) {
   await nav(page, 'Configuración');
   await page.getByLabel('Bloquear la sesión tras (minutos de inactividad)').fill(String(minutes));
@@ -102,27 +93,21 @@ async function openReset(page) {
   await page.getByRole('button', { name: 'Restaurar datos iniciales' }).click();
 }
 
-// Sin modo serial: cada prueba usa su propia carpeta y un fallo no impide ejecutar las demás.
-
 test('persistencia: cambios desde la interfaz sobreviven a cerrar y abrir la aplicación', async () => {
   const userData = tmp('pml-e2e-persist-');
   let { app, page } = await launch(userData);
 
-  // 1) Archivar el primer instrumento (actualización de un registro)
   await nav(page, 'Instrumentos');
   await page.getByRole('button', { name: 'Ver detalles' }).first().click();
   await page.getByRole('button', { name: 'Archivar' }).first().click();
-  // 2) Marcar notificaciones como leídas (actualiza varias filas)
   await page.getByRole('button', { name: /Notificaciones: \d+ sin leer/ }).click();
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
-  // 3) Cambiar un ajuste (etapa 3: el rol ya no se elige en la interfaz; se guarda el tiempo de inactividad)
   await page.keyboard.press('Escape');
   await setIdleMinutes(page, 20);
 
   await waitForDb(userData, (db) => db.prepare("select value_json from settings where key = 'security.idleMinutes'").get()?.value_json === '20');
   await closeFromUi(app, page);
 
-  // En disco: los tres cambios, una copia "close" verificada y nada borrado físicamente
   readDb(userData, (db) => {
     expect(db.prepare('select archived from instruments order by position limit 1').get().archived).toBe(1);
     expect(db.prepare('select count(*) n from notifications where unread = 1 and deleted_at is null').get().n).toBe(0);
@@ -131,12 +116,10 @@ test('persistencia: cambios desde la interfaz sobreviven a cerrar y abrir la apl
   const closeBackups = fs.readdirSync(path.join(userData, 'backups', 'db')).filter((f) => f.endsWith('-close.sqlite'));
   expect(closeBackups.length).toBe(1);
 
-  // Reabrir: la interfaz muestra lo guardado
   ({ app, page } = await launch(userData));
   await expect(page.getByRole('button', { name: /Notificaciones: 0 sin leer/ })).toBeVisible();
   await nav(page, 'Configuración');
   await expect(page.getByLabel('Bloquear la sesión tras (minutos de inactividad)')).toHaveValue('20');
-  // El instrumento archivado aparece en la pestaña "Archivados" (la lista principal los oculta)
   const archivedName = readDb(userData, (db) => db.prepare('select name from instruments where archived = 1').get().name);
   await nav(page, 'Instrumentos');
   await page.getByRole('tab', { name: /^Archivados/ }).click();
@@ -164,25 +147,19 @@ test('error de escritura: el cambio no se pierde, se avisa y Ctrl+S lo guarda', 
   const userData = tmp('pml-e2e-ioerr-');
   const { app, page } = await launch(userData);
   await app.evaluate(() => {
-    // Las escrituras fallan hasta que el disco «vuelve» (sin carrera con el reintento automático)
     globalThis.__pmlTestHooks.failNextWrites = 1000;
   });
   await page.getByRole('button', { name: /Notificaciones: \d+ sin leer/ }).click();
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
   await expect(page.getByRole('status')).toContainText('No se pudieron guardar los últimos cambios');
-  // En pantalla el cambio sigue aplicado
   await expect(page.getByRole('button', { name: /Notificaciones: 0 sin leer/ })).toBeVisible();
   readDb(userData, (db) => expect(db.prepare('select count(*) n from notifications where unread = 1').get().n).toBeGreaterThan(0));
-  // Más cambios mientras hay un fallo pendiente
   await page.keyboard.press('Escape');
-  // Archivar un instrumento mientras hay un fallo pendiente
   const archivedBefore = readDb(userData, (db) => db.prepare('select count(*) n from instruments where archived = 1').get().n);
   await nav(page, 'Instrumentos');
   await page.getByRole('button', { name: 'Ver detalles' }).first().click();
   await page.getByRole('button', { name: 'Archivar' }).first().click();
-  // Ninguno de los dos cambios se guardó todavía
   readDb(userData, (db) => expect(db.prepare('select count(*) n from instruments where archived = 1').get().n).toBe(archivedBefore));
-  // El disco vuelve: reintento manual
   await app.evaluate(() => {
     globalThis.__pmlTestHooks.failNextWrites = 0;
   });
@@ -230,7 +207,6 @@ test('restauración desde archivo: un JSON inválido se rechaza sin cambios; uno
   await expect(page.getByRole('status')).toContainText('no tiene un formato válido');
   readDb(userData, (db) => expect(db.prepare('select count(*) n from courses where deleted_at is null').get().n).toBe(before));
 
-  // Válido: los cursos actuales (leídos de la base) con un título cambiado y uno menos (borrado lógico)
   const courses = readDb(userData, (db) => db.prepare('select id from courses where deleted_at is null order by position').all());
   const valid = path.join(dir, 'valida.json');
   const exported = readDb(userData, (db) =>
@@ -256,7 +232,6 @@ test('restauración desde archivo: un JSON inválido se rechaza sin cambios; uno
 
 test('importación del localStorage anterior: copia, importación única y localStorage intacto', async () => {
   const userData = tmp('pml-e2e-legacy-');
-  // 1) Primer arranque solo para escribir el valor "anterior" en el localStorage del origen app://
   let { app, page } = await launch(userData);
   const seed = await page.evaluate(async () => {
     const r = await window.punoDesktop.db.resetDemo();
@@ -270,15 +245,12 @@ test('importación del localStorage anterior: copia, importación única y local
   const raw = JSON.stringify(legacy);
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [LEGACY_KEY, raw]);
   await closeFromUi(app, page);
-  // Se elimina SOLO la base de esta carpeta temporal de prueba para simular la primera ejecución con SQLite
   fs.rmSync(path.join(userData, 'data'), { recursive: true, force: true });
   fs.rmSync(path.join(userData, 'backups'), { recursive: true, force: true });
 
-  // 2) Arranque con SQLite: importa
   ({ app, page } = await launch(userData));
   await nav(page, 'Instrumentos');
   await expect(page.getByText('Pinkillo del aula (anterior)').first()).toBeVisible();
-  // Etapa 3: el rol del almacenamiento anterior se conserva en la base, pero la vista la decide la sesión
   await expect(page.getByRole('button', { name: /Prof\. Carlos Mamani/ }).first()).toBeVisible();
   readDb(userData, (db) => expect(db.prepare("select value_json from settings where key = 'activeRole'").get().value_json).toBe('"estudiante"'));
   expect(await page.evaluate((k) => localStorage.getItem(k), LEGACY_KEY)).toBe(raw);
@@ -293,7 +265,6 @@ test('importación del localStorage anterior: copia, importación única y local
     expect(db.prepare("select value from app_metadata where key = 'data_initialized'").get().value).toBe('legacy-import');
   });
 
-  // 3) Tercer arranque: no reimporta
   ({ app, page } = await launch(userData));
   await closeFromUi(app, page);
   readDb(userData, (db) => expect(db.prepare('select count(*) n from legacy_imports').get().n).toBe(1));
@@ -320,7 +291,6 @@ test('importación fallida: se revierte, se registra y la app se cierra sin borr
   });
   expect(fs.readdirSync(path.join(userData, 'backups', 'legacy')).length).toBe(1);
 
-  // Al arrancar de nuevo sin el fallo simulado, se importa correctamente
   ({ app, page } = await launch(userData));
   await expect(page.getByRole('button', { name: /Prof\. Carlos Mamani/ }).first()).toBeVisible();
   readDb(userData, (db) => {
@@ -337,7 +307,7 @@ test('base dañada al arrancar: se conserva el archivo dañado y se restaura una
   await page.getByRole('button', { name: /Notificaciones: \d+ sin leer/ }).click();
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
   await waitForDb(userData, (db) => db.prepare('select count(*) n from notifications where unread = 1').get().n === 0);
-  await closeFromUi(app, page); // copia "close"
+  await closeFromUi(app, page);
   const fd = fs.openSync(dbFileOf(userData), 'r+');
   fs.writeSync(fd, Buffer.from('DANADO-POR-LA-PRUEBA-E2E--------'), 0, 32, 0);
   fs.closeSync(fd);
@@ -366,9 +336,6 @@ test('base dañada SIN copia válida: la app se detiene y no crea una base nueva
   expect(fs.readFileSync(path.join(userData, 'backups', 'corrupt', corruptDirs[0], 'puno-musiclab.sqlite'))).toEqual(original);
 });
 
-// ---------------------------------------------------------------- auditoría: puntos 1 a 4
-
-/** Registra en la página cualquier escritura real en localStorage/sessionStorage. */
 const STORAGE_MONITOR = () => {
   window.__storageWrites = [];
   const proto = Storage.prototype;
@@ -385,12 +352,11 @@ test('Electron: ninguna operación escribe en localStorage y el valor anterior q
   const userData = tmp('pml-e2e-nols-');
   const { app, page } = await launch(userData);
   const legacyValue = JSON.stringify({ marca: 'valor-anterior-no-tocar', activeRole: 'docente' });
-  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [LEGACY_KEY, legacyValue]); // preparación de la prueba
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [LEGACY_KEY, legacyValue]);
   await page.addInitScript(STORAGE_MONITOR);
-  await page.reload(); // nuevo arranque del renderer: lee el localStorage, bootstrap, montaje
+  await page.reload();
   await page.locator('aside').waitFor();
 
-  // Operaciones que antes escribían el snapshot completo en localStorage
   await page.getByRole('button', { name: /Notificaciones: \d+ sin leer/ }).click();
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
   await page.keyboard.press('Escape');
@@ -403,7 +369,6 @@ test('Electron: ninguna operación escribe en localStorage y el valor anterior q
 
   expect(await page.evaluate(() => window.__storageWrites)).toEqual([]);
   expect(await page.evaluate((k) => localStorage.getItem(k), LEGACY_KEY)).toBe(legacyValue);
-  // Punto 1: una sola instancia de la interfaz montada
   expect(await page.evaluate(() => [document.getElementById('root').childElementCount, document.querySelectorAll('aside').length])).toEqual([1, 1]);
   await closeFromUi(app, page);
 });
@@ -427,7 +392,6 @@ test('Navegador (sin Electron): se conserva localStorage como almacenamiento y l
     }, LEGACY_KEY))
     .toBe(true);
   expect(await page.evaluate(() => [document.getElementById('root').childElementCount, document.querySelectorAll('aside').length])).toEqual([1, 1]);
-  // No se creó ninguna base SQLite en el modo navegador
   expect(fs.existsSync(dbFileOf(userData))).toBe(false);
 });
 
@@ -441,14 +405,12 @@ test('cierre con un guardado pendiente que falla una vez: la ventana espera, gua
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
   await expect(page.getByRole('status')).toContainText('No se pudieron guardar');
   readDb(userData, (db) => expect(db.prepare('select count(*) n from notifications where unread = 1').get().n).toBeGreaterThan(0));
-  // Cerrar inmediatamente: el cierre reintenta el guardado ANTES de cerrar SQLite
   await page.keyboard.press('Escape');
   await closeFromUi(app, page);
   readDb(userData, (db) => {
     expect(db.prepare('select count(*) n from notifications where unread = 1').get().n).toBe(0);
     expect(db.pragma('integrity_check', { simple: true })).toBe('ok');
   });
-  // La copia al cerrar se hizo DESPUÉS de guardar: también contiene el cambio
   const closeCopy = fs.readdirSync(path.join(userData, 'backups', 'db')).find((f) => f.endsWith('-close.sqlite'));
   const copy = new Database(path.join(userData, 'backups', 'db', closeCopy), { readonly: true });
   expect(copy.prepare('select count(*) n from notifications where unread = 1').get().n).toBe(0);
@@ -470,7 +432,6 @@ test('cierre con un guardado imposible: "Cancelar" mantiene la app abierta y no 
   await page.waitForTimeout(6_000);
   expect(closed, 'la ventana sigue abierta').toBe(false);
   await expect(page.getByRole('button', { name: /Notificaciones: 0 sin leer/ })).toBeVisible();
-  // Se resuelve el problema y se reintenta
   await app.evaluate(() => {
     globalThis.__pmlTestHooks.failNextWrites = 0;
   });

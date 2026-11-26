@@ -1,8 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Selección del almacenamiento al arrancar el renderer.
-// - Navegador (sin Electron): localStorage, exactamente como antes.
-// - Electron: SQLite en el proceso principal. El valor anterior de localStorage se LEE (nunca se
-//   escribe ni se borra) antes del bootstrap, para que main pueda importarlo una sola vez.
 import { LEGACY_STORAGE_KEY, type BootstrapResponse, type DesktopDbApi, type PersistedSnapshot } from '../../shared/ipc';
 import { SqlitePersistenceAdapter } from './sqliteRepository';
 
@@ -30,7 +25,6 @@ function readLegacyRaw(): string | null {
   }
 }
 
-/** Debe completarse ANTES de montar React (main.tsx). */
 export async function initPersistence(): Promise<PersistenceState> {
   const api = typeof window !== 'undefined' ? window.punoDesktop?.db : undefined;
   if (!api) {

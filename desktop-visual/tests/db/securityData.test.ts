@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Auditoría (cadena, triggers, transacción, respaldo idempotente), diario con identidad,
-// registro de seguridad ante restauraciones, migración 0002 (datos intactos, interrupción, vaciado único del
-// diario antiguo), identidad de la instalación y ausencia de secretos en texto plano.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,17 +41,14 @@ function actorIn(ctx: DbContext, role: 'admin' | 'docente' | 'estudiante', id: s
   return testActor(role, { userId: id, username: id, studentId, permissions: ctx.security!.permissionsOf(role) });
 }
 
-// ------------------------------------------------------------------ auditoría
 test('auditoría: misma transacción que la operación, cadena verificable, solo inserción y detección de alteraciones', () => {
   const ctx = secured();
   const admin = actorIn(ctx, 'admin', 'u-admin');
   const b = loadSnapshot(ctx);
   executeCommand(ctx, env({ type: 'instruments.update', payload: { instrument: { ...clone(b.instruments[0]), name: 'Cambio auditado' } } }), HANDLERS, admin);
-  // Operación revertida (referencia rota) → NINGÚN registro 'ok' de esa operación
   const before = (ctx.db.prepare('SELECT count(*) n FROM audit_log').get() as { n: number }).n;
   assert.throws(() => executeCommand(ctx, env({ type: 'lessons.save', payload: { lesson: { ...clone(b.lessons[0]), id: 'lec-rota', courseId: 'no-existe' } } }), HANDLERS, admin));
   assert.equal((ctx.db.prepare('SELECT count(*) n FROM audit_log').get() as { n: number }).n, before, 'se revirtió junto con la operación');
-  // El fallo se registra APARTE con resultado 'error'
   ctx.audit!.record({ action: 'ipc.db:command', outcome: 'error', actor: admin, details: { codigo: 'CONSTRAINT' } });
   const rows = ctx.db.prepare('SELECT action, outcome, actor_username, device_id, device_seq FROM audit_log ORDER BY rowid').all() as Array<{ action: string; outcome: string; device_seq: number; device_id: string }>;
   assert.ok(rows.some((r) => r.action === 'command.instruments.update' && r.outcome === 'ok'));
@@ -65,7 +58,6 @@ test('auditoría: misma transacción que la operación, cadena verificable, solo
   assert.deepEqual(ctx.audit!.verify(), { ok: true, checked: rows.length, brokenAt: null, gaps: 0 });
   assert.throws(() => ctx.db.prepare("UPDATE audit_log SET outcome = 'ok'").run(), /solo inserción/);
   assert.throws(() => ctx.db.prepare('DELETE FROM audit_log').run(), /solo inserción/);
-  // Quien controla el archivo puede quitar los triggers: la cadena detecta una alteración PARCIAL
   ctx.db.exec('DROP TRIGGER trg_audit_no_update');
   ctx.db.prepare("UPDATE audit_log SET actor_username = 'otra persona' WHERE device_seq = 1").run();
   const v = ctx.audit!.verify();
@@ -83,7 +75,6 @@ test('auditoría: archivo de respaldo cuando SQLite falla; importación interrum
   const content = fs.readFileSync(file, 'utf8');
   assert.equal(content.trim().split('\n').length, 2);
   assert.deepEqual(ctx.audit!.importFallback(), { imported: 2, skipped: 0 });
-  // "Caída" antes de vaciar el archivo: se repite la importación → nada duplicado
   fs.writeFileSync(file, content);
   assert.deepEqual(ctx.audit!.importFallback(), { imported: 0, skipped: 2 });
   assert.equal((ctx.db.prepare("SELECT count(*) n FROM audit_log WHERE action IN ('auth.login','auth.lock')").get() as { n: number }).n, 2);
@@ -91,7 +82,6 @@ test('auditoría: archivo de respaldo cuando SQLite falla; importación interrum
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ diario con identidad
 test('diario: las operaciones de un usuario NUNCA se ejecutan con la sesión de otro; se aplican con la de su autor', () => {
   const ctx = secured();
   const ana = actorIn(ctx, 'docente', 'u-ana');
@@ -104,7 +94,6 @@ test('diario: las operaciones de un usuario NUNCA se ejecutan con la sesión de 
   svc.drain(null, beto);
   assert.equal(loadSnapshot(ctx).instruments[0].name, b.instruments[0].name, 'Beto no ejecuta lo de Ana');
   assert.equal(journal.size(), 1);
-  // Ana pierde el permiso: al volver, su operación se rechaza (conservada en rechazadas), no se aplica
   ctx.security!.setPermission('docente', 'instruments.manage', false, 'u-admin', ctx.now());
   const anaNow = testActor('docente', { userId: 'u-ana', username: 'u-ana', permissions: ctx.security!.permissionsOf('docente') });
   const svc2 = new JournalService(ctx, journal, HANDLERS, (e) => (toDbError(e).code === 'FORBIDDEN' ? 'permanent' : 'transient'));
@@ -115,7 +104,6 @@ test('diario: las operaciones de un usuario NUNCA se ejecutan con la sesión de 
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ restauración y registro de seguridad
 test('restaurar una copia ANTERIOR no reactiva contraseñas, cuentas, permisos ni códigos (registro externo)', async () => {
   const root = tempDir();
   const paths = buildPaths(root, 'test');
@@ -133,17 +121,14 @@ test('restaurar una copia ANTERIOR no reactiva contraseñas, cuentas, permisos n
   const accounts = new AccountsService(ctx, auth);
   const doc = await accounts.create(1, { username: 'docente.a', displayName: 'Docente A', role: 'docente' });
   const doc2 = await accounts.create(1, { username: 'docente.b', displayName: 'Docente B', role: 'docente' });
-  // Copia completa en este punto
   const backup = path.join(root, 'copia-anterior.sqlite');
   db.prepare('VACUUM INTO ?').run(backup);
-  // Después de la copia: contraseña restablecida, cuenta desactivada, permiso revocado, código usado
   await accounts.resetPassword(1, { id: doc.user.id });
   accounts.setStatus(auth.requireActor(1), { id: doc2.user.id, status: 'desactivado' });
   accounts.setPermission(auth.requireActor(1), { role: 'docente', permission: 'students.manage', granted: false });
   auth.logout(1);
   await auth.recover({ username: 'directora', code: recoveryCodes[0], newPassword: 'nueva frase de la directora tras recuperar' });
   db.close();
-  // Restauración: se sustituye la base por la copia anterior
   fs.copyFileSync(backup, paths.dbFile);
   for (const s of ['-wal', '-shm']) fs.rmSync(paths.dbFile + s, { force: true });
   db = openDatabase(paths.dbFile);
@@ -159,14 +144,12 @@ test('restaurar una copia ANTERIOR no reactiva contraseñas, cuentas, permisos n
   assert.equal(ctx.security!.permissionsOf('docente').has('students.manage'), false, 'el permiso revocado no vuelve');
   assert.ok((ctx.db.prepare('SELECT used_at FROM recovery_codes WHERE public_id = ?').get(recoveryCodes[0].slice(0, 4)) as { used_at: string | null }).used_at, 'código usado sigue usado');
   assert.equal(user('directora').security_hold, 'restauracion', 'la directora recuperó su contraseña después: también retenida');
-  // Ningún Administrador utilizable → recuperación administrativa explícita (con códigos válidos restantes)
   const auth2 = new AuthService(ctx, { testMode: false, log: () => undefined, windowOps: { send: () => undefined, resetWindow: async () => undefined } });
   assert.equal(auth2.state(9).adminRecoveryRequired, true);
   await assert.rejects(auth2.login(9, { username: 'docente.a', password: doc.temporaryPassword }), /restablecer/);
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ migración
 test('migración 0002 sobre una base v1 con datos: datos idénticos; interrumpida: se revierte y la v1 queda intacta', () => {
   const paths = buildPaths(tempDir(), 'test');
   ensureDirectories(paths);
@@ -175,13 +158,11 @@ test('migración 0002 sobre una base v1 con datos: datos idénticos; interrumpid
   const v1 = createContext(db, paths, 'test');
   seedDemoIfEmpty(v1);
   const before = loadSnapshot(v1);
-  // Interrupción a mitad de la 0002
   const broken = { ...MIGRATIONS[1], sql: `${MIGRATIONS[1].sql}\nINSERT INTO tabla_inexistente VALUES (1);` };
   assert.throws(() => migrate(db, [MIGRATIONS[0], broken], { beforeMigrate: () => undefined }), (e: unknown) => e instanceof MigrationError && e.code === 'FAILED');
   assert.equal(getSchemaVersion(db), 1);
   assert.equal((db.prepare("SELECT count(*) n FROM sqlite_master WHERE name IN ('users','audit_log','roles')").get() as { n: number }).n, 0, 'nada de la 0002 quedó a medias');
   assert.deepEqual(loadSnapshot(createContext(db, paths, 'test')), before);
-  // Migración correcta con copia previa
   let backups = 0;
   migrate(db, MIGRATIONS, { beforeMigrate: () => void backups++ });
   assert.equal(backups, 1);
@@ -201,7 +182,6 @@ test('arranque real sobre una instalación de la etapa 2: vaciado ÚNICO del dia
   seedDemoIfEmpty(v1);
   const inst = clone(loadSnapshot(v1).instruments[0]);
   db.close();
-  // Diario de la etapa 2: una operación pendiente sin autor
   const journal = new PendingJournal(paths.journalDir);
   journal.load();
   journal.add({ id: 'cmd-etapa2-pendiente', kind: 'command', sessionId: 'sesion-etapa-2', createdAt: new Date().toISOString(), attempts: 0, command: { type: 'instruments.update', payload: { instrument: { ...inst, name: 'Pendiente de la etapa 2' } } } });
@@ -237,7 +217,6 @@ test('arranque real sobre una instalación de la etapa 2: vaciado ÚNICO del dia
   }
 });
 
-// ------------------------------------------------------------------ identidad de la instalación
 test('instalación: identificador estable; carpeta copiada a otro equipo → identificador nuevo; base ajena → adopción auditada', () => {
   const root = tempDir();
   const file = path.join(root, 'installation.json');
@@ -246,18 +225,17 @@ test('instalación: identificador estable; carpeta copiada a otro equipo → ide
   assert.equal(a.installationId, b.installationId);
   assert.match(a.installationId, /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  fs.writeFileSync(file, JSON.stringify({ ...parsed, binding: 'f'.repeat(64) })); // "otro equipo"
+  fs.writeFileSync(file, JSON.stringify({ ...parsed, binding: 'f'.repeat(64) }));
   const c = loadInstallation(file, root);
   assert.notEqual(c.installationId, a.installationId);
   assert.equal(c.previousId, a.installationId);
-  const ctx = secured(); // abierta por DEVICE
+  const ctx = secured();
   attachSecurity(ctx, c.installationId);
   const adopted = ctx.db.prepare("SELECT details_json d FROM audit_log WHERE action = 'device.adopted'").get() as { d: string };
   assert.equal(JSON.parse(adopted.d).previousDeviceId, DEVICE);
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ secretos en texto plano
 test('ningún secreto en texto plano: base, WAL, diario, auditoría, registro de seguridad y copias', async () => {
   const root = tempDir();
   const paths = buildPaths(root, 'test');
@@ -296,7 +274,6 @@ test('ningún secreto en texto plano: base, WAL, diario, auditoría, registro de
       }
     }
   }
-  // El intento fallido no guardó la contraseña escrita
   assert.equal(fs.readFileSync(paths.dbFile).indexOf(Buffer.from('intento erróneo de prueba')), -1);
   db.close();
 });
@@ -335,7 +312,7 @@ test('arranque real con la migración 0002 interrumpida: la aplicación no conti
     assert.ok(fatal.includes('No se pudo preparar la base de datos'));
   } finally {
     process.env = prev;
-    (MIGRATIONS[1] as { sql: string }).sql = original; // la alteración era solo de esta prueba
+    (MIGRATIONS[1] as { sql: string }).sql = original;
   }
   const after = openDatabase(paths.dbFile);
   assert.equal(getSchemaVersion(after), 1);

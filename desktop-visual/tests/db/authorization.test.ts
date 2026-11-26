@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Autorización en el proceso principal: matriz completa, propiedad, campos sensibles, proyección,
-// lotes de diferencias, escalada de privilegios, canales IPC sin sesión, auth:park y exportaciones.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +31,6 @@ function seeded(): DbContext {
   return ctx;
 }
 
-/** Cuenta real en la base + actor con los permisos REALES de su rol. */
 function account(ctx: DbContext, role: RoleKey, studentId: string | null = null, id = `u-${role}-${Math.random().toString(36).slice(2, 7)}`) {
   ctx.security!.insertUser({ id, username: id, displayName: `Cuenta ${role}`, role, groupOrDept: null, email: null, studentId, passwordHash: UNUSABLE_HASH, mustChangePassword: false, createdBy: null, now: ctx.now() });
   return testActor(role, { userId: id, username: id, displayName: `Cuenta ${role}`, studentId, permissions: ctx.security!.permissionsOf(role) });
@@ -91,7 +87,6 @@ test('matriz completa: los 26 comandos × 3 roles coinciden con COMMAND_PERMISSI
       } catch {
         allowed = false;
       }
-      // recordings.send de una grabación ajena/sin dueño: el estudiante no puede (propiedad)
       const exp = c.type === 'recordings.send' && role === 'estudiante' ? false : expected;
       assert.equal(allowed, exp, `${role} · ${c.type}`);
       checked++;
@@ -125,7 +120,6 @@ test('propiedad: el dueño lo fija el proceso principal; un estudiante no envía
   assert.throws(() => executeCommand(ctx, env({ type: 'recordings.send', payload: { id: 'rec-lucia', activityId: 'a-x' } }), HANDLERS, mateo), (e: unknown) => toDbError(e).code === 'FORBIDDEN');
   executeCommand(ctx, env({ type: 'recordings.send', payload: { id: 'rec-lucia', activityId: 'a-y' } }), HANDLERS, lucia);
   assert.equal(loadSnapshot(ctx).activities[0].title, 'Grabación enviada al docente');
-  // Grabación creada ya enviada: la actividad lleva el nombre de la cuenta de la sesión (antes, fijo «Lucía Condori»)
   executeCommand(ctx, env({ type: 'recordings.add', payload: { recording: { ...clone(loadSnapshot(ctx).recordings[0]), id: 'rec-enviada', status: 'Enviada al docente' }, activityId: 'a-z' } }), HANDLERS, lucia);
   assert.equal(loadSnapshot(ctx).activities[0].title, 'Cuenta estudiante envió grabación');
   assert.throws(() => authorizeCommand(ctx, sinFicha, { type: 'recordings.add', payload: { recording: rec, activityId: null } }), /ficha de estudiante vinculada/);
@@ -199,17 +193,14 @@ test('escalada de privilegios: 🔒 no concedibles, Administrador inmutable, sin
     assert.throws(() => accounts.setPermission(admin, { role: 'docente', permission: p, granted: true }), (e: unknown) => toDbError(e).code === 'FORBIDDEN', p);
   }
   assert.throws(() => accounts.setPermission(admin, { role: 'admin', permission: 'audit.view', granted: false }), (e: unknown) => toDbError(e).code === 'FORBIDDEN');
-  // Aunque la tabla se manipulara, un 🔒 nunca llega a un rol no administrador
   ctx.db.prepare("UPDATE role_permissions SET granted = 1 WHERE permission_key = 'users.manage'").run();
   assert.equal(ctx.security!.permissionsOf('docente').has('users.manage'), false);
   assert.equal(ctx.security!.permissionsOf('admin').size, PERMISSION_KEYS.length);
-  // El docente no administra cuentas ni permisos
   assert.throws(() => accounts.list(doc), (e: unknown) => toDbError(e).code === 'FORBIDDEN');
   assert.throws(() => accounts.setPermission(doc, { role: 'docente', permission: 'students.view', granted: true }), (e: unknown) => toDbError(e).code === 'FORBIDDEN');
   await assert.rejects(accounts.create(2, { username: 'nuevo', displayName: 'Nuevo', role: 'admin' }), (e: unknown) => toDbError(e).code === 'FORBIDDEN');
   assert.throws(() => accounts.update(admin, { id: 'u-admin', username: 'admin.unico', displayName: 'Admin', role: 'docente' }), (e: unknown) => toDbError(e).code === 'FORBIDDEN', 'propio rol');
   assert.throws(() => accounts.setStatus(admin, { id: 'u-admin', status: 'desactivado' }), (e: unknown) => toDbError(e).code === 'FORBIDDEN', 'autodesactivación');
-  // Cuenta de estudiante: ficha obligatoria, válida y única
   await assert.rejects(accounts.create(1, { username: 'est.sin', displayName: 'Sin Ficha', role: 'estudiante' }), /ficha/);
   await accounts.create(1, { username: 'est.uno', displayName: 'Est Uno', role: 'estudiante', studentId: 'est-4' });
   await assert.rejects(accounts.create(1, { username: 'est.dos', displayName: 'Est Dos', role: 'estudiante', studentId: 'est-4' }), (e: unknown) => toDbError(e).code === 'CONFLICT');
@@ -237,10 +228,8 @@ test('canales IPC: sin sesión todos los canales de datos y de administración s
   }
   const st = await handlers.get(AUTH_CHANNELS.state)!(event);
   assert.equal(st.ok, true);
-  // park sin sesión bloqueada: rechazado
   const park = await handlers.get(AUTH_CHANNELS.park)!(event, []);
   assert.equal(park.ok, false);
-  // Sesión bloqueada: AUTH_LOCKED en los canales de datos
   ctx.security!.insertUser({ id: 'u-lock', username: 'bloq', displayName: 'Bloq', role: 'docente', groupOrDept: null, email: null, studentId: null, passwordHash: UNUSABLE_HASH, mustChangePassword: false, createdBy: null, now: ctx.now() });
   const auth2 = auth as AuthService & { opts: { testMode: boolean } };
   (auth2 as unknown as { opts: { testMode: boolean } }).opts.testMode = true;
@@ -305,13 +294,11 @@ test('exportaciones: permiso por tipo, contenido generado desde datos proyectado
     await assert.rejects(exports.save(1, { kind, options: { courseIds: ['cur-1'], studentIds: ['est-1'] } }), (e: unknown) => toDbError(e).code === 'FORBIDDEN', `estudiante ${kind}`);
   }
   assert.equal(EXPORT_PERMISSIONS.backup, 'backup.full');
-  // Docente: progreso de estudiantes SIN campos sensibles; contenido de React ignorado
   const r = await exports.save(2, { kind: 'students', options: { studentIds: ['est-1'], courseIds: [], content: 'INYECTADO', fileName: '..\\..\\malo.txt' } });
   assert.equal(r.saved, true);
   const file = fs.readFileSync(path.join(dir, r.fileName!), 'utf8');
   assert.ok(!file.includes('INYECTADO') && r.fileName === 'Progreso_Puno_1_Estudiantes.pmlprogress');
   assert.equal(JSON.parse(file).students[0].dni, REDACTED_TEXT);
-  // La sesión termina DURANTE el diálogo → no se escribe nada
   dialogHook = () => auth.end(2, 'logout', false);
   await assert.rejects(exports.save(2, { kind: 'courses', options: { courseIds: [loadSnapshot(ctx).courses[0].id] } }), (e: unknown) => ['UNAUTHENTICATED', 'FORBIDDEN'].includes(toDbError(e).code));
   assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith('.pmcourse')).length, 0);
@@ -320,7 +307,6 @@ test('exportaciones: permiso por tipo, contenido generado desde datos proyectado
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ C1: notificaciones
 test('C1 · notificaciones: el estudiante no recibe las que mencionan o revelan actividad de otros estudiantes', () => {
   const ctx = seeded();
   const lucia = account(ctx, 'estudiante', 'est-1');
@@ -329,14 +315,11 @@ test('C1 · notificaciones: el estudiante no recibe las que mencionan o revelan 
   const docente = account(ctx, 'docente');
   const admin = account(ctx, 'admin');
   const ids = (a: ReturnType<typeof account>) => projectSnapshot(ctx, a).notifications.map((n) => n.id).sort();
-  // Datos de demostración: not-1 «Lucía Condori subió…», not-2 «Mateo Apaza envió…», not-3 clase, not-4 sincronización
   assert.deepEqual(ids(lucia), ['not-1', 'not-3', 'not-4'], 'Lucía: su propia actividad y las generales');
   assert.deepEqual(ids(mateo), ['not-2', 'not-3', 'not-4'], 'Mateo: su propia actividad y las generales');
   assert.deepEqual(ids(sinFicha), ['not-3', 'not-4'], 'sin ficha: solo las generales');
-  // Los demás roles no cambian
   assert.deepEqual(ids(docente), ['not-1', 'not-2', 'not-3', 'not-4']);
   assert.deepEqual(ids(admin), ['not-1', 'not-2', 'not-3', 'not-4']);
-  // Variantes de escritura, código, ficha borrada y actividad sin nombre (instalación existente: datos ya guardados)
   const now = ctx.now();
   const add = (id: string, title: string, detail: string) => ctx.repos.notifications.upsert({ id, title, detail, timeAgo: 'Ahora', unread: true, route: 'assessments' }, now);
   add('n-mayus', 'Entrega recibida', 'VALERIA HUANCA ticona entregó su práctica');
@@ -350,14 +333,12 @@ test('C1 · notificaciones: el estudiante no recibe las que mencionan o revelan 
   for (const hidden of ['n-mayus', 'n-sin-tilde', 'n-codigo', 'n-anonima', 'n-borrada']) assert.ok(!luciaIds.includes(hidden), hidden);
   assert.ok(luciaIds.includes('n-general'));
   assert.ok(ids(docente).includes('n-anonima') && ids(docente).includes('n-mayus'), 'el docente sigue viéndolas');
-  // También el orden devuelto tras un comando se filtra registro a registro (no se filtran ids ajenos)
   const r = projectResult(ctx, lucia, { commandId: 'x', seq: 1, upserts: { notifications: loadSnapshot(ctx).notifications }, deletes: {}, order: { notifications: ctx.repos.notifications.activeIds() }, replayed: false, notifications: [] } as never);
   assert.ok(!(r.order.notifications ?? []).includes('not-2'));
   assert.ok(!((r.upserts.notifications ?? []) as Array<{ id: string }>).some((n) => n.id === 'not-2'));
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ I1: historial del Asistente IA
 test('I1 · exportar historial IA: solo borradores proyectados, sin conversaciones, permiso ai.materials y auditoría', async () => {
   const ctx = seeded();
   const dir = tempDir();

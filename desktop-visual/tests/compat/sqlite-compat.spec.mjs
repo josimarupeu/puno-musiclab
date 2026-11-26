@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 1 · fase 1.0 — motor SQLite (better-sqlite3-multiple-ciphers desde la etapa 4) dentro del PROCESO PRINCIPAL real de Electron 45,
-// en desarrollo y en el ejecutable empaquetado. No modifica la aplicación: la prueba
-// se inyecta con Playwright (app.evaluate) y usa una base temporal en %TEMP%.
 import { test, expect, _electron as electron } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -22,7 +18,6 @@ const TARGETS = [
   { name: 'Ejecutable empaquetado', launch: { executablePath: PACKAGED_EXE, args: [] }, packaged: true },
 ];
 
-/** Módulos .node realmente cargados por el proceso (Windows), vistos por el sistema operativo. */
 function loadedNativeModules(pid) {
   const out = execFileSync(
     'powershell',
@@ -39,7 +34,6 @@ for (const target of TARGETS) {
     }
 
     if (target.packaged) {
-      // Contenido del asar y de la carpeta extraída
       const asar = require('@electron/asar');
       const files = asar.listPackage(path.join(PACKAGED_DIR, 'resources', 'app.asar')).map((f) => f.replace(/\\/g, '/'));
       const nm = files.filter((f) => f.startsWith('/node_modules/'));
@@ -60,16 +54,12 @@ for (const target of TARGETS) {
     const env = { ...process.env, PML_USER_DATA_DIR: userData };
     delete env.NODE_ENV;
     delete env.ELECTRON_RUN_AS_NODE;
-    // En el empaquetado, la carpeta aislada solo se acepta con --offline-check (etapa 0)
     const args = target.packaged ? ['--offline-check'] : [...target.launch.args, '--prod', '--offline-check'];
     const app = await electron.launch({ executablePath: target.launch.executablePath, args, env });
 
-    // La aplicación de la etapa 0 sigue abriendo normalmente
     const page = await app.firstWindow();
     const pageErrors = [];
     page.on('pageerror', (e) => pageErrors.push(String(e)));
-    // Etapa 3: el ejecutable empaquetado no tiene sesión de prueba; abrir «normalmente» es mostrar la
-    // configuración inicial real (sin cuentas predeterminadas). Sin empaquetar, la sesión de prueba abre la app.
     if (target.packaged) await page.getByRole('heading', { name: 'Configuración inicial' }).waitFor({ timeout: 30_000 });
     else await page.locator('aside').waitFor();
 
@@ -84,7 +74,6 @@ for (const target of TARGETS) {
       return { ...probe, resolved, appPath: electronApp.getAppPath(), isPackaged: electronApp.isPackaged, mainPid: process.pid };
     }, PROBE_CORE);
 
-    // PID del proceso principal real (app.process().pid de Playwright no lo es en Windows)
     const natives = loadedNativeModules(result.mainPid);
     await app.close();
     fs.rmSync(userData, { recursive: true, force: true });

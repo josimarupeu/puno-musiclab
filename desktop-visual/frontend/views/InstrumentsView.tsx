@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, Edit3, Archive, RotateCcw, X } from 'lucide-react';
 import { useMusicLab } from '../store/useMusicLabStore';
@@ -93,7 +92,7 @@ export const InstrumentsView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      { }
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold text-on-surface">
@@ -126,7 +125,7 @@ export const InstrumentsView: React.FC = () => {
         )}
       </section>
 
-      {/* Filters & Category Tabs */}
+      { }
       <section className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-col gap-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
           <div className="md:col-span-4 relative flex items-center bg-surface border border-outline rounded focus-within:border-primary">
@@ -211,7 +210,7 @@ export const InstrumentsView: React.FC = () => {
         </div>
       </section>
 
-      {/* Grid */}
+      { }
       {visibleInstruments.length === 0 ? (
         <div className="bg-surface-panel border border-outline rounded-lg p-10 text-center flex flex-col items-center gap-3">
           <p className="font-body text-[14px] text-on-surface-muted">
@@ -303,7 +302,7 @@ export const InstrumentsView: React.FC = () => {
         </section>
       )}
 
-      {/* Modal Create / Edit Instrument */}
+      { }
       {modalInstrument && (
         <div
           role="dialog"

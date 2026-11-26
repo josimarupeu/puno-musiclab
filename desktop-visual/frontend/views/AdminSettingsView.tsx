@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
@@ -156,7 +155,6 @@ const INITIAL_INSTITUTION: InstitutionProfile = {
   cycle: 'Ciclo 2026 - II',
 };
 
-/** Etapa 3: cuenta real → forma usada por las cifras del panel (sin datos de credenciales). */
 function toSystemUser(u: import('../shared/auth').AccountSummary): SystemUser {
   return {
     id: u.id,
@@ -183,7 +181,6 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
   } = useMusicLab();
 
   const [tab, setTab] = useState<AdminTab>(mode === 'settings' ? 'configuracion' : 'panel');
-  // Etapa 3: en Electron, cuentas, permisos y auditoría reales (el modo navegador conserva la demostración)
   const session = useSession();
   const secure = session.mode === 'electron';
   const [recentAudit, setRecentAudit] = useState<AuditRow[] | null>(null);
@@ -208,11 +205,9 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
     }
   }, [secure, tab]);
 
-  // Shared Institution State
   const [institution, setInstitution] = useState<InstitutionProfile>(INITIAL_INSTITUTION);
   const [instDraft, setInstDraft] = useState<InstitutionProfile>(INITIAL_INSTITUTION);
 
-  // Tab: Usuarios
   const [users, setUsers] = useState<SystemUser[]>(INITIAL_USERS);
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState<string>('Todos');
@@ -224,11 +219,9 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
   const [newUserRole, setNewUserRole] = useState<SystemUser['role']>('Docente');
   const [newUserGroup, setNewUserGroup] = useState('Cátedra de Música Andina');
 
-  // Tab: Roles y permisos
   const [roleProfilePreset, setRoleProfilePreset] = useState('Conservatorio Regional');
   const [permissions, setPermissions] = useState<PermissionRow[]>(INITIAL_PERMISSIONS);
 
-  // Tab: Configuración
   const [themeMode, setThemeMode] = useState<'oscuro' | 'alto-contraste'>('oscuro');
   const [fontScale, setFontScale] = useState<'compacta' | 'normal' | 'amplia'>('normal');
   const [accentChoice, setAccentChoice] = useState<'oro' | 'ambar'>('oro');
@@ -243,13 +236,11 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
   const [compactSidebar, setCompactSidebar] = useState(false);
   const [localStorageRoot, setLocalStorageRoot] = useState('D:\\PunoMusicLab\\');
 
-  // Tab: Licencias
   const [licenseEdition, setLicenseEdition] = useState<'Individual' | 'Profesional' | 'Institucional'>('Institucional');
   const [licenseType, setLicenseType] = useState('Ejemplo demostrativo');
   const [licenseId, setLicenseId] = useState('PML-DEMO-****-4821');
   const [licenseKeyInput, setLicenseKeyInput] = useState('');
 
-  // Tab: Información y soporte
   const [supportModal, setSupportModal] = useState<'none' | 'manual' | 'faq'>('none');
 
   const handleActivateLicense = (e: React.FormEvent) => {
@@ -273,7 +264,6 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
   };
 
   const handleExportTechnicalLog = () => {
-    // Etapa 3 (Electron): lo genera el proceso principal (datos técnicos reales, sin secretos)
     void exportViaMain('technicalLog').then((r) => {
       if (r.handled) showToast(r.saved ? 'Registro técnico exportado correctamente.' : r.error ?? 'Exportación cancelada.');
       else exportTechnicalLogInBrowser();
@@ -461,7 +451,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -479,7 +469,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       </section>
 
-      {/* 7-Tab Subnav Strip */}
+      
       <nav
         aria-label="Secciones de administración y configuración"
         className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-outline"
@@ -504,10 +494,10 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         })}
       </nav>
 
-      {/* TAB 1: PANEL */}
+      
       {tab === 'panel' && (
         <div className="flex flex-col gap-5">
-          {/* 4 Summary Cards */}
+          
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <article className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-col gap-1">
               <span className="font-body text-[12px] text-on-surface-muted">Total de usuarios</span>
@@ -548,7 +538,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </article>
           </section>
 
-          {/* 3 System Health Cards */}
+          
           <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex items-center justify-between">
               <div>
@@ -596,7 +586,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </article>
           </section>
 
-          {/* 6 Shortcuts + Recent Admin Activity */}
+          
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             <section className="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {[
@@ -709,11 +699,11 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       )}
 
-      {/* TAB 2: USUARIOS (Electron: cuentas reales) */}
+      
       {secure && tab === 'usuarios' && session.can('users.manage') && <UsersPanel onChanged={(list) => setUsers(list.map(toSystemUser))} />}
       {!secure && tab === 'usuarios' && (
         <div className="flex flex-col gap-5">
-          {/* Role Switcher Banner */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <UserCheck className="w-5 h-5 text-primary shrink-0" />
@@ -752,7 +742,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </div>
           </section>
 
-          {/* Filters + Create Button */}
+          
           <section className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <div className="relative flex-1 min-w-[220px] max-w-sm">
@@ -803,7 +793,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </button>
           </section>
 
-          {/* Inline Create / Edit User Form */}
+          
           {showNewUserForm && (
             <form
               onSubmit={handleSaveUserForm}
@@ -865,7 +855,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </form>
           )}
 
-          {/* Users Table */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -958,7 +948,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       )}
 
-      {/* TAB 3: ROLES Y PERMISOS (Electron: matriz real) */}
+      
       {secure && tab === 'roles' && session.can('roles.manage') && <RolesPanel />}
       {secure && tab === 'auditoria' && session.can('audit.view') && <AuditPanel />}
       {!secure && tab === 'roles' && (
@@ -1054,12 +1044,12 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       )}
 
-      {/* TAB 4: CONFIGURACIÓN */}
+      
       {secure && tab === 'configuracion' && session.can('settings.manage') && <SecurityPanel />}
       {tab === 'configuracion' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 flex flex-col gap-5">
-            {/* Apariencia */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-4">
               <h3 className="font-headline text-[16px] font-bold text-on-surface">
                 Apariencia visual
@@ -1110,7 +1100,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
               </div>
             </article>
 
-            {/* Idioma y región */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-4">
               <h3 className="font-headline text-[16px] font-bold text-on-surface">
                 Idioma y región
@@ -1144,7 +1134,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
               </div>
             </article>
 
-            {/* Audio y grabación */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-[16px] font-bold text-on-surface">
@@ -1243,7 +1233,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
           </div>
 
           <div className="lg:col-span-5 flex flex-col gap-5">
-            {/* Resumen Institucional sincronizado */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-[16px] font-bold text-on-surface">
@@ -1266,7 +1256,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
               </div>
             </article>
 
-            {/* Preferencias de aplicación */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-4">
               <h3 className="font-headline text-[16px] font-bold text-on-surface">
                 Aplicación y rutas locales
@@ -1328,7 +1318,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
               </div>
             </article>
 
-            {/* Atajos de teclado */}
+            
             <article className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-3">
               <div className="flex items-center gap-2">
                 <Keyboard className="w-5 h-5 text-primary" />
@@ -1355,7 +1345,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       )}
 
-      {/* TAB 5: INSTITUCIONES */}
+      
       {tab === 'instituciones' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form
@@ -1535,10 +1525,10 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       )}
 
-      {/* TAB 6: LICENCIAS */}
+      
       {tab === 'licencias' && (
         <div className="flex flex-col gap-5">
-          {/* Sub-header strip */}
+          
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-body text-[13px] text-on-surface-muted">
               Licenciamiento local por estación Desktop sin verificación obligatoria en línea.
@@ -1549,7 +1539,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </div>
           </div>
 
-          {/* Active License Summary + Key Entry */}
+          
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-4">
               <div className="flex items-center justify-between border-b border-outline pb-3">
@@ -1647,7 +1637,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </form>
           </div>
 
-          {/* 3 Modalities: Individual, Profesional, Institucional */}
+          
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
@@ -1724,7 +1714,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             })}
           </div>
 
-          {/* Maintenance & Export Bar */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col gap-0.5">
               <span className="font-headline text-[14px] font-bold text-on-surface">
@@ -1756,10 +1746,10 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
         </div>
       )}
 
-      {/* TAB 7: INFORMACIÓN Y SOPORTE */}
+      
       {tab === 'informacion' && (
         <div className="flex flex-col gap-5">
-          {/* Action bar */}
+          
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-body text-[13px] text-on-surface-muted">
               Identidad del software, manual local, preguntas frecuentes y diagnóstico técnico del equipo.
@@ -1777,7 +1767,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </button>
           </div>
 
-          {/* Software Identity Card */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg p-6 flex flex-wrap items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-lg bg-primary flex items-center justify-center shrink-0">
@@ -1809,9 +1799,9 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </div>
           </section>
 
-          {/* Help, Support, Legal & Diagnostics Grid */}
+          
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* Left: Support, Manual & FAQ (6 cols) */}
+            
             <section className="lg:col-span-6 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-3.5">
               <h3 className="font-headline text-[16px] font-bold text-on-surface border-b border-outline pb-2.5">
                 Ayuda y contacto
@@ -1863,7 +1853,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
               </div>
             </section>
 
-            {/* Right: Legal, Developer & Error Log (6 cols) */}
+            
             <section className="lg:col-span-6 bg-surface-panel border border-outline rounded-lg p-6 flex flex-col gap-3.5">
               <h3 className="font-headline text-[16px] font-bold text-on-surface border-b border-outline pb-2.5">
                 Licencia, derechos y registro técnico
@@ -1908,7 +1898,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ mode }) =>
             </section>
           </div>
 
-          {/* Interactive Manual / FAQ Panel */}
+          
           {supportModal !== 'none' && (
             <section className="bg-surface-panel border border-primary/50 rounded-lg p-6 flex flex-col gap-4">
               <div className="flex items-center justify-between border-b border-outline pb-3">

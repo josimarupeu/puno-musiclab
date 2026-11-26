@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +16,6 @@ function emptyCtx() {
   return createContext(db, paths, 'test', { failNextWrites: 0, failImportAfterInsert: false, failResetAfterDelete: false });
 }
 
-/** Estado "real" de un aula tras usar la app en el navegador (datos ficticios). */
 function legacyState(): PersistedSnapshot {
   const s = clone(initialSnapshot());
   s.instruments.unshift({ ...clone(s.instruments[0]), id: 'inst-1795', code: 'INST-013', name: 'Pinkillo del aula' });
@@ -34,14 +32,10 @@ test('importación: copia previa idéntica, datos iguales a lo que mostraba la i
   const result = importLegacy(ctx, raw, 'app://puno-musiclab');
   assert.equal(result.status, 'imported');
   assert.equal(result.rejected.length, 0);
-  // Copia de seguridad: existe y es byte a byte el valor original
   assert.ok(result.backupFile && fs.existsSync(result.backupFile));
   assert.equal(fs.readFileSync(result.backupFile!, 'utf8'), raw);
-  // Lo importado = lo que la interfaz mostraba (misma normalización)
   assert.deepEqual(loadSnapshot(ctx), normalizeSnapshot(JSON.parse(raw)));
-  // Conteos
   for (const c of COLLECTIONS) assert.equal(result.importedCounts![c], legacyState()[c].length, c);
-  // Registro
   const rows = ctx.legacy.list();
   assert.equal(rows.length, 1);
   assert.equal(rows[0].status, 'imported');
@@ -70,9 +64,9 @@ test('registros inválidos: van a cuarentena (con el registro completo) y el res
   const ctx = emptyCtx();
   const s = legacyState() as unknown as Record<string, Array<Record<string, unknown>>>;
   s.instruments.push({ ...clone(s.instruments[1]), id: 'inst-malo', code: 'INST-777', family: 'Electrónico' });
-  s.instruments.push({ ...clone(s.instruments[2]) }); // id duplicado
+  s.instruments.push({ ...clone(s.instruments[2]) });
   s.lessons.push({ ...clone(s.lessons[0]), id: 'lec-huerfana', courseId: 'cur-borrado' });
-  s.courses.push({ ...clone(s.courses[0]), id: 'cur-dup-code' }); // código duplicado
+  s.courses.push({ ...clone(s.courses[0]), id: 'cur-dup-code' });
   const raw = JSON.stringify(s);
   const result = importLegacy(ctx, raw, null);
   assert.equal(result.status, 'imported');
@@ -110,7 +104,6 @@ test('fallo durante la importación: transacción revertida, base vacía, fallo 
   const rows = ctx.legacy.list();
   assert.deepEqual(rows.map((r) => r.status), ['failed']);
   assert.ok(backupFile && fs.readFileSync(backupFile, 'utf8') === raw);
-  // Reintento correcto después
   ctx.hooks!.failImportAfterInsert = false;
   assert.equal(importLegacy(ctx, raw, null).status, 'imported');
   ctx.db.close();

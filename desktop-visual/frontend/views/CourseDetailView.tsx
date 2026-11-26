@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -71,7 +70,7 @@ export const CourseDetailView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Top Action Bar */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
@@ -111,11 +110,11 @@ export const CourseDetailView: React.FC = () => {
         </div>
       </section>
 
-      {/* Main 12-Col Layout */}
+      
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left 8 Cols */}
+        
         <div className="lg:col-span-8 flex flex-col gap-5">
-          {/* Course Overview Banner */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-12">
               <div className="md:col-span-4 h-44 md:h-auto bg-surface border-b md:border-b-0 md:border-r border-outline-subtle">
@@ -161,7 +160,7 @@ export const CourseDetailView: React.FC = () => {
             </div>
           </article>
 
-          {/* Learning Objectives */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <Target className="w-4 h-4 text-primary" />
@@ -184,7 +183,7 @@ export const CourseDetailView: React.FC = () => {
             </div>
           </article>
 
-          {/* Modules and Lessons */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <header className="flex items-center justify-between gap-2">
               <h3 className="font-headline text-[16px] font-bold text-on-surface">
@@ -297,9 +296,9 @@ export const CourseDetailView: React.FC = () => {
           </article>
         </div>
 
-        {/* Right 4 Cols */}
+        
         <div className="lg:col-span-4 flex flex-col gap-5">
-          {/* Course Metadata */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <h3 className="font-headline text-[15px] font-bold text-on-surface pb-2 border-b border-outline-subtle">
               Ficha técnica del curso
@@ -332,7 +331,7 @@ export const CourseDetailView: React.FC = () => {
             </dl>
           </article>
 
-          {/* Enrolled Students */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <header className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -379,7 +378,7 @@ export const CourseDetailView: React.FC = () => {
             )}
           </article>
 
-          {/* Related Assessments */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <header className="flex items-center justify-between">
               <div className="flex items-center gap-2">

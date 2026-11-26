@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Acceso a roles, permisos, usuarios, códigos de recuperación y límites de intentos.
-// SQL fijo con parámetros; las credenciales nunca salen de este módulo hacia la interfaz.
 import type { Db } from '../database/connection.ts';
 import {
   ADMIN_ONLY_PERMISSIONS,
@@ -49,8 +46,6 @@ export class SecurityRepository {
     private readonly deviceId: () => string,
   ) {}
 
-  // ------------------------------------------------------------------ roles y permisos
-  /** Crea los 3 roles de sistema y sus permisos por defecto si faltan (idempotente). */
   ensureSystemRoles(now: string): void {
     const getRole = this.db.prepare('SELECT id FROM roles WHERE key = ?');
     const insRole = this.db.prepare(
@@ -77,7 +72,6 @@ export class SecurityRepository {
     return row.id;
   }
 
-  /** Permisos efectivos de un rol. El Administrador SIEMPRE tiene todos (inmutable). Los 🔒 solo el Administrador. */
   permissionsOf(role: RoleKey): Set<PermissionKey> {
     if (role === 'admin') return new Set(PERMISSION_KEYS);
     const rows = this.db
@@ -105,12 +99,10 @@ export class SecurityRepository {
       )
       .run(id, permission, granted ? 1 : 0, now, by, this.deviceId());
     this.db.prepare('UPDATE roles SET version = version + 1, updated_at = ? WHERE id = ?').run(now, id);
-    // Las sesiones de ese rol se actualizan en la siguiente petición
     this.db.prepare('UPDATE users SET authz_version = authz_version + 1, updated_at = ? WHERE role_id = ?').run(now, id);
     return true;
   }
 
-  // ------------------------------------------------------------------ usuarios
   private readonly userSelect = `SELECT u.*, r.key AS role_key FROM users u JOIN roles r ON r.id = u.role_id`;
 
   countUsers(): number {
@@ -193,7 +185,6 @@ export class SecurityRepository {
       .run(status, now, this.deviceId(), id);
   }
 
-  /** Nueva contraseña: invalida TODAS las sesiones anteriores (credential_version) y libera retenciones. */
   setPassword(id: string, hash: string, mustChange: boolean, now: string): void {
     this.db
       .prepare(
@@ -203,7 +194,6 @@ export class SecurityRepository {
       .run(hash, mustChange ? 1 : 0, now, now, this.deviceId(), id);
   }
 
-  /** Recalcular el hash con parámetros nuevos NO invalida sesiones (misma contraseña). */
   rehash(id: string, hash: string, now: string): void {
     this.db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?').run(hash, now, id);
   }
@@ -216,12 +206,10 @@ export class SecurityRepository {
     this.db.prepare('UPDATE users SET security_hold = ?, credential_version = credential_version + 1, updated_at = ? WHERE id = ?').run(hold, now, id);
   }
 
-  // ------------------------------------------------------------------ códigos de recuperación
   currentGeneration(userId: string): number {
     return (this.db.prepare('SELECT coalesce(max(generation), 0) AS g FROM recovery_codes WHERE user_id = ?').get(userId) as { g: number }).g;
   }
 
-  /** Sustituye los códigos: los de generaciones anteriores quedan marcados como usados (inválidos). */
   replaceRecoveryCodes(userId: string, codes: Array<{ publicId: string; hash: string }>, now: string): number {
     const generation = this.currentGeneration(userId) + 1;
     this.db.prepare('UPDATE recovery_codes SET used_at = ? WHERE user_id = ? AND used_at IS NULL').run(now, userId);
@@ -238,7 +226,6 @@ export class SecurityRepository {
     );
   }
 
-  /** Consumo atómico: true solo si ESTA llamada marcó el código (una segunda simultánea falla). */
   consumeRecoveryCode(id: string, now: string): boolean {
     return this.db.prepare('UPDATE recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL').run(now, id).changes === 1;
   }
@@ -260,7 +247,6 @@ export class SecurityRepository {
     this.db.prepare('UPDATE recovery_codes SET used_at = ? WHERE user_id = ? AND generation < ? AND used_at IS NULL').run(now, userId, generation);
   }
 
-  // ------------------------------------------------------------------ límites de intentos
   throttle(scope: string): { failures: number; lockouts: number; locked_until: string | null } {
     return (
       (this.db.prepare('SELECT failures, lockouts, locked_until FROM auth_throttle WHERE scope = ?').get(scope) as

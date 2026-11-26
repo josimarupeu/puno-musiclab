@@ -1,16 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Auditoría.
-//
-// - Cada registro se encadena con SHA-256 (prev_hash → hash) y lleva (device_id, device_seq) único.
-// - Operaciones correctas: el registro se escribe en la MISMA transacción (si una falla, se revierten ambas).
-// - Rechazos ('denied'), fallos ('error') y cancelaciones: en una transacción APARTE, tras revertir la operación.
-// - Si SQLite no admite ni eso, el registro va a <datos>/audit/audit-fallback.jsonl (añadido + fsync) y se
-//   incorpora al iniciar. La incorporación es idempotente por id: una importación interrumpida no duplica.
-// - Nunca se registran contraseñas, hashes, códigos ni valores sensibles (lista de exclusión + límites).
-//
-// LÍMITE: la cadena detecta alteraciones o borrados PARCIALES; no hace la auditoría inviolable frente a
-// quien controla por completo el archivo SQLite (podría reescribir toda la cadena). Tampoco el cifrado
-// futuro (SEC-1) es una garantía absoluta frente a quien controla la cuenta de Windows.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,12 +14,10 @@ export interface AuditEntry {
   action: string;
   outcome: AuditOutcome;
   actor?: Actor | null;
-  /** Para eventos sin sesión (inicio de sesión fallido): nombre de usuario escrito (saneado). */
   actorUsername?: string | null;
   targetType?: string | null;
   targetId?: string | null;
   details?: Record<string, unknown> | null;
-  /** Sesión de autenticación. */
   sessionId?: string | null;
 }
 
@@ -56,7 +41,6 @@ interface StoredRow {
 export const GENESIS_HASH = '0'.repeat(64);
 const SECRET_KEY = /pass|hash|secret|token|code|clave|codigo|código|dni|address|phone|email|age/i;
 
-/** Quita secretos y datos sensibles; limita tamaño. Se registran NOMBRES de campos, no sus valores. */
 export function sanitizeDetails(value: unknown, depth = 0): unknown {
   if (value === null || value === undefined) return null;
   if (typeof value === 'string') return value.length > 200 ? `${value.slice(0, 200)}…` : value;
@@ -89,7 +73,6 @@ function actorFields(e: AuditEntry): { userId: string | null; username: string |
 
 export class AuditService {
   private readonly fallbackFile: string;
-  /** Fallo simulado de escritura (solo pruebas). */
   failNextWrites = 0;
 
   constructor(
@@ -103,7 +86,6 @@ export class AuditService {
     return Boolean(this.ctx.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='audit_log'").get());
   }
 
-  /** Escribe DENTRO de la transacción en curso (o en una propia si no la hay). */
   append(e: AuditEntry, id = newId(), occurredAt = this.ctx.now()): string {
     if (this.failNextWrites > 0) {
       this.failNextWrites -= 1;
@@ -141,10 +123,6 @@ export class AuditService {
     return id;
   }
 
-  /**
-   * Registro en transacción propia (rechazos, fallos, eventos de sesión). Nunca lanza: si SQLite no lo
-   * admite, el registro se guarda en el archivo de respaldo para incorporarlo después.
-   */
   record(e: AuditEntry): void {
     const id = newId();
     const occurredAt = this.ctx.now();
@@ -179,18 +157,12 @@ export class AuditService {
         fs.closeSync(fd);
       }
     } catch {
-      /* último recurso: nada más que hacer sin disco */
     }
   }
 
-  /**
-   * Incorpora el archivo de respaldo. Idempotente: cada línea tiene su id (clave primaria); si la
-   * importación se interrumpe, al repetirla las filas ya importadas se omiten (sin duplicados).
-   */
   importFallback(): { imported: number; skipped: number } {
     if (!fs.existsSync(this.fallbackFile)) return { imported: 0, skipped: 0 };
     const rawLines = fs.readFileSync(this.fallbackFile, 'utf8').split('\n').filter((l) => l.trim());
-    // Sin clave no se importa NADA ni se vacía el archivo (no es daño); una línea alterada se conserva aparte
     const lines: string[] = [];
     let damaged = false;
     for (const l of rawLines) {
@@ -234,12 +206,10 @@ export class AuditService {
         imported += 1;
       }
     })();
-    // Confirmado: ahora sí se vacía (si se interrumpe aquí, la siguiente importación omite lo ya incorporado)
     fs.writeFileSync(this.fallbackFile, '', 'utf8');
     return { imported, skipped };
   }
 
-  /** Verifica la cadena completa. gaps = eventos audit.gap registrados (discontinuidades declaradas). */
   verify(): { ok: boolean; checked: number; brokenAt: string | null; gaps: number } {
     let prev = GENESIS_HASH;
     let checked = 0;

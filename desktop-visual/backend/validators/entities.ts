@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Validación (Zod) de las 16 entidades. Cada forma se comprueba EN COMPILACIÓN contra
-// src/types/musiclab.ts: si el tipo cambia y aquí no, `npm run lint` falla.
 import { z } from 'zod';
 import type {
   ActivityItem,
@@ -30,10 +27,8 @@ const text = () => z.string().max(MAX_TEXT);
 const id = () => z.string().min(1).max(200);
 const num = () => z.number().finite();
 const bool = () => z.boolean();
-/** Campo opcional del tipo: se acepta ausente, undefined o null (null se guarda como ausente). */
 const opt = <T extends z.ZodType>(s: T) => s.nullish();
 const list = <T extends z.ZodType>(s: T) => z.array(s).max(MAX_LIST);
-/** Objetos anidados en columnas JSON: se conservan campos adicionales. */
 const nested = <S extends z.ZodRawShape>(shape: S) => z.looseObject(shape);
 
 const LEVEL = ['Básico', 'Intermedio', 'Avanzado'] as const;
@@ -44,7 +39,6 @@ const APP_ROUTES = [
 ] as const satisfies readonly AppRoute[];
 const CLASSROOM_TABS = ['principal', 'reproductor', 'metronomo', 'partituras', 'grabacion', 'ejercicios'] as const;
 
-/** Exige exactamente las claves del tipo (ni más ni menos). */
 type Shape<T> = { [K in keyof T]-?: z.ZodType };
 
 const instrumentShape = {
@@ -157,7 +151,6 @@ const submissionShape = {
   duration: text(),
   trackId: text(),
   status: z.enum(['Pendiente', 'Calificada']),
-  // Se guarda en 4 columnas: no se admiten claves adicionales (se perderían)
   rubric: z.strictObject({ afinacion: num(), ritmo: num(), tecnica: num(), expresion: num() }),
   feedback: text(),
 } satisfies Shape<PracticeSubmission>;
@@ -283,7 +276,6 @@ const notificationShape = {
   route: z.enum(APP_ROUTES),
 } satisfies Shape<NotificationItem>;
 
-// looseObject: los campos no previstos se conservan (van a extra_json)
 export const ENTITY_SCHEMAS = {
   instruments: z.looseObject(instrumentShape),
   courses: z.looseObject(courseShape),
@@ -303,8 +295,6 @@ export const ENTITY_SCHEMAS = {
   notifications: z.looseObject(notificationShape),
 } as const satisfies Record<CollectionName, z.ZodType>;
 
-// Comprobación en compilación: todo objeto válido según los tipos de la app es aceptado por la forma
-// (se compara con la forma estricta: las interfaces no tienen firma de índice).
 export const SHAPES = {
   instruments: instrumentShape,
   courses: courseShape,

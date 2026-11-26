@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,7 +28,6 @@ test('base nueva: crea las 26 tablas (20 de las etapas 1–2 + 6 de seguridad de
   assert.equal(rows[0].checksum, checksumOf(MIGRATIONS[0]));
   assert.equal(rows[1].checksum, checksumOf(MIGRATIONS[1]));
 
-  // Claves foráneas: las 4 relaciones por id de la etapa 1 + el dueño de las grabaciones (etapa 3)
   const fks: string[] = [];
   for (const t of DATA_TABLES) {
     for (const fk of db.pragma(`foreign_key_list(${t})`) as Array<{ from: string; table: string; to: string }>) {
@@ -44,7 +42,6 @@ test('base nueva: crea las 26 tablas (20 de las etapas 1–2 + 6 de seguridad de
     'submissions.student_id->students.id',
   ]);
 
-  // Columnas comunes en las 16 tablas de datos
   for (const t of DATA_TABLES) {
     const cols = (db.pragma(`table_info(${t})`) as Array<{ name: string }>).map((c) => c.name);
     for (const c of ['id', 'extra_json', 'position', 'created_at', 'updated_at', 'deleted_at']) {
@@ -68,7 +65,6 @@ test('checksum alterado: se detiene sin modificar la base', () => {
   const tampered: Migration[] = [{ ...MIGRATIONS[0], sql: MIGRATIONS[0].sql + '\n-- cambio' }, MIGRATIONS[1]];
   assert.throws(() => migrate(db, tampered), (e: unknown) => e instanceof MigrationError && e.code === 'CHECKSUM_MISMATCH');
   assert.equal(getSchemaVersion(db), 2);
-  // Igual con la migración 0002 alterada
   const tampered2: Migration[] = [MIGRATIONS[0], { ...MIGRATIONS[1], sql: MIGRATIONS[1].sql + '\n-- cambio' }];
   assert.throws(() => migrate(db, tampered2), (e: unknown) => e instanceof MigrationError && e.code === 'CHECKSUM_MISMATCH');
   assert.equal(getSchemaVersion(db), 2);

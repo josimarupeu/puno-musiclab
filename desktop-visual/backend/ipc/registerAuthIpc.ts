@@ -1,16 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Canales de autenticación, administración, auditoría y exportación.
-//
-// LISTA EXPLÍCITA DE CANALES PÚBLICOS (sin sesión activa), cada uno limitado a su fase:
-//   auth:state           siempre (no devuelve datos académicos)
-//   auth:setup           solo sin cuentas (o recuperación administrativa tras restaurar una copia)
-//   auth:login           sin sesión
-//   auth:recover         sin sesión
-//   auth:unlock          sesión bloqueada del mismo usuario
-//   auth:park            sesión bloqueada, una vez, durante la ventana de bloqueo
-//   auth:changePassword  sesión activa o con cambio obligatorio
-//   auth:logout          cualquier sesión
-// Todos los demás canales exigen una sesión ACTIVA y el permiso correspondiente (denegación por defecto).
 import type { IpcMain, IpcMainInvokeEvent } from 'electron';
 import type { DbResult } from '../../frontend/shared/ipc.ts';
 import type { DbContext } from '../services/context.ts';
@@ -55,7 +42,6 @@ export const ADMIN_CHANNELS = {
   exportSave: 'export:save',
 } as const;
 
-/** Canales que NO exigen sesión activa (cada uno valida su fase). Las pruebas comprueban esta lista. */
 export const PUBLIC_CHANNELS: readonly string[] = [
   AUTH_CHANNELS.state,
   AUTH_CHANNELS.setup,
@@ -76,9 +62,7 @@ export interface AuthIpcDeps {
   windowIdOf?: (event: IpcMainInvokeEvent) => number;
   saveDialog: ConstructorParameters<typeof ExportService>[2];
   log: (m: string) => void;
-  /** Solo pruebas sin empaquetar: abre automáticamente la sesión de esta cuenta de prueba (una vez). */
   testAutoLogin?: string | null;
-  /** Tras cerrar sesión: limpiar y recargar la ventana. */
   afterLogout: (wcId: number) => void;
 }
 
@@ -105,7 +89,6 @@ export function registerAuthIpc(deps: AuthIpcDeps): void {
     });
   };
 
-  // ------------------------------------------------------------------ públicos
   handle(AUTH_CHANNELS.state, (wcId) => {
     if (deps.testAutoLogin && !autoLogged.has(wcId) && !auth.session(wcId)) {
       autoLogged.add(wcId);
@@ -130,10 +113,9 @@ export function registerAuthIpc(deps: AuthIpcDeps): void {
     return { loggedOut: true as const };
   });
 
-  // Sesión bloqueada: SOLO conserva en el diario operaciones legítimas y pendientes de ESA sesión
   handle(AUTH_CHANNELS.park, (wcId, arg) => {
     const session = auth.session(wcId);
-    const actor = auth.takePark(wcId); // una sola vez, durante la ventana de bloqueo
+    const actor = auth.takePark(wcId);
     const list = Array.isArray(arg) ? arg.slice(0, 1000) : [];
     let parked = 0;
     for (const raw of list) {
@@ -141,15 +123,14 @@ export function registerAuthIpc(deps: AuthIpcDeps): void {
       try {
         input = validateJournalInput(raw);
       } catch {
-        continue; // formato no válido: no es una operación pendiente legítima
+        continue;
       }
       const dataSessionId = input.kind === 'command' ? input.sessionId : input.batch.sessionId;
-      if (!auth.ownsDataSession(wcId, dataSessionId)) continue; // no pertenece a la sesión bloqueada
+      if (!auth.ownsDataSession(wcId, dataSessionId)) continue;
       try {
         if (input.kind === 'command') authorizeCommand(ctx, actor, input.command);
         else authorizeBatch(ctx, actor, input.batch);
       } catch (err) {
-        // No autorizada: no entra en el diario, pero NO se descarta en silencio (rechazadas, saneada)
         deps.journalService.journal.rejectDirect(
           input.kind === 'command'
             ? { id: input.commandId, kind: 'command', sessionId: input.sessionId, createdAt: new Date().toISOString(), attempts: 0, command: input.command, actorUserId: actor.userId }
@@ -167,7 +148,6 @@ export function registerAuthIpc(deps: AuthIpcDeps): void {
     return { parked };
   });
 
-  // ------------------------------------------------------------------ administración (sesión activa + permiso)
   const admin = <T>(channel: string, fn: (wcId: number, arg: unknown) => Promise<T> | T) => handle(channel, (wcId, arg) => fn(wcId, arg));
   admin(ADMIN_CHANNELS.listUsers, (wcId) => accounts.list(auth.requireActor(wcId)));
   admin(ADMIN_CHANNELS.createUser, (wcId, arg) => accounts.create(wcId, arg as never));

@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   ActiveUserRole,
@@ -72,7 +71,6 @@ interface PersistedData {
 
 function loadInitialState(): PersistedData {
   try {
-    // Electron: datos ya cargados desde SQLite por initPersistence(); navegador: localStorage (sin cambios)
     const persistence = getPersistence();
     const parsed: Partial<PersistedData> | null =
       persistence.mode === 'sqlite' ? persistence.initialSnapshot : repository.loadSnapshot();
@@ -118,7 +116,6 @@ function loadInitialState(): PersistedData {
       };
     }
   } catch {
-    // fallback to defaults
   }
   return {
     instruments: INITIAL_INSTRUMENTS,
@@ -198,10 +195,6 @@ const MusicLabContext = createContext<MusicLabContextValue | null>(null);
 
 export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const session = useSession();
-  /**
-   * Etapa 3 — comodidad de interfaz: si la cuenta no tiene el permiso, no se cambia la pantalla ni se envía
-   * nada (el proceso principal lo rechazaría igualmente). En el modo navegador (desarrollo) todo se permite.
-   */
   const allowedAction = (type: CommandType): boolean => {
     if (getPersistence().mode !== 'sqlite') return true;
     const needed = COMMAND_PERMISSIONS[type];
@@ -222,7 +215,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     const persistence = getPersistence();
-    // Electron: solo se envían a SQLite los registros que cambiaron. Navegador: localStorage como antes.
     if (persistence.mode === 'sqlite') persistence.adapter.schedule(data);
     else repository.saveSnapshot(data);
   }, [data]);
@@ -234,13 +226,11 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }, 3200);
   };
 
-  // Avisos de guardado (mismo toast de siempre) y Ctrl+S para reintentar un guardado fallido.
   useEffect(() => {
     const persistence = getPersistence();
     if (persistence.mode !== 'sqlite') return;
     const off = persistence.adapter.onEvent((event) => {
       if (event.kind === 'reconcile') {
-        // Etapa 2: el proceso principal decidió un valor distinto (p. ej. código único): se refleja en pantalla
         setData((prev) => applyReconcilePatch(prev, event.patch));
         if (event.message) showToast(event.message);
         return;
@@ -254,7 +244,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    // Diario de operaciones pendientes: aviso al iniciar si se recuperó algo de la sesión anterior
     const recovery = persistence.bootstrap.recovery;
     if (recovery) {
       const parts: string[] = [];
@@ -269,7 +258,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       off();
       window.removeEventListener('keydown', onKeyDown);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const pushActivity = (
@@ -287,10 +275,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
   };
 
-  /**
-   * Etapa 2: en Electron, la operación se envía además como COMANDO de dominio al proceso principal,
-   * que aplica las reglas de negocio en una transacción. En el navegador no hace nada (localStorage).
-   */
   const sendCommand = (
     command: DomainCommand,
     keys: Array<[CollectionName, string]>,
@@ -299,7 +283,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const persistence = getPersistence();
     const message = (r: CommandResult | null) => (typeof saved === 'function' ? saved(r) : saved);
     if (persistence.mode === 'sqlite') {
-      // Condición 3: la interfaz solo dice "guardado" cuando el proceso principal lo confirmó
       persistence.adapter.enqueueCommand(command, keys, saved ? (r) => showToast(message(r) as string) : undefined);
     } else if (saved) {
       showToast(message(null) as string);
@@ -338,7 +321,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const setActiveRole = (activeRole: ActiveUserRole) => {
-    // Etapa 3 (decisión B): en Electron el rol lo determina la sesión iniciada; no se cambia desde la interfaz
     if (getPersistence().mode === 'sqlite') {
       showToast('El rol lo determina la cuenta con la que iniciaste sesión.');
       return;
@@ -387,7 +369,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!allowedAction('instruments.setArchived')) return;
     const target = data.instruments.find((i) => i.id === id);
     if (!target) return;
-    // Etapa 2: valor final explícito (idempotente) en lugar de invertir
     const archived = !target.archived;
     setData((prev) => ({
       ...prev,
@@ -470,7 +451,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ['students', created.id],
         ['activities', activityId],
       ],
-      // Con el código REAL asignado por el proceso principal
       (r) => `Estudiante "${created.name}" registrado con código ${r?.upserts.students?.find((x) => x.id === created.id)?.code ?? created.code}.`
     );
   };
@@ -553,7 +533,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const activityId = sent ? `act-${Date.now()}` : null;
     setData((prev) => ({ ...prev, recordings: [created, ...prev.recordings] }));
     if (activityId) {
-      // Etapa 3: en Electron, el nombre de la cuenta de la sesión (el proceso principal lo confirma)
       pushActivity(`${session.user?.displayName ?? 'Lucía Condori'} envió grabación`, created.title, 'mic', activityId);
     }
     sendCommand(
@@ -689,7 +668,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!allowedAction('media.setFavorite')) return;
     const target = data.media.find((m) => m.id === id);
     if (!target) return;
-    // Etapa 2: valor final explícito (idempotente) en lugar de invertir
     const favorite = !target.favorite;
     setData((prev) => ({
       ...prev,
@@ -734,7 +712,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const clearOldAiMaterials = () => {
     if (!allowedAction('aiMaterials.deleteMany')) return;
-    // Etapa 2: lista explícita de lo que se borra (idempotente) en lugar de "conservar los 3 primeros"
     const ids = data.aiMaterials.slice(3).map((m) => m.id);
     const drop = new Set(ids);
     setData((prev) => ({
@@ -753,7 +730,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!allowedAction('offlinePacks.setDownloaded')) return;
     const target = data.offlinePacks.find((p) => p.id === id);
     if (!target) return;
-    // Etapa 2: valores finales explícitos (idempotente) en lugar de invertir
     const downloaded = !target.downloaded;
     const lastSynced = downloaded ? 'Ahora mismo' : 'Sin descargar';
     setData((prev) => ({
@@ -771,7 +747,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     const persistence = getPersistence();
     if (persistence.mode === 'sqlite') {
-      // Electron: el archivo se valida en el proceso principal ANTES de aplicarlo; si no es válido, no cambia nada.
       void persistence.api.validateRestore(snapshot).then(
         (res) => {
           if (res.ok) applyRestoredSnapshot(snapshot);
@@ -818,7 +793,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       ...prev,
       notifications: prev.notifications.map((n) => ({ ...n, unread: false })),
     }));
-    // Etapa 2: lista explícita de las notificaciones afectadas (idempotente)
     const ids = data.notifications.map((n) => n.id);
     if (ids.length) {
       sendCommand({ type: 'notifications.markAllRead', payload: { ids } }, ids.map((id) => ['notifications', id] as [CollectionName, string]));
@@ -832,8 +806,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     const persistence = getPersistence();
     if (persistence.mode === 'sqlite') {
-      // Electron: copia de seguridad + sustitución transaccional en el proceso principal.
-      // El localStorage anterior NO se borra.
       void persistence.adapter.resetToDemo().then(
         (snapshot) => {
           setData(snapshot);
@@ -866,9 +838,6 @@ export const MusicLabProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     showToast('Datos académicos restaurados al estado inicial.');
   };
 
-  // Ganchos de PRUEBA (solo con datos aislados de prueba en Electron, o ?pmlTest=1 en localhost):
-  // permiten ejecutar las 27 operaciones reales del store en ambos modos para comprobar su equivalencia.
-  // No existen en producción ni cambian nada visible.
   const testActions = {
     setActiveRole, addInstrument, updateInstrument, toggleArchiveInstrument, saveCourse, saveLesson, addStudent,
     updateStudent, addAssessment, gradeSubmission, addRecording, sendRecordingToTeacher, updateExerciseStatus,

@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -118,7 +117,6 @@ test('validación del lote: tipos, enumeraciones, campos de la rúbrica, colecci
     () => validateBatch(batch(1, { upserts: { instruments: Array.from({ length: 60 }, (_, i) => ({ ...huge, id: `h${i}`, code: `H${i}` })) } })),
     (e: unknown) => e instanceof RequestValidationError && e.code === 'TOO_LARGE'
   );
-  // Un lote válido con una sola colección se acepta
   assert.doesNotThrow(() => validateBatch(batch(1, { upserts: { courses: [clone(snap.courses[0])] } })));
 });
 
@@ -137,7 +135,6 @@ test('error de escritura simulado: nada se aplica', () => {
   const course = { ...clone(initialSnapshot().courses[0]), title: 'no debe guardarse' };
   assert.throws(() => applyChanges(ctx, batch(1, { upserts: { courses: [course] } })), /simulado/);
   assert.notEqual(ctx.repos.courses.getById(course.id)!.entity.title, 'no debe guardarse');
-  // El siguiente intento funciona
   applyChanges(ctx, batch(2, { upserts: { courses: [course] } }));
   assert.equal(ctx.repos.courses.getById(course.id)!.entity.title, 'no debe guardarse');
   ctx.db.close();

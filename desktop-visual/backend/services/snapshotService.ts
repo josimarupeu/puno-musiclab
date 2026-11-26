@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import {
   COLLECTIONS,
   type ApplyResult,
@@ -14,7 +13,6 @@ import { SimulatedIoError, type DbContext } from './context.ts';
 
 export const ACTIVE_ROLE_KEY = 'activeRole';
 
-/** Lee todo el estado activo (sin borrados), en el orden de la interfaz. */
 export function loadSnapshot(ctx: DbContext): PersistedSnapshot {
   const out = {} as PersistedSnapshot;
   for (const c of COLLECTIONS) {
@@ -41,7 +39,6 @@ export class ConstraintFailure extends Error {
   }
 }
 
-/** Verificación de claves foráneas de toda la base (lista de filas huérfanas). */
 export function foreignKeyProblems(ctx: DbContext): InvalidItem[] {
   const rows = ctx.db.pragma('foreign_key_check') as Array<{ table: string; rowid: number; parent: string }>;
   return rows.map((r) => {
@@ -53,11 +50,6 @@ export function foreignKeyProblems(ctx: DbContext): InvalidItem[] {
   });
 }
 
-/**
- * Aplica un lote YA VALIDADO en una sola transacción (todo o nada):
- * ajustes → borrados lógicos → altas/cambios (padres antes que hijos) → orden.
- * Las claves foráneas se comprueban al final con foreign_key_check para poder informar qué registro falla.
- */
 export function applyChanges(ctx: DbContext, batch: ChangeBatch): ApplyResult {
   const now = ctx.now();
   let written = 0;

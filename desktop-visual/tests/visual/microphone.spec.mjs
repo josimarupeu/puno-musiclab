@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Micrófono y seguridad del renderer en modo producción (app://).
-// El diálogo nativo se sustituye SOLO dentro de la prueba para simular la respuesta del usuario.
 import { test, expect, _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,7 +19,6 @@ async function launch({ offline = true } = {}) {
   return { app, page };
 }
 
-/** Sustituye dialog.showMessageBox: response 0 = Permitir, 1 = Rechazar. */
 async function stubDialog(app, response) {
   await app.evaluate(({ dialog }, response) => {
     globalThis.__pmlDialogCalls = [];
@@ -57,7 +53,6 @@ test('Rechazar: se deniega el micrófono y la decisión se respeta en la sesión
   expect(calls[0].message).toBe('Puno MusicLab solicita acceso al micrófono');
   expect(calls[0].buttons).toEqual(['Permitir', 'Rechazar']);
   expect(calls[0].defaultId).toBe(1);
-  // Segunda solicitud: no vuelve a preguntar y sigue denegado
   expect(await getUserMedia(page, { audio: true })).toBe('NotAllowedError');
   expect(await dialogCalls(app)).toHaveLength(1);
   await app.close();
@@ -78,7 +73,6 @@ test('Permitir: se concede el micrófono sin volver a preguntar en la sesión', 
   const { app, page } = await launch();
   await stubDialog(app, 0);
   const first = await getUserMedia(page, { audio: true });
-  // Sin micrófono físico Chromium responde NotFoundError: el permiso se concedió igualmente
   expect(['concedido', 'NotFoundError', 'NotReadableError']).toContain(first);
   test.info().annotations.push({ type: 'resultado', description: `getUserMedia con permiso: ${first}` });
   expect(await dialogCalls(app)).toHaveLength(1);
@@ -100,7 +94,6 @@ test('Cámara: siempre denegada y sin preguntar', async () => {
 test('Origen externo: se deniega sin preguntar aunque el usuario hubiera permitido', async () => {
   const { app } = await launch({ offline: false });
   await stubDialog(app, 0);
-  // Ventana no creada por la app, con un origen distinto de app://puno-musiclab
   await app.evaluate(async ({ BrowserWindow }) => {
     const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true } });
     await w.loadURL('http://localhost:3000/');
@@ -132,8 +125,6 @@ test('Seguridad del renderer: sin Node.js, API mínima, CSP, navegación y rutas
     process: 'undefined',
     module: 'undefined',
     buffer: 'undefined',
-    // Etapa 1: se añade la API fija de base de datos (sin SQL ni rutas de archivos)
-    // Etapa 3: API fija de autenticación, administración y exportación (sin secretos, rutas ni SQL)
     bridge: ['admin', 'auth', 'db', 'export', 'isElectron', 'platform', 'sqlite', 'windowControls'],
     dbApi: ['applyChanges', 'bootstrap', 'command', 'journal', 'resetDemo', 'setFlushHandler', 'status', 'validateRestore'],
     authApi: ['changePassword', 'login', 'logout', 'onEvent', 'park', 'recover', 'setLockHandler', 'setup', 'state', 'unlock'],
@@ -174,11 +165,9 @@ test('Seguridad del renderer: sin Node.js, API mínima, CSP, navegación y rutas
   expect(http.traversal).toBe(403);
   expect(http.missing).toBe(404);
 
-  // Navegación externa bloqueada
   await page.evaluate(() => { window.location.href = 'https://example.com/'; });
   await page.waitForTimeout(1000);
   expect(page.url().startsWith('app://puno-musiclab/')).toBe(true);
-  // window.open denegado
   expect(await page.evaluate(() => window.open('https://example.com/') === null)).toBe(true);
   expect(app.windows()).toHaveLength(1);
 

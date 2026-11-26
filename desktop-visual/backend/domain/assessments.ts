@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// 2.5 — Evaluaciones.
 import type { CommandHandler } from './commandBus.ts';
 import { stableStringify } from '../../frontend/shared/stableStringify.ts';
 import { activity, emptyOutput, insertNew, mergeOutputs } from './helpers.ts';
@@ -13,14 +11,9 @@ export const addAssessment: CommandHandler<'assessments.add'> = (ctx, { assessme
   );
 };
 
-/**
- * submissions.grade — transaccional (misma regla que el store):
- * entrega → rúbrica, comentario y «Calificada»; si ESTABA pendiente, la evaluación descuenta un pendiente
- * (y pasa a «Calificada» al llegar a 0); actividad «Práctica calificada». Repetirlo no vuelve a descontar.
- */
 export const gradeSubmission: CommandHandler<'submissions.grade'> = (ctx, { submissionId, rubric, feedback, activityId }, now) => {
   const current = ctx.repos.submissions.getById(submissionId);
-  if (!current || current.deleted) return emptyOutput(); // el store tampoco hace nada
+  if (!current || current.deleted) return emptyOutput();
   const sub = current.entity;
   const wasPending = sub.status === 'Pendiente';
   const total = rubric.afinacion + rubric.ritmo + rubric.tecnica + rubric.expresion;

@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Contrato de autenticación entre la interfaz y el proceso principal.
-// La interfaz nunca recibe contraseñas, hashes, códigos guardados ni tokens: solo esta descripción pública.
 import type { DbResult } from './ipc';
 import type { ExportKind, PermissionKey, RoleKey } from './permissions';
 
@@ -13,7 +10,6 @@ export interface SessionUser {
   role: RoleKey;
   roleName: string;
   groupOrDept: string | null;
-  /** Ficha de estudiante vinculada (solo cuentas de estudiante). */
   studentId: string | null;
   permissions: PermissionKey[];
 }
@@ -21,13 +17,9 @@ export interface SessionUser {
 export interface AuthState {
   phase: SessionPhase;
   user: SessionUser | null;
-  /** Minutos de inactividad antes del bloqueo. */
   idleMinutes: number;
-  /** Motivo del último bloqueo o cierre (para informar en la pantalla). */
   reason?: 'idle' | 'os-lock' | 'suspend' | 'blur' | 'max-age' | 'credentials-changed' | 'account-disabled' | 'logout' | null;
-  /** Solo en pruebas sin empaquetar (nunca en producción). */
   testMode?: boolean;
-  /** Recuperación administrativa pendiente tras restaurar una copia (sección 3.4). */
   adminRecoveryRequired?: boolean;
 }
 
@@ -39,7 +31,6 @@ export interface SetupRequest {
 
 export interface SetupResult {
   user: SessionUser;
-  /** Códigos de recuperación: se muestran UNA vez; solo se guarda su hash. */
   recoveryCodes: string[];
 }
 
@@ -59,7 +50,6 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
-/** Usuario tal como lo ve el Administrador (sin credenciales). */
 export interface AccountSummary {
   id: string;
   username: string;
@@ -113,7 +103,6 @@ export interface AuditQuery {
   from?: string;
   to?: string;
   limit?: number;
-  /** Paginación: filas anteriores a esta posición (rowid). */
   before?: number;
 }
 
@@ -126,7 +115,6 @@ export interface HeldOperationSummary {
   reason: string | null;
 }
 
-/** API de autenticación expuesta por el preload en window.punoDesktop.auth */
 export interface DesktopAuthApi {
   state(): Promise<DbResult<AuthState>>;
   setup(req: SetupRequest): Promise<DbResult<SetupResult>>;
@@ -161,7 +149,6 @@ export interface DesktopExportApi {
   save(request: { kind: ExportKind; options?: Record<string, unknown> }): Promise<DbResult<{ saved: boolean; fileName: string | null }>>;
 }
 
-/** Política de contraseñas (también se valida en el proceso principal). */
 export const PASSWORD_MIN_LENGTH = 15;
 export const PASSWORD_MAX_LENGTH = 128;
 export const IDLE_MINUTES_DEFAULT = 15;

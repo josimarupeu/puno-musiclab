@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Backend SQLite del proceso principal de Puno MusicLab.
-// Se compila con esbuild en dist-electron/backend.mjs y lo carga electron/main.mjs.
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { App, BrowserWindow as BrowserWindowType, Dialog, IpcMain, IpcMainInvokeEvent, MessageBoxOptions, PowerMonitor } from 'electron';
@@ -35,37 +32,24 @@ export interface BackendOptions {
   ipcMain: IpcMain;
   dialog: Dialog;
   powerMonitor: PowerMonitor;
-  /** true si las pruebas aislaron userData (PML_USER_DATA_DIR). */
   isolated: boolean;
-  /**
-   * Etapa 3: ganchos y cuentas de prueba. SOLO sin empaquetar y con datos aislados; en el ejecutable
-   * empaquetado es SIEMPRE false (aunque se definan variables PML_TEST_* o --offline-check).
-   */
   testMode: boolean;
   isTrustedSender: (event: IpcMainInvokeEvent | Electron.IpcMainEvent) => boolean;
   senderOrigin: (event: IpcMainInvokeEvent) => string | null;
   windowOps: WindowOps;
   saveDialog: SaveDialog;
-  /** Etapa 4: safeStorage de Electron (API asíncrona; DPAPI en Windows). */
   safeStorage: Parameters<typeof electronDpapi>[0];
-  /** Etapa 4: pantalla «Recuperar acceso a los datos» antes de abrir la base (ver main.mjs). */
   requestKeyRecovery: KeyBootDeps['requestRecovery'];
-  /** Etapa 4: reinicio ordenado tras activar el cifrado. */
   relaunch: () => void;
 }
 
 export interface Backend {
   paths: DataPaths;
   ctx: DbContext;
-  /** Etapa 4: claves y estado del cifrado. */
   keys: KeyManager;
-  /** Protege el cierre de la ventana: primero se guardan los cambios pendientes del renderer. */
   attachWindow(win: BrowserWindowType): void;
-  /** Etapa 3: el canal sqlite:status (y cualquier otro de main) exige una sesión activa. */
   requireSession(event: IpcMainInvokeEvent): void;
-  /** Etapa 3: el micrófono exige una sesión ACTIVA con classroom.record (además del origen de confianza). */
   canUseMicrophone(webContentsId: number): boolean;
-  /** Copia al salir (si hubo cambios) y cierre ordenado de la base. */
   shutdown(): void;
 }
 
@@ -87,12 +71,9 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
   log(`[app] ${PROYECTO_JYHH} · autor ${AUTOR_JYHH}`);
   log(`[db] modo=${paths.mode} base=${paths.dbFile}`);
 
-  // Variables de prueba: ignoradas por completo fuera del modo de prueba (nunca en el ejecutable empaquetado)
   const testEnv = (name: string) => (testMode ? process.env[name] : undefined);
   const box = async (options: MessageBoxOptions) => (await dialog.showMessageBox(options)).response;
 
-  // 0) Etapa 4 (SEC-1) — Claves ANTES de abrir la base: DPAPI, o clave de recuperación (otro equipo/perfil).
-  //    Con clave activa, la base, sus copias y los archivos auxiliares se leen y escriben cifrados.
   const installation = loadInstallation(paths.installationFile, paths.root);
   const keyManager = new KeyManager({
     paths,
@@ -161,7 +142,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     },
   };
 
-  // 1) Apertura con comprobación de integridad y recuperación
   let db: Db | null;
   let opened: Awaited<ReturnType<typeof openWithRecovery>>;
   try {
@@ -178,8 +158,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     ? { failNextWrites: 0, failImportAfterInsert: process.env.PML_TEST_FAIL_IMPORT === '1', failResetAfterDelete: false, stats: { applyChanges: 0, commands: 0 } }
     : null;
 
-  // 2) Etapa 3 — Vaciado ÚNICO del diario antiguo (sin autor) ANTES de la migración 0002, con la semántica
-  //    de la etapa 2. No es una excepción permanente: el bus solo acepta este actor con esquema < 2.
   const journal = new PendingJournal(paths.journalDir);
   if (hooks) {
     journal.failNextWrites = Number(process.env.PML_TEST_FAIL_JOURNAL ?? 0) || 0;
@@ -204,11 +182,9 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     }
   }
 
-  // 3) Migraciones ANTES de crear los repositorios definitivos. Copia verificada previa si había esquema.
   try {
     const preMigrationBackups = new BackupService(paths, MIGRATIONS, app.getVersion());
     if (hooks && testEnv('PML_TEST_FAIL_MIGRATION') === '0002') {
-      // Solo pruebas: la migración 0002 falla a mitad (debe revertirse entera)
       const original = MIGRATIONS[1].sql;
       (MIGRATIONS[1] as { sql: string }).sql = `${original}\nINSERT INTO tabla_inexistente_fallo_simulado VALUES (1);`;
     }
@@ -227,12 +203,10 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     (globalThis as { __pmlTestHooks?: TestHooks }).__pmlTestHooks = hooks;
   }
 
-  // 4) Seguridad: identidad de la instalación, roles, auditoría y registro externo
   if (installation.previousId) log('[seguridad] la carpeta de datos viene de otro equipo o usuario: nuevo identificador de instalación');
   const sec = attachSecurity(ctx, installation.installationId);
   if (sec.fallbackImported) log(`[auditoría] ${sec.fallbackImported} registro(s) incorporados desde el archivo de respaldo`);
   if (upgradeDrain) ctx.audit!.record({ action: 'upgrade.journalDrained', outcome: 'ok', details: upgradeDrain });
-  // Tras la migración, ninguna entrada sin autor se reproduce: se aparta (conservada) y se audita
   for (const e of journal.list().filter((x) => !x.actorUserId)) {
     journal.reject(e.id, 'operación sin autor (anterior a la etapa 3) que no pudo aplicarse durante la actualización');
     ctx.audit!.record({ action: 'journal.rejected', outcome: 'denied', targetType: e.kind, targetId: e.id, details: { motivo: 'sin autor' } });
@@ -273,7 +247,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     }
   };
 
-  // 5) Autenticación y sesiones
   const auth = new AuthService(ctx, {
     testMode,
     log,
@@ -284,7 +257,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
   if (testMode && testEnv('PML_TEST_ACCOUNTS') !== '0') await ensureTestAccounts(ctx, testEnv('PML_TEST_ACCOUNTS') === 'all', testEnv('PML_TEST_PASSWORD'));
   const journalService = new JournalService(ctx, journal, HANDLERS, classify);
 
-  // 6) Copia diaria (solo si ya hay datos)
   try {
     const last = ctx.backups.lastBackupAt();
     if (ctx.system.meta(META_INITIALIZED) && (!last || Date.now() - Date.parse(last) > DAY_MS)) {
@@ -295,7 +267,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     log(`[db] la copia diaria falló: ${(err as Error).message}`);
   }
 
-  // 7) IPC
   const { getFlushResolver } = registerDatabaseIpc({
     ipcMain: opts.ipcMain,
     ctx,
@@ -359,7 +330,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
 
   registerKeysIpc({ ipcMain: opts.ipcMain, ctx, auth, keys: keyManager, isTrustedSender: opts.isTrustedSender, log, relaunch: opts.relaunch });
 
-  // Reintento periódico del diario: SOLO las operaciones de los usuarios con sesión activa, bajo su identidad
   const journalRetry = setInterval(() => {
     if (journal.size() === 0) return;
     for (const wcId of windowFocus.keys()) {
@@ -367,13 +337,11 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
         const actor = auth.requireActor(wcId);
         journalService.drain(null, actor);
       } catch {
-        /* sin sesión activa o sigue fallando: se reintentará */
       }
     }
   }, Number(testEnv('PML_TEST_JOURNAL_RETRY_MS') ?? 30_000) || 30_000);
   journalRetry.unref?.();
 
-  // Inactividad medida por el proceso principal: entrada del sistema operativo + foco de la ventana
   const windowFocus = new Map<number, { focused: boolean; blurredAt: number | null }>();
   const idleTimer = setInterval(() => {
     let idleSeconds = 0;
@@ -385,7 +353,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
     auth.idleTick(idleSeconds, (wcId) => windowFocus.get(wcId) ?? { focused: true, blurredAt: null });
   }, testMode && testEnv('PML_TEST_IDLE_MS') ? 250 : 5_000);
   idleTimer.unref?.();
-  // Bloqueo de Windows y suspensión: bloqueo inmediato
   opts.powerMonitor.on('lock-screen', () => auth.lockAll('os-lock'));
   opts.powerMonitor.on('suspend', () => auth.lockAll('suspend'));
 
@@ -441,9 +408,6 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
             win.close();
             return;
           }
-          // En pruebas automatizadas no hay nadie para responder un diálogo: decisión fija
-          // (PML_TEST_CLOSE_UNSAVED: 0 reintentar, 1 cerrar sin guardar, 2 cancelar; por defecto 1 para que
-          // una prueba fallida nunca deje Electron colgado). La aplicación real siempre pregunta.
           const forced = testMode ? (process.env.PML_TEST_CLOSE_UNSAVED ?? '1') : undefined;
           if (forced !== undefined) log(`[db] cierre con cambios sin guardar (${r.pending ?? '?'}): decisión de prueba ${forced}`);
           const choice = forced !== undefined
@@ -483,24 +447,18 @@ export async function createBackend(opts: BackendOptions): Promise<Backend | nul
       } catch (err) {
         log(`[db] la copia al cerrar falló: ${(err as Error).message}`);
       }
-      ctx.onSecurityChange?.(); // la cabeza de la auditoría queda en el registro externo
+      ctx.onSecurityChange?.();
       try {
         ctx.db.pragma('wal_checkpoint(TRUNCATE)');
         ctx.db.close();
       } catch (err) {
         log(`[db] error al cerrar la base: ${(err as Error).message}`);
       }
-      keyManager.shutdown(); // borra las claves de la memoria
+      keyManager.shutdown();
     },
   };
 }
 
-/**
- * SOLO pruebas sin empaquetar: cuentas de prueba con datos ficticios.
- * - admin.prueba («Prof. Carlos Mamani», Administrador) y docente.prueba;
- * - con PML_TEST_ACCOUNTS=all también estudiante.prueba vinculada a la ficha est-1 (siembra la demostración).
- * Nunca existe en producción: createBackend solo la llama con testMode (sin empaquetar).
- */
 async function ensureTestAccounts(ctx: DbContext, includeStudent: boolean, password: string | undefined): Promise<void> {
   const repo = ctx.security!;
   if (repo.countUsers() > 0) return;

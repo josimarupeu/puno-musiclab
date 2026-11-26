@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Operaciones comunes de los manejadores de dominio (todas dentro de la transacción del comando).
 import type { ActivityItem } from '../../frontend/types/musiclab.ts';
 import type { CollectionName, EntityMap } from '../../frontend/shared/ipc.ts';
 import { stableStringify } from '../../frontend/shared/stableStringify.ts';
@@ -19,10 +17,6 @@ type Repo<C extends CollectionName> = {
 const repo = <C extends CollectionName>(ctx: DbContext, c: C) => ctx.repos[c] as unknown as Repo<C>;
 const without = (e: object, keys: string[]) => stableStringify({ ...e, ...Object.fromEntries(keys.map((k) => [k, undefined])) });
 
-/**
- * Alta con id del cliente (idempotente): si ya existe con el mismo contenido (sin contar los campos que
- * asigna el proceso principal, p. ej. el código) no hace nada; si existe distinto → conflicto (no se sobrescribe).
- */
 export function insertNew<C extends CollectionName>(
   ctx: DbContext,
   c: C,
@@ -40,14 +34,10 @@ export function insertNew<C extends CollectionName>(
     throw new DomainConflict(c, id, 'ya existe un registro distinto con ese id');
   }
   if (opts.at === 'start') r.upsertAtStart(entity, now);
-  else r.upsert(entity, now); // al final (posición siguiente)
+  else r.upsert(entity, now);
   return { output: { ...emptyOutput(), changed: true, touched: { [c]: [id] }, orderChanged: [c] }, replay: false };
 }
 
-/**
- * Reemplazo completo de un registro existente (como `map(x => x.id === id ? nuevo : x)` del store).
- * Si no existe, no hace nada (igual que el store). Los campos inmutables los conserva la base.
- */
 export function replaceExisting<C extends CollectionName>(
   ctx: DbContext,
   c: C,
@@ -73,7 +63,6 @@ export function replaceExisting<C extends CollectionName>(
   return { ...emptyOutput(), changed: true, touched: { [c]: [id] }, notices };
 }
 
-/** Establece campos con valores explícitos (idempotente). Si no existe, no hace nada. */
 export function setFields<C extends CollectionName>(ctx: DbContext, c: C, id: string, fields: Partial<EntityMap[C]>, now: string): HandlerOutput {
   const r = repo(ctx, c);
   const existing = r.getById(id);
@@ -84,14 +73,12 @@ export function setFields<C extends CollectionName>(ctx: DbContext, c: C, id: st
   return { ...emptyOutput(), changed: true, touched: { [c]: [id] } };
 }
 
-/** Borrado lógico de una lista explícita de ids (idempotente). */
 export function softDeleteMany<C extends CollectionName>(ctx: DbContext, c: C, ids: string[], now: string): HandlerOutput {
   const r = repo(ctx, c);
   const deleted = ids.filter((id) => r.softDelete(id, now) > 0);
   return deleted.length ? { ...emptyOutput(), changed: true, deleted: { [c]: deleted }, orderChanged: [c] } : emptyOutput();
 }
 
-/** Actividad asociada (misma regla que pushActivity del store) como salida de manejador. */
 export function activity(ctx: DbContext, a: Omit<ActivityItem, 'timeAgo'>, now: string): HandlerOutput {
   const out = pushActivity(ctx, a, now);
   return {

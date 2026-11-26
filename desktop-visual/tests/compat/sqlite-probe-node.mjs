@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Fase 1.0 — better-sqlite3 en Node.js (node tests/compat/sqlite-probe-node.mjs)
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

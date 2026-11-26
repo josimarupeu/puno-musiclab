@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type Database from 'better-sqlite3-multiple-ciphers';
 import type { Db } from '../database/connection.ts';
 
@@ -6,10 +5,6 @@ type Stmt = Database.Statement<unknown[]>;
 import { DEFINITIONS, fromRow, toRow, type EntityDefinition } from './definitions.ts';
 import type { CollectionName, EntityMap } from '../../frontend/shared/ipc.ts';
 
-/**
- * Repositorio genérico de una colección. Todo el SQL se construye UNA vez con los nombres
- * fijos de definitions.ts; los valores siempre van como parámetros.
- */
 export class EntityRepository<C extends CollectionName> {
   readonly def: EntityDefinition;
   private readonly stmts: {
@@ -68,7 +63,6 @@ export class EntityRepository<C extends CollectionName> {
     return { entity: fromRow<EntityMap[C]>(this.def, row), deleted: row.deleted_at !== null };
   }
 
-  /** Inserta o actualiza (y reactiva si estaba borrado). Un registro nuevo va al final salvo que se indique posición. */
   upsert(entity: EntityMap[C], now: string, position?: number): number {
     const { values, extra } = toRow(this.def, entity as unknown as Record<string, unknown>);
     const pos = position ?? (this.stmts.nextPosition.get() as { p: number }).p;
@@ -83,12 +77,10 @@ export class EntityRepository<C extends CollectionName> {
     return info.changes;
   }
 
-  /** Borrado lógico: el registro se conserva con deleted_at. */
   softDelete(id: string, now: string): number {
     return this.stmts.softDelete.run(now, now, id).changes;
   }
 
-  /** Fija el orden de la colección según la lista de ids (solo escribe las posiciones que cambian). */
   setOrder(ids: string[]): number {
     let changes = 0;
     ids.forEach((id, index) => {
@@ -97,12 +89,10 @@ export class EntityRepository<C extends CollectionName> {
     return changes;
   }
 
-  /** Ids activos en el orden de la interfaz. */
   activeIds(): string[] {
     return (this.stmts.activeIds.all() as Array<{ id: string }>).map((r) => r.id);
   }
 
-  /** Inserta (o actualiza) un registro como PRIMERO de la lista, igual que hace la interfaz. */
   upsertAtStart(entity: EntityMap[C], now: string): number {
     this.stmts.shiftActive.run();
     return this.upsert(entity, now, 0) + 1;
@@ -116,7 +106,6 @@ export class EntityRepository<C extends CollectionName> {
     return (this.stmts.countAll.get() as { n: number }).n;
   }
 
-  /** Solo para la sustitución transaccional de resetDemoData (tras una copia de seguridad). */
   deleteAllPhysically(): number {
     return this.stmts.deleteAll.run().changes;
   }

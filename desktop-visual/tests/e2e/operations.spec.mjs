@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 2 — Las 27 operaciones del store ejecutadas con las ACCIONES REALES (gancho de prueba __pmlTest)
-// en el navegador (localStorage) y en Electron (comandos en SQLite): equivalencia, cero lotes de diferencias,
-// persistencia al reabrir y aviso de "guardado" solo tras la confirmación. Carpetas de datos TEMPORALES.
 import { test, expect, _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -42,14 +38,12 @@ test.afterEach(async () => {
     try {
       pid = await Promise.race([app.evaluate(() => process.pid), new Promise((r) => setTimeout(() => r(null), 2_000))]);
     } catch {
-      /* ya cerrada */
     }
     const closed = await Promise.race([app.close().then(() => true, () => true), new Promise((r) => setTimeout(() => r(false), 10_000))]);
     if (!closed && pid) {
       try {
         process.kill(pid, 'SIGKILL');
       } catch {
-        /* ignorar */
       }
     }
   }
@@ -57,7 +51,6 @@ test.afterEach(async () => {
 
 const omit = `(o, ...k) => { const c = { ...o }; for (const x of k) delete c[x]; return c; }`;
 
-/** Las 27 operaciones, en el orden en que se ejecutan (cada una lee el estado vigente tras la anterior). */
 const STEPS = [
   ['resetDemoData', `(t) => t.actions.resetDemoData()`],
   ['setActiveRole', `(t) => t.actions.setActiveRole('estudiante')`],
@@ -93,15 +86,12 @@ const STEPS = [
 
 const STORE_OPERATIONS = new Set(STEPS.map(([n]) => n.replace(/ \(.*\)$/, '')));
 
-/** Ejecuta las operaciones una a una, esperando a que la interfaz (y en Electron, la cola) se estabilice. */
 async function runAll(page) {
   for (const [name, src] of STEPS) {
     await page.evaluate(() => {
       window.__pmlPrev = window.__pmlTest.state;
     });
     await page.evaluate(`(${src})(window.__pmlTest, ${omit})`);
-    // Esperar el nuevo render (en Electron el reinicio y la restauración son asíncronos: validan en el proceso principal)
-    // Etapa 3 (decisión B): en Electron setActiveRole no cambia nada (el rol lo determina la sesión)
     const roleNoop = name.startsWith('setActiveRole') && (await page.evaluate(() => window.__pmlTest.mode)) === 'sqlite';
     if (roleNoop) {
       await expect(page.getByRole('status')).toContainText('El rol lo determina la cuenta con la que iniciaste sesión.');
@@ -114,11 +104,6 @@ async function runAll(page) {
   }
 }
 
-/** Sustituye los ids generados con la hora por marcadores en orden de aparición. */
-/**
- * Etapa 3: la actividad de una grabación lleva el nombre de la cuenta de la sesión (en el navegador,
- * de desarrollo y sin cuentas, sigue siendo «Lucía Condori»). Es la ÚNICA diferencia admitida.
- */
 const SESSION_NAME = /"(Prof\. Carlos Mamani|Lucía Condori) envió grabación"/g;
 
 function canonical(value) {
@@ -147,7 +132,6 @@ test('inventario: el recorrido cubre las 27 operaciones del store', () => {
 });
 
 test('27 operaciones: navegador ↔ Electron equivalentes, cero lotes de diferencias y persistencia al reabrir', async () => {
-  // Navegador (localStorage)
   const browser = await launchApp(tmp('pml-ops-br-'), { browserMode: true });
   expect(await browser.page.evaluate(() => window.__pmlTest.mode)).toBe('localStorage');
   await runAll(browser.page);
@@ -155,7 +139,6 @@ test('27 operaciones: navegador ↔ Electron equivalentes, cero lotes de diferen
   const fromBrowser = await browser.page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), LEGACY_KEY);
   const browserScreen = await browser.page.evaluate(() => window.__pmlTest.state);
 
-  // Electron (comandos de dominio en SQLite)
   const userData = tmp('pml-ops-el-');
   let desktop = await launchApp(userData);
   expect(await desktop.page.evaluate(() => window.__pmlTest.mode)).toBe('sqlite');
@@ -167,7 +150,6 @@ test('27 operaciones: navegador ↔ Electron equivalentes, cero lotes de diferen
   await desktop.page.waitForTimeout(1_000);
   const stats = await desktop.app.evaluate(() => ({ ...globalThis.__pmlTestHooks.stats }));
   expect(stats.applyChanges, 'CERO lotes de diferencias: todas las operaciones van por comandos').toBe(0);
-  // 27 llamadas: los 2 cambios de rol ya no se envían (decisión B); el reinicio va por su canal
   expect(stats.commands, '27 llamadas (25 tipos de comando)').toBe(27);
   const fromElectron = await electronState(desktop.page);
   const electronScreen = await desktop.page.evaluate(() => window.__pmlTest.state);
@@ -178,13 +160,11 @@ test('27 operaciones: navegador ↔ Electron equivalentes, cero lotes de diferen
     expect(canonical(browserScreen[c]), `pantalla navegador = localStorage en ${c}`).toEqual(canonical(fromBrowser[c]));
   }
   expect(fromElectron.activeRole).toBe(fromBrowser.activeRole);
-  // Algunos resultados concretos
   expect(fromElectron.students[0]).toMatchObject({ name: 'Estudiante Ficticio E2E', code: 'PML-2026-049' });
   expect(fromElectron.instruments[0]).toMatchObject({ name: 'Pinkillo E2E editado', code: 'INST-013', archived: true });
   expect(fromElectron.aiMaterials.length).toBe(3);
   expect(fromElectron.notifications.every((n) => !n.unread)).toBe(true);
 
-  // Reabrir: mismo estado (nada perdido, nada duplicado)
   await desktop.app.close();
   launched.splice(launched.indexOf(desktop.app), 1);
   desktop = await launchApp(userData);
@@ -199,7 +179,6 @@ test('condición 3: el aviso de "guardado" aparece SOLO tras la confirmación de
   const { app, page } = await launchApp(userData);
   const addCollection = (title) =>
     page.evaluate(`((t, omit) => t.actions.addCollection({ ...omit(t.state.collections[0], 'id'), title: ${JSON.stringify(title)} }))(window.__pmlTest, ${omit})`);
-  // Registrar TODOS los avisos mostrados, en orden
   await page.evaluate(() => {
     window.__pmlToasts = [];
     const seen = () => {
@@ -211,12 +190,10 @@ test('condición 3: el aviso de "guardado" aparece SOLO tras la confirmación de
     new MutationObserver(seen).observe(document.body, { subtree: true, childList: true, characterData: true });
   });
 
-  // a) Sin fallos: el aviso de guardado llega tras la confirmación (el comando ya está en SQLite)
   await addCollection('Colección A');
   await expect(page.getByRole('status')).toContainText('Colección "Colección A" creada.');
   expect((await electronState(page)).collections.some((c) => c.title === 'Colección A')).toBe(true);
 
-  // b) SQLite falla: la colección se ve, queda protegida en el diario, y NUNCA se anuncia como guardada
   await app.evaluate(() => {
     globalThis.__pmlTestHooks.failNextWrites = 1000;
   });
@@ -227,7 +204,6 @@ test('condición 3: el aviso de "guardado" aparece SOLO tras la confirmación de
   const journalFile = path.join(userData, 'journal', 'pending-operations.json');
   expect(JSON.stringify(JSON.parse(fs.readFileSync(journalFile, 'utf8'))), 'la operación está en el diario en disco').toContain('Colección B');
 
-  // c) El disco vuelve: se guarda y el último aviso dice que TODO lo pendiente quedó guardado
   await app.evaluate(() => {
     globalThis.__pmlTestHooks.failNextWrites = 0;
   });

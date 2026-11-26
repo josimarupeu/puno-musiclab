@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import {
   Plus,
@@ -85,7 +84,7 @@ export const DashboardView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Welcome Header & Quick Actions */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -126,7 +125,7 @@ export const DashboardView: React.FC = () => {
         </div>
       </section>
 
-      {/* Four Statistic Cards */}
+      
       <section aria-label="Estadísticas principales" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
         <article className="h-full bg-surface-panel border border-outline rounded-lg p-5 flex flex-col justify-between gap-4">
           <header className="flex items-center justify-between">
@@ -197,11 +196,11 @@ export const DashboardView: React.FC = () => {
         </article>
       </section>
 
-      {/* Main Analytics & Schedule Grid */}
+      
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left 7 cols */}
+        
         <div className="lg:col-span-7 flex flex-col gap-5">
-          {/* Student Progress Chart */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col justify-between gap-4">
             <header className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
@@ -386,7 +385,7 @@ export const DashboardView: React.FC = () => {
             </footer>
           </article>
 
-          {/* Traditional Puno Instruments Quick Access */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <header className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
@@ -433,9 +432,9 @@ export const DashboardView: React.FC = () => {
           </article>
         </div>
 
-        {/* Right 5 cols */}
+        
         <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Upcoming Classes */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <header className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -529,7 +528,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </article>
 
-          {/* Recent Activity */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3 flex-1">
             <header className="flex items-center justify-between pb-1">
               <div className="flex items-center gap-2">

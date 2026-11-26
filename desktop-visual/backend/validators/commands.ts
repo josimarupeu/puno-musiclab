@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { z } from 'zod';
 import type { CommandEnvelope, CommandMap, CommandType } from '../../frontend/shared/commands.ts';
 import type { CollectionName } from '../../frontend/shared/ipc.ts';
@@ -7,7 +6,6 @@ import { approximateBytes, LIMITS, RequestValidationError, validateBatch as vali
 
 const id = () => z.string().min(1).max(200);
 
-/** Esquema de la carga útil de cada comando (estricto: sin campos desconocidos en el sobre). */
 const E = ENTITY_SCHEMAS;
 const rubric = z.strictObject({ afinacion: z.number().finite(), ritmo: z.number().finite(), tecnica: z.number().finite(), expresion: z.number().finite() });
 const ids = z.array(id()).max(LIMITS.maxEntitiesPerBatch);
@@ -50,8 +48,6 @@ export const COMMAND_PAYLOAD_SCHEMAS = {
   }),
 } as const satisfies { [K in CommandType]: z.ZodType };
 
-// Comprobación en compilación: la carga útil tipada de cada comando es aceptada por su esquema.
-// Las interfaces se convierten en tipos de objeto equivalentes (las interfaces no admiten firma de índice).
 type Indexable<T> = T extends (infer U)[] ? Indexable<U>[] : T extends object ? { [P in keyof T]: Indexable<T[P]> } : T;
 type Accepts<S extends z.ZodType, T> = [Indexable<T>] extends [z.input<S>] ? true : never;
 const _payloadChecks: { [K in CommandType]: Accepts<(typeof COMMAND_PAYLOAD_SCHEMAS)[K], CommandMap[K]> } = {
@@ -72,7 +68,6 @@ const envelopeSchema = z.strictObject({
   command: z.strictObject({ type: z.string().max(100), payload: z.unknown() }),
 });
 
-/** Valida el sobre y la carga útil del comando. */
 export function validateCommand(raw: unknown): CommandEnvelope {
   if (approximateBytes(raw) > LIMITS.maxBatchBytes) {
     throw new RequestValidationError('El comando supera el tamaño máximo permitido.', 'TOO_LARGE');
@@ -100,7 +95,6 @@ export function validateCommand(raw: unknown): CommandEnvelope {
   return { ...env.data, command: { type, payload: env.data.command.payload } } as CommandEnvelope;
 }
 
-/** Id de la entidad principal de una carga útil (para informar errores). */
 export function payloadEntityId(payload: unknown): string | null {
   if (!payload || typeof payload !== 'object') return null;
   const p = payload as Record<string, unknown>;
@@ -112,7 +106,6 @@ export function payloadEntityId(payload: unknown): string | null {
   return null;
 }
 
-/** Colección principal de cada comando (para informar errores). */
 export function commandCollection(type: CommandType): CollectionName {
   return COMMAND_COLLECTION[type];
 }
@@ -131,12 +124,10 @@ export type JournalInput =
   | { kind: 'command'; sessionId: string; commandId: string; command: CommandEnvelope['command'] }
   | { kind: 'batch'; sessionId: string; batch: import('../../frontend/shared/ipc.ts').ChangeBatch };
 
-/** Valida una entrada de "solo registrar en el diario" con los mismos esquemas que su envío real. */
 export function validateJournalInput(raw: unknown): JournalInput {
   const kind = (raw as { kind?: unknown })?.kind;
   if (kind === 'command') {
     const r = raw as { sessionId?: unknown; commandId?: unknown; command?: unknown };
-    // Se reutiliza la validación completa del sobre de comandos (seq ficticio: no se usa al registrar)
     const env = validateCommand({ sessionId: r.sessionId, seq: 1, commandId: r.commandId, command: r.command });
     const extra = Object.keys(raw as object).filter((k) => !['kind', 'sessionId', 'commandId', 'command'].includes(k));
     if (extra.length) throw new RequestValidationError('Entrada del diario con campos desconocidos.', 'VALIDATION');

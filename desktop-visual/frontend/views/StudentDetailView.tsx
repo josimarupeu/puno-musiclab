@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -60,7 +59,7 @@ export const StudentDetailView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
@@ -100,7 +99,7 @@ export const StudentDetailView: React.FC = () => {
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left 4 Cols: Profile */}
+        
         <div className="lg:col-span-4 flex flex-col gap-5">
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <div className="flex items-center gap-4">
@@ -194,7 +193,7 @@ export const StudentDetailView: React.FC = () => {
             </div>
           </article>
 
-          {/* Instruments Learned */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Music className="w-4 h-4 text-primary" />
@@ -215,9 +214,9 @@ export const StudentDetailView: React.FC = () => {
           </article>
         </div>
 
-        {/* Right 8 Cols */}
+        
         <div className="lg:col-span-8 flex flex-col gap-5">
-          {/* Attendance & Progress */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -241,7 +240,7 @@ export const StudentDetailView: React.FC = () => {
             </p>
           </article>
 
-          {/* Teacher Observations */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h3 className="font-headline text-[16px] font-bold text-on-surface">
@@ -266,7 +265,7 @@ export const StudentDetailView: React.FC = () => {
             />
           </article>
 
-          {/* Enrolled Course & History */}
+          
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <Award className="w-4 h-4 text-primary" />

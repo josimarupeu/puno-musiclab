@@ -1,14 +1,8 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// 2.4 — Cursos y lecciones.
 import type { Course } from '../../frontend/types/musiclab.ts';
 import type { CommandHandler } from './commandBus.ts';
 import { activity, emptyOutput, insertNew, mergeOutputs, replaceExisting } from './helpers.ts';
 import { nextUniqueCode } from './codes.ts';
 
-/**
- * courses.save — alta: al principio, código CUR-{101+n} ÚNICO, actividad «Curso creado»;
- * modificación: combina con lo existente (como el store) y conserva el código.
- */
 export const saveCourse: CommandHandler<'courses.save'> = (ctx, { course, isNew, activityId }, now) => {
   if (!isNew) return replaceExisting(ctx, 'courses', course, now, ['code']);
   const existing = ctx.repos.courses.getById(course.id);
@@ -29,7 +23,6 @@ export const saveCourse: CommandHandler<'courses.save'> = (ctx, { course, isNew,
   );
 };
 
-/** lessons.save — si existe se reemplaza; si no, se añade AL FINAL (como el store). */
 export const saveLesson: CommandHandler<'lessons.save'> = (ctx, { lesson }, now) => {
   const existing = ctx.repos.lessons.getById(lesson.id);
   if (existing && !existing.deleted) return replaceExisting(ctx, 'lessons', lesson, now);

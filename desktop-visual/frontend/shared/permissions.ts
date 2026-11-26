@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Catálogo de permisos, permisos por defecto de cada rol y permiso exigido por cada comando,
-// canal y exportación. Solo tipos y constantes: lo usan el proceso principal (autoridad) y la interfaz
-// (comodidad: ocultar lo que no se puede usar). La decisión real SIEMPRE la toma el proceso principal.
 import type { CommandType } from './commands';
 
 export const ROLE_KEYS = ['admin', 'docente', 'estudiante'] as const;
@@ -17,7 +13,6 @@ export interface PermissionDef {
   key: string;
   module: string;
   label: string;
-  /** Solo Administrador: no se puede conceder a otros roles (ni desde la matriz ni por IPC). */
   adminOnly?: boolean;
 }
 
@@ -45,7 +40,6 @@ export const PERMISSIONS = [
   { key: 'culture.manage', module: 'Cultura', label: 'Crear y editar contenido cultural' },
   { key: 'media.view', module: 'Multimedia', label: 'Ver la biblioteca multimedia' },
   { key: 'media.manage', module: 'Multimedia', label: 'Importar, editar, marcar y eliminar recursos' },
-  // Etapa 4: importar ARCHIVOS reales (diálogo del sistema, validación y cifrado en el proceso principal)
   { key: 'media.import', module: 'Multimedia', label: 'Importar archivos de audio, vídeo, imagen, PDF y partituras' },
   { key: 'ai.use', module: 'Asistente IA', label: 'Usar el Asistente IA' },
   { key: 'ai.materials', module: 'Asistente IA', label: 'Ver y gestionar borradores del Asistente IA' },
@@ -68,7 +62,6 @@ export const PERMISSIONS = [
   { key: 'audit.export', module: 'Administración', label: 'Exportar la auditoría', adminOnly: true },
   { key: 'settings.manage', module: 'Administración', label: 'Configurar seguridad, institución y sistema', adminOnly: true },
   { key: 'license.manage', module: 'Administración', label: 'Gestionar la licencia', adminOnly: true },
-  // Etapa 4 (SEC-1): protección de datos personales
   { key: 'consents.manage', module: 'Protección de datos', label: 'Registrar y revocar consentimientos', adminOnly: true },
   { key: 'dataRights.manage', module: 'Protección de datos', label: 'Atender derechos de acceso, rectificación y supresión', adminOnly: true },
   { key: 'keys.manage', module: 'Protección de datos', label: 'Gestionar el cifrado y la clave de recuperación', adminOnly: true },
@@ -97,17 +90,12 @@ const ESTUDIANTE_DEFAULTS: PermissionKey[] = [
   'export.manual',
 ];
 
-/** Permisos iniciales. El Administrador los tiene TODOS y no se pueden modificar. */
 export const DEFAULT_ROLE_PERMISSIONS: Record<RoleKey, readonly PermissionKey[]> = {
   admin: PERMISSION_KEYS,
   docente: DOCENTE_DEFAULTS,
   estudiante: ESTUDIANTE_DEFAULTS,
 };
 
-/**
- * Permiso exigido por cada comando de dominio. Exhaustivo: si se añade un comando sin permiso, no compila.
- * null = el comando ya no se acepta (settings.setRole: el rol lo decide la sesión, decisión B).
- */
 export const COMMAND_PERMISSIONS: { [K in CommandType]: PermissionKey | null } = {
   'instruments.add': 'instruments.manage',
   'instruments.update': 'instruments.manage',
@@ -137,7 +125,6 @@ export const COMMAND_PERMISSIONS: { [K in CommandType]: PermissionKey | null } =
   'data.restore': 'backup.restore',
 };
 
-/** Tipos de exportación (las genera el proceso principal a partir de datos autorizados). */
 export const EXPORT_KINDS = ['courses', 'students', 'manual', 'institutional', 'technicalLog', 'audit', 'backup', 'aiHistory'] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 
@@ -148,17 +135,13 @@ export const EXPORT_PERMISSIONS: Record<ExportKind, PermissionKey> = {
   institutional: 'export.institutional',
   technicalLog: 'export.technicalLog',
   audit: 'audit.export',
-  // Copia manual .pmlbak: todos los datos académicos (incluidas las fichas completas) → solo Administrador
   backup: 'backup.full',
-  // Historial del Asistente IA: solo los borradores autorizados (sin conversaciones)
   aiHistory: 'ai.materials',
 };
 
-/** Campos sensibles de la ficha de estudiante (decisión 6: solo Administrador). */
 export const SENSITIVE_STUDENT_FIELDS = ['dni', 'address', 'phone', 'email', 'age'] as const;
 export const REDACTED_TEXT = 'Restringido';
 
-/** Vista de la interfaz que corresponde a cada rol (el rol ya no se elige libremente). */
 export function viewRoleOf(role: RoleKey): 'docente' | 'estudiante' {
   return role === 'estudiante' ? 'estudiante' : 'docente';
 }

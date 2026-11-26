@@ -1,9 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Puerta de autenticación (solo Electron).
-// - Sin sesión activa NO se piden datos (db:bootstrap exige sesión en el proceso principal).
-// - Con sesión activa: se cargan los datos ya filtrados para esa cuenta y se monta la aplicación.
-// - Bloqueo: el preload entrega lo pendiente (parkEntries) al proceso principal, que recarga la ventana.
-// - Cambio de permisos: se guarda lo pendiente y se recarga para recibir la nueva proyección.
 import React, { useCallback, useEffect, useState } from 'react';
 import type { AuthState } from '../../shared/auth';
 import { getPersistence, initPersistence } from '../../core/database/persistence';
@@ -45,14 +39,12 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }, [auth]);
 
   useEffect(() => {
-    // Al bloquearse: entregar lo pendiente para el diario (una sola vez; luego el proceso principal recarga)
     auth.setLockHandler(async () => {
       const p = getPersistence();
       return p.mode === 'sqlite' ? p.adapter.parkEntries() : [];
     });
     auth.onEvent((event) => {
       if (event.type === 'changed') {
-        // Nuevos permisos: guardar lo pendiente y recargar para recibir los datos que corresponden
         const p = getPersistence();
         const flush = p.mode === 'sqlite' ? p.adapter.flushForClose() : Promise.resolve();
         void flush.finally(() => window.location.reload());

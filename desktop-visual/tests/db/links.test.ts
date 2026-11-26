@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 (I3) — Integridad de los vínculos cuenta ↔ ficha de estudiante en restauraciones y reinicio de la
-// demostración. Bases de prueba AISLADAS (carpetas temporales). Si la operación se rechaza, nada cambia.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,7 +30,6 @@ function user(ctx: DbContext, id: string, role: 'admin' | 'estudiante', studentI
   return testActor(role, { userId: id, username: id, studentId, permissions: ctx.security!.permissionsOf(role) });
 }
 
-/** Estado completo comparable: datos, cuentas, auditoría y copias. */
 function fullState(ctx: DbContext) {
   return {
     data: loadSnapshot(ctx),
@@ -54,13 +50,11 @@ test('I3 · data.restore que eliminaría una ficha vinculada a una cuenta: CONST
   const before = fullState(ctx);
   const sinLucia = before.data.students.filter((s) => s.id !== 'est-1').map(clone);
   const cmd = { type: 'data.restore', payload: { snapshot: { students: sinLucia, courses: before.data.courses.map(clone) }, activityId: 'act-restaurar-1' } };
-  // Directamente en el bus
   assert.throws(
     () => executeCommand(ctx, env(cmd), HANDLERS, admin),
     (e: unknown) => toDbError(e).code === 'CONSTRAINT' && toDbError(e).invalid?.[0]?.id === 'est-1' && /vinculada a una cuenta/.test(toDbError(e).invalid![0].issues[0])
   );
   assert.deepEqual(fullState(ctx), before, 'nada cambió');
-  // Por el diario (como llega desde la interfaz): se rechaza, no queda pendiente ni se reintenta
   const journal = new PendingJournal(path.join(tempDir(), 'journal'));
   journal.load();
   const svc = new JournalService(ctx, journal, HANDLERS, (e) => (['CONSTRAINT', 'VALIDATION', 'FORBIDDEN'].includes(toDbError(e).code) ? 'permanent' : 'transient'));
@@ -68,7 +62,6 @@ test('I3 · data.restore que eliminaría una ficha vinculada a una cuenta: CONST
   assert.equal(journal.size(), 0);
   assert.deepEqual(fullState(ctx), before, 'nada cambió');
   assert.equal(ctx.security!.userById('u-lucia')!.student_id, 'est-1', 'el vínculo sigue intacto');
-  // Control positivo: una restauración que CONSERVA la ficha vinculada sí se aplica
   const sinMateo = before.data.students.filter((s) => s.id !== 'est-2').map(clone);
   executeCommand(ctx, env({ type: 'data.restore', payload: { snapshot: { students: sinMateo }, activityId: 'act-restaurar-2' } }), HANDLERS, admin);
   const after = loadSnapshot(ctx);
@@ -79,14 +72,12 @@ test('I3 · data.restore que eliminaría una ficha vinculada a una cuenta: CONST
 test('I3 · resetDemo con una cuenta vinculada a una ficha que no está en la demostración: rechazado ANTES de la copia y nada cambia; por IPC → CONSTRAINT', async () => {
   const ctx = seeded();
   const admin = user(ctx, 'u-admin', 'admin', null);
-  // Ficha nueva (no existe en la demostración) vinculada a una cuenta
   const extra = { ...clone(loadSnapshot(ctx).students[0]), id: 'est-extra-vinculada', code: 'PML-2026-049', name: 'Estudiante Ficticio Vinculado' };
   executeCommand(ctx, env({ type: 'students.add', payload: { student: extra, activityId: 'act-extra' } }), HANDLERS, admin);
   user(ctx, 'u-extra', 'estudiante', 'est-extra-vinculada');
   const before = fullState(ctx);
   assert.throws(() => resetToDemo(ctx), (e: unknown) => toDbError(e).code === 'CONSTRAINT' && toDbError(e).invalid?.[0]?.id === 'est-extra-vinculada');
   assert.deepEqual(fullState(ctx), before, 'nada cambió (tampoco se creó la copia previa)');
-  // Por el canal real db:reset-demo (Administrador con sesión)
   const handlers = new Map<string, (e: unknown, a?: unknown) => Promise<DbResult<PersistedSnapshot>>>();
   const auth = new AuthService(ctx, { testMode: true, log: () => undefined, windowOps: { send: () => undefined, resetWindow: async () => undefined } });
   auth.testLogin(5, 'u-admin');

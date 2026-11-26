@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +8,6 @@ import { migrate } from '../../backend/database/migrator.ts';
 import { MIGRATIONS } from '../../backend/database/migrations/index.ts';
 import { buildPaths, ensureDirectories, type DataPaths } from '../../backend/database/paths.ts';
 
-/** Carpeta temporal aislada (nunca userData real). */
 export function tempDir(prefix = 'pml-dbtest-'): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
@@ -41,14 +39,12 @@ export function count(db: Db, table: string, where = 'deleted_at is null'): numb
   return (db.prepare(`select count(*) as n from ${table}${where ? ` where ${where}` : ''}`).get() as { n: number }).n;
 }
 
-// ------------------------------------------------------------------ etapa 3
 import type { UserActor } from '../../backend/security/actor.ts';
 import { DEFAULT_ROLE_PERMISSIONS, type RoleKey } from '../../frontend/shared/permissions.ts';
 import type { DbContext } from '../../backend/services/context.ts';
 import { attachSecurity } from '../../backend/security/setupSecurity.ts';
 import { AuthService } from '../../backend/auth/authService.ts';
 
-/** Autor de prueba (las operaciones de las etapas 1–2 ahora siempre tienen autor). */
 export function testActor(role: RoleKey = 'admin', over: Partial<UserActor> = {}): UserActor {
   return {
     kind: 'user',
@@ -64,13 +60,8 @@ export function testActor(role: RoleKey = 'admin', over: Partial<UserActor> = {}
 }
 export const TEST_ACTOR = testActor('admin');
 
-/** Hash con formato válido que NO corresponde a ninguna contraseña (para cuentas que no inician sesión). */
 export const UNUSABLE_HASH = 'scrypt$v=1$N=131072,r=8,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
-/**
- * Seguridad real sobre un contexto de prueba: roles, auditoría y un AuthService con una sesión
- * abierta para la ventana 0 (cuenta Administrador de prueba, sin contraseña utilizable).
- */
 export function withAuth(ctx: DbContext, role: RoleKey = 'admin', studentId: string | null = null): { auth: AuthService; userId: string } {
   if (!ctx.security) attachSecurity(ctx, '01900000-0000-7000-8000-000000000001');
   const now = ctx.now();
@@ -81,18 +72,12 @@ export function withAuth(ctx: DbContext, role: RoleKey = 'admin', studentId: str
   return { auth, userId };
 }
 
-/** Crea en la base la cuenta del autor de prueba (las grabaciones guardan su dueño con clave foránea). */
 export function ensureActorUser(ctx: DbContext, actor: UserActor = TEST_ACTOR): void {
   if (!ctx.security) attachSecurity(ctx, '01900000-0000-7000-8000-000000000001');
   if (ctx.security!.userById(actor.userId)) return;
   ctx.security!.insertUser({ id: actor.userId, username: actor.username, displayName: actor.displayName, role: actor.role, groupOrDept: null, email: null, studentId: actor.studentId, passwordHash: UNUSABLE_HASH, mustChangePassword: false, createdBy: null, now: ctx.now() });
 }
 
-/**
- * Etapa 4: sustituto de safeStorage (DPAPI) para arrancar el backend completo en pruebas.
- * Envuelve con AES-256-GCM y una clave fija por sustituto (equivale a «este equipo»).
- */
-/** Mismo «equipo» durante todo el proceso de pruebas (los reinicios del backend lo reutilizan). */
 const TEST_MACHINE = randomBytes(32);
 
 export function fakeSafeStorage(machine: Buffer = TEST_MACHINE) {

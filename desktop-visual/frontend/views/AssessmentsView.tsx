@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ClipboardList,
@@ -44,11 +43,9 @@ export const AssessmentsView: React.FC = () => {
   } = useMusicLab();
   const can = useCan();
 
-  // Panel general filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('Todos');
 
-  // Create form state (CrearEvaluacion.html)
   const [newTitle, setNewTitle] = useState('Interpretación de Sikuri de Taquile — Nivel I');
   const [newCourse, setNewCourse] = useState(courses[0]?.title ?? 'Zampoña básica');
   const [newInstrument, setNewInstrument] = useState('Zampoña / Siku');
@@ -89,7 +86,6 @@ export const AssessmentsView: React.FC = () => {
     { id: 'c-4', label: 'Respuesta teórica escrita', points: 4 },
   ]);
 
-  // Review state (RevisionPracticas.html)
   const [selectedSubId, setSelectedSubId] = useState(submissions[0]?.id ?? 'sub-1');
   const activeSubIndex = Math.max(
     0,
@@ -107,7 +103,6 @@ export const AssessmentsView: React.FC = () => {
   const [playProgress, setPlayProgress] = useState(42);
   const [volumePct, setVolumePct] = useState(85);
 
-  // Results filter (ResultadosProgreso.html)
   const [resultsCourseFilter, setResultsCourseFilter] = useState('Todos los cursos');
 
   useEffect(() => {
@@ -301,7 +296,7 @@ export const AssessmentsView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Sub-navigation + Contextual Action Row */}
+      
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav
           aria-label="Herramientas de evaluación"
@@ -418,7 +413,7 @@ export const AssessmentsView: React.FC = () => {
         )}
       </div>
 
-      {/* TAB 1: PANEL GENERAL */}
+      
       {assessmentTab === 'panel' && (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -545,10 +540,10 @@ export const AssessmentsView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: CREAR EVALUACIÓN (CrearEvaluacion.html) */}
+      
       {assessmentTab === 'crear' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column: General Configuration */}
+          
           <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <h2 className="font-headline text-[18px] font-bold text-on-surface">
               Configuración general
@@ -686,7 +681,7 @@ export const AssessmentsView: React.FC = () => {
             </div>
           </section>
 
-          {/* Right Column: Questions & Grading Rubric */}
+          
           <div className="lg:col-span-5 flex flex-col gap-5">
             <section className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3.5">
               <div className="flex items-center justify-between">
@@ -826,10 +821,10 @@ export const AssessmentsView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: REVISIÓN DE PRÁCTICAS (RevisionPracticas.html) */}
+      
       {assessmentTab === 'revision' && (
         <div className="flex flex-col gap-4">
-          {/* Quick Submissions Strip */}
+          
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {submissions.map((sub) => {
               const selected = sub.id === activeSub?.id;
@@ -870,7 +865,7 @@ export const AssessmentsView: React.FC = () => {
 
           {activeSub && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Left Column: Student Info, Audio Player & Instructions */}
+              
               <div className="lg:col-span-7 flex flex-col gap-4">
                 <section className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
@@ -905,7 +900,7 @@ export const AssessmentsView: React.FC = () => {
                   </span>
                 </section>
 
-                {/* Integrated Audio Player for Student Recording */}
+                
                 <section className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-headline text-[15px] font-semibold text-on-surface">
@@ -916,7 +911,7 @@ export const AssessmentsView: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Waveform */}
+                  
                   <div className="bg-surface-subtle border border-outline rounded-md p-4 flex items-center justify-center gap-1.5 h-24">
                     {waveformHeights.map((h, idx) => (
                       <span
@@ -996,7 +991,7 @@ export const AssessmentsView: React.FC = () => {
                 </section>
               </div>
 
-              {/* Right Column: Manual Teacher Evaluation & Feedback */}
+              
               <section className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <h2 className="font-headline text-[18px] font-bold text-on-surface">
@@ -1075,7 +1070,7 @@ export const AssessmentsView: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Final Grade */}
+                
                 <div className="flex items-center justify-between p-3.5 rounded bg-primary-muted border border-primary">
                   <span className="font-headline text-[15px] font-semibold text-on-surface">
                     Calificación final
@@ -1121,12 +1116,12 @@ export const AssessmentsView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: RESULTADOS Y PROGRESO (ResultadosProgreso.html) */}
+      
       {assessmentTab === 'resultados' && (
         <div className="flex flex-col gap-5">
-          {/* Top Charts Row */}
+          
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Rendimiento por curso */}
+            
             <section className="lg:col-span-6 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-headline text-[18px] font-bold text-on-surface">
@@ -1157,7 +1152,7 @@ export const AssessmentsView: React.FC = () => {
               </div>
             </section>
 
-            {/* Gráfico de progreso mensual */}
+            
             <section className="lg:col-span-6 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-headline text-[18px] font-bold text-on-surface">
@@ -1219,7 +1214,7 @@ export const AssessmentsView: React.FC = () => {
             </section>
           </div>
 
-          {/* Bottom Row: Student Grades & Teacher Observations */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg overflow-hidden">
             <div className="px-5 py-3 border-b border-outline flex items-center justify-between">
               <h2 className="font-headline text-[18px] font-bold text-on-surface">

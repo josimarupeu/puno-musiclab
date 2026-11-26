@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 2 — Diario local de operaciones pendientes (archivo independiente de SQLite).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,7 +33,6 @@ function setup() {
   return { ctx, journal, report, service: new JournalService(ctx, journal, HANDLERS, classify) };
 }
 
-/** "Reinicio": base y diario reabiertos desde disco, sin nada en memoria. */
 function restart(ctx: DbContext, journalDir: string) {
   ctx.db.close();
   const ctx2 = createContext(openDatabase(ctx.paths.dbFile), ctx.paths, 'test', { failNextWrites: 0, failImportAfterInsert: false, failResetAfterDelete: false });
@@ -57,7 +54,6 @@ const countName = (ctx: DbContext, name: string) =>
   (ctx.db.prepare('select count(*) n from instruments where name = ?').get(name) as { n: number }).n;
 const entry = (id: string): JournalEntry => ({ id, kind: 'command', sessionId: 's', createdAt: new Date().toISOString(), attempts: 0 });
 
-// ------------------------------------------------------------------ archivo
 test('archivo: añadir y borrar es duradero (otra instancia lo lee igual) y no duplica por id', () => {
   const dir = tempDir();
   const j = new PendingJournal(dir);
@@ -77,10 +73,10 @@ test('corrupción: archivo actual truncado → se recupera la versión anterior,
   const j = new PendingJournal(dir);
   j.load();
   j.add(entry('a'));
-  j.add(entry('b')); // actual = [a,b], anterior = [a]
+  j.add(entry('b'));
   const prevBefore = fs.readFileSync(`${j.file}.prev`);
   const actual = fs.readFileSync(j.file, 'utf8');
-  fs.writeFileSync(j.file, actual.slice(0, Math.floor(actual.length / 2))); // escritura incompleta
+  fs.writeFileSync(j.file, actual.slice(0, Math.floor(actual.length / 2)));
   const j2 = new PendingJournal(dir);
   const report = j2.load();
   assert.equal(report.source, 'anterior');
@@ -126,7 +122,7 @@ test('caída durante el renombrado: falta el actual pero el temporal está compl
   j.load();
   j.add(entry('a'));
   j.add(entry('b'));
-  fs.renameSync(j.file, `${j.file}.tmp`); // simula: temporal escrito y actual movido, sin renombrado final
+  fs.renameSync(j.file, `${j.file}.tmp`);
   const j2 = new PendingJournal(dir);
   const report = j2.load();
   assert.equal(report.source, 'temporal');
@@ -134,7 +130,6 @@ test('caída durante el renombrado: falta el actual pero el temporal está compl
   assert.equal(report.unrecoverable, false);
 });
 
-// ------------------------------------------------------------------ servicio
 test('se registra en el diario ANTES de SQLite: si SQLite falla, la operación queda en el diario', () => {
   const { ctx, journal, service } = setup();
   const { env } = addCommand('Antes de SQLite');
@@ -163,7 +158,7 @@ test('orden: lo pendiente más antiguo se aplica antes que lo nuevo; se borra de
   const b = addCommand('Segundo');
   ctx.hooks!.failNextWrites = 1;
   assert.throws(() => service.submitCommand(a.env, TEST_ACTOR));
-  service.submitCommand(b.env, TEST_ACTOR); // aplica "Primero" y luego "Segundo"
+  service.submitCommand(b.env, TEST_ACTOR);
   assert.equal(journal.size(), 0);
   const ids = loadSnapshot(ctx).instruments.map((i) => i.id);
   assert.ok(ids.indexOf(b.instrument.id) < ids.indexOf(a.instrument.id), 'Segundo quedó más arriba: se aplicó después');
@@ -175,12 +170,11 @@ test('cierre inesperado con escritura fallando → al reiniciar se recupera y se
   const { env } = addCommand('Recuperado');
   s1.ctx.hooks!.failNextWrites = 1;
   assert.throws(() => s1.service.submitCommand(env, TEST_ACTOR));
-  const s2 = restart(s1.ctx, s1.journal.dir); // la app "cae" y vuelve a abrirse
+  const s2 = restart(s1.ctx, s1.journal.dir);
   const summary = s2.service.recoverFor(TEST_ACTOR, s2.report);
   assert.deepEqual([summary.applied, summary.pending, summary.rejected], [1, 0, 0]);
   assert.equal(countName(s2.ctx, 'Recuperado'), 1);
   assert.equal(s2.journal.size(), 0);
-  // Otro reinicio: nada que reaplicar, sin duplicados
   const s3 = restart(s2.ctx, s2.journal.dir);
   assert.equal(s3.service.recoverFor(TEST_ACTOR, s3.report).applied, 0);
   assert.equal(countName(s3.ctx, 'Recuperado'), 1);
@@ -191,8 +185,8 @@ test('caída ENTRE guardar en SQLite y borrar del diario → al reiniciar se rea
   const s1 = setup();
   const { env } = addCommand('Ya guardado');
   s1.journal.add({ actorUserId: TEST_ACTOR.userId, id: env.commandId, kind: 'command', sessionId: env.sessionId, createdAt: new Date().toISOString(), attempts: 0, command: env.command });
-  s1.service.submitCommand(env, TEST_ACTOR); // guarda y borra…
-  s1.journal.add({ actorUserId: TEST_ACTOR.userId, id: env.commandId, kind: 'command', sessionId: env.sessionId, createdAt: new Date().toISOString(), attempts: 0, command: env.command }); // …pero simulamos que el borrado no llegó al disco
+  s1.service.submitCommand(env, TEST_ACTOR);
+  s1.journal.add({ actorUserId: TEST_ACTOR.userId, id: env.commandId, kind: 'command', sessionId: env.sessionId, createdAt: new Date().toISOString(), attempts: 0, command: env.command });
   const s2 = restart(s1.ctx, s1.journal.dir);
   const summary = s2.service.recoverFor(TEST_ACTOR, s2.report);
   assert.equal(summary.applied, 1);
@@ -247,7 +241,6 @@ test('lotes registrados solo en el diario quedan absorbidos por el lote real pos
   ctx.db.close();
 });
 
-// ------------------------------------------------------------------ adaptador
 test('adaptador: mientras las escrituras fallan, cada operación nueva se registra en el diario (no queda solo en memoria)', async () => {
   const { ctx, journal, service } = setup();
   const events: PersistenceEvent[] = [];
@@ -289,7 +282,6 @@ test('adaptador: mientras las escrituras fallan, cada operación nueva se regist
   await adapter.flush();
   assert.equal(events.at(-1)?.kind, 'error');
   assert.match(String(events.at(-1)!.kind === 'error' ? events.at(-1)!.message : ''), /registrados en el diario local/);
-  // Durante el fallo: un comando nuevo y un cambio por diferencias (no migrado)
   const second = addCommand('Dos').instrument;
   state = { ...state, instruments: [second, ...state.instruments] };
   adapter.enqueueCommand({ type: 'instruments.add', payload: { instrument: second, activityId: 'act-dos' } }, [['instruments', second.id], ['activities', 'act-dos']]);
@@ -302,7 +294,6 @@ test('adaptador: mientras las escrituras fallan, cada operación nueva se regist
   assert.equal(diff && diff.kind === 'batch' && diff.batch.upserts.instruments, undefined, 'sin los registros de comandos en cola');
   assert.equal(journal.size(), 3, 'tres operaciones duraderas en el diario');
 
-  // "Caída" y reinicio con escritura disponible: todo se recupera sin duplicados
   const s2 = restart(ctx, journal.dir);
   const summary = s2.service.recoverFor(TEST_ACTOR, s2.report);
   assert.deepEqual([summary.applied, summary.pending, summary.rejected], [3, 0, 0]);

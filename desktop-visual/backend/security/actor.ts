@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Quién ejecuta una operación. Lo determina SIEMPRE el proceso principal (sesión), nunca React.
 import type { PermissionKey, RoleKey } from '../../frontend/shared/permissions.ts';
 
 export interface UserActor {
@@ -9,16 +7,10 @@ export interface UserActor {
   displayName: string;
   role: RoleKey;
   permissions: ReadonlySet<PermissionKey>;
-  /** Ficha de estudiante vinculada (obligatoria para operaciones que dependen de student_id). */
   studentId: string | null;
-  /** Sesión de autenticación (no la sesión de datos del renderer). */
   sessionId: string | null;
 }
 
-/**
- * Vaciado ÚNICO del diario antiguo durante la actualización (esquema < 2, antes de la migración 0002).
- * El bus lo rechaza si el esquema ya es ≥ 2: no es una excepción permanente de autorización.
- */
 export interface UpgradeActor {
   kind: 'upgrade';
 }

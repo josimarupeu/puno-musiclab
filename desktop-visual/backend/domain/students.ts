@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// 2.3 — Estudiantes. Misma regla que el store: al principio, código PML-2026-{14 + 7n} (D4, año conservado),
-// actividad «Estudiante matriculado». Mejora: código ÚNICO (si está ocupado se avanza de 7 en 7) e inmutable.
 import type { Student } from '../../frontend/types/musiclab.ts';
 import type { CommandHandler } from './commandBus.ts';
 import { activity, insertNew, mergeOutputs, replaceExisting } from './helpers.ts';
@@ -8,7 +5,6 @@ import { nextUniqueCode, pad3 } from './codes.ts';
 import { changedSensitiveFields, protectSensitive } from '../security/authorization.ts';
 import { can } from '../security/actor.ts';
 
-/** Etapa 3 (decisión 6): sin students.editSensitive, DNI/dirección/teléfono/correo/edad no se modifican. */
 function guardSensitive(ctx: Parameters<CommandHandler<'students.add'>>[0], s: Student): { student: Student; ignored: string[] } {
   if (!ctx.actor || ctx.actor.kind !== 'user' || can(ctx.actor, 'students.editSensitive')) return { student: s, ignored: [] };
   return { student: protectSensitive(ctx, s), ignored: changedSensitiveFields(ctx, s) };

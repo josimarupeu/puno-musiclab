@@ -1,12 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Autenticación y sesiones (proceso principal).
-//
-// - La sesión vive en memoria, ligada al webContents de la ventana. La interfaz solo recibe AuthState.
-// - Cada petición protegida pasa por requireActor(): sesión activa, cuenta activa sin retención,
-//   credential_version igual (si no, la sesión TERMINA) y authz_version (si cambió, se actualizan los permisos).
-// - Inactividad: la mide el proceso principal (powerMonitor + foco de la ventana), nunca la interfaz.
-// - Al bloquear: la interfaz guarda lo pendiente en el diario (auth:park, una sola vez y con autorización)
-//   y la ventana se RECARGA: no quedan datos privados, grabaciones ni recursos en memoria.
 import { randomUUID } from 'node:crypto';
 import type { AuthState, ChangePasswordRequest, LoginRequest, RecoverRequest, SessionUser, SetupRequest, SetupResult } from '../../frontend/shared/auth.ts';
 import { IDLE_MINUTES_DEFAULT, IDLE_MINUTES_MAX, IDLE_MINUTES_MIN } from '../../frontend/shared/auth.ts';
@@ -45,7 +36,6 @@ export class AuthError extends Error {
 
 export interface WindowOps {
   send(wcId: number, channel: string, payload: unknown): void;
-  /** Limpia cachés y almacenamiento privado (NO el localStorage anterior, regla de la etapa 1) y recarga. */
   resetWindow(wcId: number): Promise<void>;
 }
 
@@ -62,7 +52,6 @@ interface Session {
   lockReason: LockReason | null;
   parkOpen: boolean;
   parkTimer: NodeJS.Timeout | null;
-  /** Sesiones de datos (bootstrap) abiertas con esta sesión: un renderer anterior no puede reutilizarlas. */
   dataSessions: Set<string>;
 }
 
@@ -70,9 +59,7 @@ export interface AuthOptions {
   testMode: boolean;
   log: (m: string) => void;
   windowOps: WindowOps;
-  /** Reloj monótono (ms) para límites en memoria: un cambio de hora del sistema no los salta. */
   monotonic?: () => number;
-  /** Solo pruebas sin empaquetar: inactividad en ms. */
   testIdleMs?: number;
 }
 
@@ -109,7 +96,6 @@ export class AuthService {
     return this.opts.monotonic ? this.opts.monotonic() : performance.now();
   }
 
-  // ------------------------------------------------------------------ estado
   idleMinutes(): number {
     const v = Number(this.ctx.system.setting<number>(SETTING_IDLE_MINUTES) ?? IDLE_MINUTES_DEFAULT);
     return Math.min(IDLE_MINUTES_MAX, Math.max(IDLE_MINUTES_MIN, Number.isFinite(v) ? v : IDLE_MINUTES_DEFAULT));
@@ -119,7 +105,6 @@ export class AuthService {
     return this.opts.testMode && this.opts.testIdleMs ? this.opts.testIdleMs : this.idleMinutes() * 60_000;
   }
 
-  /** Recuperación administrativa: ningún Administrador utilizable (p. ej. tras restaurar una copia). */
   adminRecoveryRequired(): boolean {
     return this.repo.countUsers() > 0 && this.repo.activeAdminCount() === 0;
   }
@@ -151,11 +136,6 @@ export class AuthService {
     return this.sessions.get(wcId) ?? null;
   }
 
-  // ------------------------------------------------------------------ guardia de cada petición
-  /**
-   * Devuelve el actor de la sesión o lanza UnauthenticatedError. Comprueba en CADA petición el estado real
-   * de la cuenta: desactivación o nuevas credenciales terminan la sesión; nuevos permisos se aplican.
-   */
   requireActor(wcId: number, opts: { allowRestricted?: boolean } = {}): UserActor {
     const s = this.sessions.get(wcId);
     if (!s) throw new UnauthenticatedError('UNAUTHENTICATED');
@@ -194,7 +174,6 @@ export class AuthService {
     };
   }
 
-  /** Recorre las sesiones abiertas aplicando cambios de cuenta/permisos de inmediato (tras un cambio de seguridad). */
   refreshAll(): void {
     for (const wcId of [...this.sessions.keys()]) {
       const s = this.sessions.get(wcId)!;
@@ -202,7 +181,6 @@ export class AuthService {
       try {
         this.requireActor(wcId, { allowRestricted: true });
       } catch {
-        /* requireActor ya terminó la sesión si correspondía */
       }
     }
   }
@@ -215,7 +193,6 @@ export class AuthService {
     return Boolean(this.sessions.get(wcId)?.dataSessions.has(dataSessionId));
   }
 
-  // ------------------------------------------------------------------ límites de intentos
   private checkGlobalRate(): void {
     const now = this.mono();
     const wait = this.lastAttemptMono + GLOBAL_MIN_INTERVAL_MS - now;
@@ -255,12 +232,10 @@ export class AuthService {
     this.monoLocks.delete(scope);
   }
 
-  /** Desbloqueo de una cuenta por el Administrador. */
   unlockAccount(username: string): void {
     this.clearFailures(`login:${normalizeUsername(username)}`);
   }
 
-  // ------------------------------------------------------------------ configuración inicial
   async setup(wcId: number, req: SetupRequest): Promise<SetupResult> {
     const emergency = this.adminRecoveryRequired() && !this.hasUsableAdminCode();
     if (this.repo.countUsers() > 0 && !emergency) throw new AuthError('CONFLICT', 'La aplicación ya está configurada.');
@@ -276,7 +251,6 @@ export class AuthService {
       for (const c of codes) hashed.push({ publicId: c.publicId, hash: await hashSecret(c.code) });
       const id = newId();
       const now = this.ctx.now();
-      // BEGIN IMMEDIATE: una configuración simultánea (otra instancia, otra ventana) no puede intercalarse
       this.ctx.db
         .transaction(() => {
           const stillEmergency = this.adminRecoveryRequired() && !this.hasUsableAdminCode();
@@ -322,7 +296,6 @@ export class AuthService {
     );
   }
 
-  // ------------------------------------------------------------------ inicio de sesión
   async login(wcId: number, req: LoginRequest): Promise<AuthState> {
     const typed = typeof req?.username === 'string' ? req.username.slice(0, 64) : '';
     const password = typeof req?.password === 'string' ? req.password : '';
@@ -334,7 +307,6 @@ export class AuthService {
     let needsRehash = false;
     if (user && password.length <= 1024) ({ ok, needsRehash } = await verifySecret(password, user.password_hash));
     else await dummyVerify(password.slice(0, 1024));
-    // Tras la espera se vuelve a leer la cuenta: pudo cambiar mientras se verificaba
     const fresh = user ? this.repo.userById(user.id) : null;
     if (!ok || !fresh || fresh.password_hash !== user!.password_hash) {
       this.registerFailure(scope, LOGIN_MAX_FAILURES, LOGIN_LOCK_BASE_MS, LOGIN_LOCK_MAX_MS);
@@ -376,7 +348,6 @@ export class AuthService {
     });
   }
 
-  /** Solo pruebas sin empaquetar: abre la sesión de una cuenta de prueba sin contraseña. */
   testLogin(wcId: number, username: string): boolean {
     if (!this.opts.testMode) return false;
     const u = this.repo.userByUsername(username);
@@ -385,7 +356,6 @@ export class AuthService {
     return true;
   }
 
-  // ------------------------------------------------------------------ recuperación con código
   async recover(req: RecoverRequest): Promise<{ recovered: true }> {
     const scope = 'recovery';
     this.checkGlobalRate();
@@ -409,7 +379,6 @@ export class AuthService {
     let consumed = false;
     this.ctx.db
       .transaction(() => {
-        // Consumo atómico: una segunda recuperación simultánea con el mismo código no marca nada
         if (row.generation !== this.repo.currentGeneration(user.id)) return;
         if (!this.repo.consumeRecoveryCode(row.id, now)) return;
         this.repo.setPassword(user.id, hash, false, now);
@@ -426,7 +395,6 @@ export class AuthService {
     return { recovered: true };
   }
 
-  // ------------------------------------------------------------------ desbloqueo y cambio de contraseña
   async unlock(wcId: number, password: unknown): Promise<AuthState> {
     const s = this.sessions.get(wcId);
     if (!s || s.phase !== 'locked') throw new AuthError('CONFLICT', 'No hay ninguna sesión bloqueada.');
@@ -446,7 +414,7 @@ export class AuthService {
       try {
         this.checkLock(scope);
       } catch (e) {
-        this.end(wcId, 'logout'); // se agotaron los intentos: la sesión bloqueada se cierra
+        this.end(wcId, 'logout');
         throw e;
       }
       throw new AuthError('AUTH_FAILED', 'Contraseña incorrecta.');
@@ -457,7 +425,6 @@ export class AuthService {
     cur.phase = user.must_change_password ? 'restricted' : 'active';
     cur.lockReason = null;
     this.ctx.audit!.record({ action: 'auth.unlock', outcome: 'ok', actor: this.actorOf(user, cur.id), targetType: 'user', targetId: user.id });
-    // Comprueba cuenta y credenciales actuales (pudieron cambiar durante el bloqueo)
     this.requireActor(wcId, { allowRestricted: true });
     return this.state(wcId);
   }
@@ -478,7 +445,6 @@ export class AuthService {
     }
     if (current.normalize('NFC') === next) throw new PasswordPolicyError('La nueva contraseña debe ser distinta de la actual.');
     const hash = await hashSecret(next);
-    // Revalidación tras la espera: la sesión debe seguir siendo la misma
     const s = this.sessions.get(wcId);
     if (!s || s.userId !== user.id || this.repo.userById(user.id)!.credential_version !== s.credentialVersion) throw new UnauthenticatedError('UNAUTHENTICATED');
     const now = this.ctx.now();
@@ -489,7 +455,6 @@ export class AuthService {
     })();
     this.clearFailures(scope);
     this.ctx.onSecurityChange?.();
-    // Esta sesión continúa con la nueva versión; cualquier otra del mismo usuario termina
     const updated = this.repo.userById(user.id)!;
     this.endUserSessions(user.id, 'credentials-changed', wcId);
     s.credentialVersion = updated.credential_version;
@@ -497,7 +462,6 @@ export class AuthService {
     return this.state(wcId);
   }
 
-  // ------------------------------------------------------------------ cierre, bloqueo y diario de la sesión bloqueada
   logout(wcId: number): void {
     const s = this.sessions.get(wcId);
     if (!s) return;
@@ -506,7 +470,6 @@ export class AuthService {
     this.end(wcId, 'logout', false);
   }
 
-  /** Termina la sesión: la ventana se limpia y se recarga (los datos privados desaparecen de memoria). */
   end(wcId: number, reason: LockReason, notify = true): void {
     const s = this.sessions.get(wcId);
     if (!s) return;
@@ -531,7 +494,6 @@ export class AuthService {
     s.parkOpen = true;
     this.ctx.audit!.record({ action: 'auth.lock', outcome: 'ok', actorUsername: this.repo.userById(s.userId)?.username ?? null, targetType: 'user', targetId: s.userId, details: { motivo: reason } });
     this.opts.windowOps.send(wcId, 'auth:event', { type: 'locked', state: this.state(wcId) });
-    // La interfaz dispone de unos segundos para guardar lo pendiente en el diario; después se recarga SIEMPRE
     s.parkTimer = setTimeout(() => this.closePark(wcId, s.id), PARK_WINDOW_MS);
   }
 
@@ -539,7 +501,6 @@ export class AuthService {
     for (const wcId of [...this.sessions.keys()]) this.lock(wcId, reason);
   }
 
-  /** auth:park: una sola vez por bloqueo y solo durante la ventana de bloqueo. */
   takePark(wcId: number): UserActor {
     const s = this.sessions.get(wcId);
     if (!s || s.phase !== 'locked' || !s.parkOpen) throw new AuthError('FORBIDDEN', 'No se pueden guardar operaciones en este momento.');
@@ -555,11 +516,10 @@ export class AuthService {
     if (s.parkTimer) clearTimeout(s.parkTimer);
     s.parkTimer = null;
     s.parkOpen = false;
-    s.dataSessions.clear(); // el renderer anterior ya no puede enviar nada con sus sesiones de datos
+    s.dataSessions.clear();
     void this.opts.windowOps.resetWindow(wcId);
   }
 
-  /** Inactividad (llamado periódicamente por el proceso principal con datos del sistema operativo). */
   idleTick(systemIdleSeconds: number, focus: (wcId: number) => { focused: boolean; blurredAt: number | null }): void {
     const limit = this.idleMs();
     for (const [wcId, s] of [...this.sessions]) {
@@ -585,7 +545,6 @@ export class AuthService {
     this.emit(wcId, 'changed');
   }
 
-  // ------------------------------------------------------------------ utilidades de cuentas (las usa accounts.ts)
   async newTemporaryPassword(): Promise<{ plain: string; hash: string }> {
     const plain = temporaryPassword();
     return { plain, hash: await hashSecret(plain) };
@@ -603,7 +562,7 @@ export class AuthService {
     const codes = Array.from({ length: RECOVERY_CODE_COUNT }, () => newRecoveryCode());
     const hashed: Array<{ publicId: string; hash: string }> = [];
     for (const c of codes) hashed.push({ publicId: c.publicId, hash: await hashSecret(c.code) });
-    this.requireActor(wcId); // revalidación tras la espera
+    this.requireActor(wcId);
     const now = this.ctx.now();
     this.ctx.db.transaction(() => {
       this.repo.replaceRecoveryCodes(user.id, hashed, now);

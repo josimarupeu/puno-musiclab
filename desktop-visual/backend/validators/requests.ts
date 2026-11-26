@@ -1,9 +1,7 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { z } from 'zod';
 import { COLLECTIONS, type ChangeBatch, type CollectionName, type InvalidItem } from '../../frontend/shared/ipc.ts';
 import { activeRoleSchema, ENTITY_SCHEMAS, formatIssues } from './entities.ts';
 
-/** Límites de una petición (protegen al proceso principal de cargas excesivas). */
 export const LIMITS = {
   maxBatchBytes: 8 * 1024 * 1024,
   maxEntitiesPerBatch: 20_000,
@@ -41,7 +39,6 @@ export function approximateBytes(value: unknown): number {
   }
 }
 
-/** Valida un lote completo. Si algo no es válido, NO se aplica nada y se devuelve la lista de problemas. */
 export function validateBatch(raw: unknown): ChangeBatch {
   if (approximateBytes(raw) > LIMITS.maxBatchBytes) {
     throw new RequestValidationError('El lote de cambios supera el tamaño máximo permitido.', 'TOO_LARGE');
@@ -95,13 +92,8 @@ export function validateBootstrapRequest(raw: unknown): { legacyRaw: string | nu
   return res.data;
 }
 
-/** Colecciones que restoreBackupData puede reemplazar (mismas que el store). */
 export const RESTORABLE = ['courses', 'lessons', 'students', 'assessments', 'culture', 'media'] as const;
 
-/**
- * Valida un snapshot de restauración ANTES de que el store lo aplique.
- * Cada colección presente debe ser una lista de entidades válidas.
- */
 export function validateRestoreSnapshot(raw: unknown): InvalidItem[] {
   if (approximateBytes(raw) > LIMITS.maxBatchBytes) {
     return [{ collection: 'batch', id: null, issues: ['El archivo supera el tamaño máximo permitido.'] }];
@@ -127,7 +119,6 @@ export function validateRestoreSnapshot(raw: unknown): InvalidItem[] {
       else if (itemId) seen.add(itemId);
     }
   }
-  // Relaciones por id dentro de la restauración (lecciones → cursos)
   if (Array.isArray(obj.lessons) && Array.isArray(obj.courses) && !invalid.length) {
     const courseIds = new Set((obj.courses as Array<{ id: string }>).map((c) => c.id));
     for (const l of obj.lessons as Array<{ id: string; courseId: string }>) {

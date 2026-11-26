@@ -1,13 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Adaptador de persistencia del renderer hacia SQLite (a través de window.punoDesktop.db).
-//
-// Garantías (condición 4):
-// - Solo se envía lo que cambió respecto a lo ÚLTIMO CONFIRMADO por SQLite (no se reescribe toda la base).
-// - Un único envío en curso; cada lote se calcula a partir del estado MÁS RECIENTE, de modo que una
-//   operación antigua nunca puede sobrescribir cambios posteriores (además, main rechaza lotes viejos por seq).
-// - Si un envío falla, NO se descarta nada: los cambios quedan pendientes, se informa y se reintenta
-//   (automático con espera creciente, o inmediato con retryNow()).
-// - Si un registro concreto no es válido, se aparta solo ese registro y el resto se guarda.
 import {
   COLLECTIONS,
   type ApplyResult,
@@ -24,12 +14,10 @@ import type { CommandEnvelope, CommandResult, DomainCommand } from '../../shared
 export interface PersistenceTransport {
   applyChanges(batch: ChangeBatch): Promise<DbResult<ApplyResult>>;
   command(envelope: CommandEnvelope): Promise<DbResult<CommandResult>>;
-  /** Solo registrar en el diario local (mientras las escrituras fallan). */
   journal(entry: JournalEntryInput): Promise<DbResult<{ journaled: true; pending: number }>>;
   resetDemo(): Promise<DbResult<PersistedSnapshot>>;
 }
 
-/** Cambios que el store debe aplicar para coincidir con el resultado autoritativo de un comando. */
 export interface ReconcilePatch {
   upserts: Partial<Record<CollectionName, Array<{ id: string }>>>;
   deletes: Partial<Record<CollectionName, string[]>>;
@@ -46,9 +34,7 @@ export type PersistenceEvent =
 interface QueuedCommand {
   commandId: string;
   command: DomainCommand;
-  /** Registros que el comando modifica (para conciliar y, si se rechaza, apartarlos). */
   keys: Array<[CollectionName, string]>;
-  /** Se llama SOLO cuando el proceso principal confirma el comando (aviso de "guardado"). */
   onApplied?: (result: CommandResult) => void;
 }
 
@@ -68,7 +54,7 @@ interface CommittedCollection {
 
 interface PreparedBatch {
   payload: ChangeBatch;
-  upsertJson: Map<string, string>; // clave colección+id → json enviado
+  upsertJson: Map<string, string>;
   desiredOrder: Partial<Record<CollectionName, string[]>>;
   role: PersistedSnapshot['activeRole'] | null;
   size: number;
@@ -82,15 +68,10 @@ export class SqlitePersistenceAdapter {
   private committed = {} as Record<CollectionName, CommittedCollection>;
   private committedRole: PersistedSnapshot['activeRole'];
   private latest: PersistedSnapshot;
-  /** Registros rechazados por validación: clave → json rechazado (se reintenta cuando cambia). */
   private blocked = new Map<string, string>();
-  /** Registros de comandos rechazados: se apartan con su valor del próximo estado recibido. */
   private blockOnNextState = new Set<string>();
-  /** Comandos de dominio pendientes, en orden (etapa 2). */
   private commands: QueuedCommand[] = [];
-  /** Hay comandos cuyo cambio aún no llegó en un estado (schedule): no se calculan diferencias. */
   private awaitingState = false;
-  /** Resultados confirmados cuando la pantalla aún no tenía su cambio: se concilian con el siguiente estado. */
   private deferredResults: CommandResult[] = [];
   private seq = 0;
   private running: Promise<FlushResult> | null = null;
@@ -121,11 +102,6 @@ export class SqlitePersistenceAdapter {
     return () => this.listeners.delete(listener);
   }
 
-  /**
-   * Encola un comando de dominio (etapa 2). El store ya aplicó el cambio en pantalla; aquí se envía
-   * la operación con significado. Mientras su cambio no llegue en un estado (schedule), no se calculan
-   * diferencias: así la red de seguridad nunca puede deshacer el cambio recién hecho.
-   */
   enqueueCommand(
     command: DomainCommand,
     keys: Array<[CollectionName, string]>,
@@ -135,30 +111,22 @@ export class SqlitePersistenceAdapter {
     this.commands.push(queued);
     this.awaitingState = true;
     if (this.failing) {
-      // Mientras las escrituras fallan, el comando se registra igualmente en el diario local para que
-      // no quede solo en memoria (se aplicará en orden en el próximo intento o al reiniciar).
       void this.journalOnly({ kind: 'command', sessionId: this.sessionId, commandId: queued.commandId, command });
       return;
     }
     void this.flush();
   }
 
-  /** Comandos pendientes (para pruebas y diagnóstico). */
   pendingCommands(): number {
     return this.commands.length;
   }
 
-  /** Etapa 3: la sesión no está activa (bloqueo, cierre o cambio obligatorio de contraseña). */
   private authPaused = false;
 
   isAuthPaused(): boolean {
     return this.authPaused;
   }
 
-  /**
-   * Etapa 3 — Al bloquearse la sesión: todo lo que aún no está confirmado, listo para guardarse en el diario
-   * con la identidad de la sesión (auth:park). Nada queda solo en memoria cuando la ventana se recarga.
-   */
   parkEntries(): JournalEntryInput[] {
     const entries: JournalEntryInput[] = this.commands.map((q) => ({ kind: 'command', sessionId: this.sessionId, commandId: q.commandId, command: q.command }));
     if (!this.awaitingState) {
@@ -169,19 +137,15 @@ export class SqlitePersistenceAdapter {
     return entries;
   }
 
-  /** El store llama aquí con cada nuevo estado. */
   schedule(snapshot: PersistedSnapshot): void {
     this.latest = snapshot;
     this.awaitingState = false;
     this.captureBlocks();
-    // Conciliaciones aplazadas: ahora el estado ya incluye los cambios de esos comandos
     if (this.deferredResults.length) {
       const pending = this.deferredResults;
       this.deferredResults = [];
       for (const result of pending) this.reconcile(result);
     }
-    // Mientras hay un fallo pendiente, el reintento programado (o Ctrl+S) enviará el estado más reciente;
-    // entretanto, los cambios nuevos (no cubiertos por comandos) se registran en el diario local.
     if (this.failing) {
       this.journalPendingDiff();
       return;
@@ -189,14 +153,12 @@ export class SqlitePersistenceAdapter {
     void this.flush();
   }
 
-  /** Reintenta ya (Ctrl+S). */
   retryNow(): Promise<FlushResult> {
     this.cancelRetry();
     this.failing = false;
     return this.flush();
   }
 
-  /** Número de registros/ajustes pendientes de guardar (incluye los apartados por validación). */
   pendingCount(): number {
     return this.commands.length + (this.awaitingState ? 0 : (this.prepare()?.size ?? 0));
   }
@@ -205,7 +167,6 @@ export class SqlitePersistenceAdapter {
     return this.failing;
   }
 
-  /** Antes de cerrar la ventana: intenta guardar todo lo pendiente. */
   async flushForClose(): Promise<FlushResult> {
     if (this.running) await this.running.catch(() => undefined);
     this.cancelRetry();
@@ -215,13 +176,11 @@ export class SqlitePersistenceAdapter {
     return { ok: r.ok && pending === 0, pending, message: r.message };
   }
 
-  /** resetDemoData: espera al envío en curso y sustituye los datos en una transacción del proceso principal. */
   async resetToDemo(): Promise<PersistedSnapshot> {
     if (this.running) await this.running.catch(() => undefined);
     this.cancelRetry();
     const res = await this.transport.resetDemo();
     if (!res.ok) throw new Error(res.error.message);
-    // El reinicio sustituye todos los datos: los comandos pendientes quedan superados
     this.commands = [];
     this.deferredResults = [];
     this.awaitingState = false;
@@ -237,7 +196,6 @@ export class SqlitePersistenceAdapter {
 
   flush(): Promise<FlushResult> {
     if (this.running) {
-      // Ya hay un envío: al terminar se vuelve a calcular con el estado más reciente.
       return this.running.then(() => (this.failing ? { ok: false, pending: this.pendingCount() } : this.flush()));
     }
     const run = this.loop().finally(() => {
@@ -247,8 +205,6 @@ export class SqlitePersistenceAdapter {
     return run;
   }
 
-  // ------------------------------------------------------------------ interno
-  /** Tras un fallo, el aviso de recuperación se da cuando ya no queda nada pendiente (es el último visible). */
   private recoveryPending = false;
 
   private done(): FlushResult {
@@ -262,17 +218,15 @@ export class SqlitePersistenceAdapter {
   private async loop(): Promise<FlushResult> {
     if (this.authPaused) return { ok: false, pending: this.pendingCount(), message: 'La sesión no está activa.' };
     for (let guard = 0; guard < 50; guard++) {
-      // 1) Comandos de dominio, en orden
       if (this.commands.length) {
         const outcome = await this.sendFirstCommand();
         if (outcome === 'next') continue;
         return outcome;
       }
-      // 2) Red de seguridad por diferencias (solo con un estado que ya incluye los comandos)
       if (this.awaitingState) return this.done();
       const batch = this.prepare();
       if (!batch) return this.done();
-      batch.payload.seq = ++this.seq; // cada intento consume un número: nunca se reutiliza
+      batch.payload.seq = ++this.seq;
       let res: DbResult<ApplyResult>;
       try {
         res = await this.transport.applyChanges(batch.payload);
@@ -284,18 +238,16 @@ export class SqlitePersistenceAdapter {
         this.lastJournaledDiff = null;
         if (this.failing || this.retryIndex > 0) {
           this.retryIndex = 0;
-          this.recoveryPending = true; // se anuncia cuando TODO lo pendiente quedó guardado
+          this.recoveryPending = true;
         }
         this.failing = false;
-        continue; // puede haber cambios nuevos llegados durante el envío
+        continue;
       }
       if (isAuthError(res.error.code)) {
-        // Sin sesión activa: nada se pierde (queda en pantalla y, al bloquearse, va al diario); no se reintenta solo
         this.authPaused = true;
         return { ok: false, pending: this.pendingCount(), message: res.error.message };
       }
       if (res.error.code === 'FORBIDDEN') {
-        // Sin permiso: se apartan esos cambios (siguen en pantalla) y se avisa; nunca se reintentan solos
         for (const [k, json] of batch.upsertJson) this.blocked.set(k, json);
         this.emit({ kind: 'invalid', invalid: [], message: `${res.error.message} Los cambios siguen en pantalla pero no se guardaron.` });
         return { ok: false, pending: this.pendingCount(), message: res.error.message };
@@ -320,12 +272,9 @@ export class SqlitePersistenceAdapter {
             (invalid.length > 3 ? '…' : '') +
             '). Siguen en pantalla; el resto de cambios se guarda normalmente.',
         });
-        continue; // reintenta de inmediato sin los registros apartados
+        continue;
       }
-      // Error transitorio (E/S, disco, etc.): se conserva todo y se reintenta más tarde
       this.failing = true;
-      // El proceso principal ya registró este lote en el diario (salvo que fallara el propio diario):
-      // se recuerda para no volver a registrar los mismos cambios.
       if (!/diario/i.test(res.error.message)) this.lastJournaledDiff = stableStringify({ ...batch.payload, seq: 0 });
       const pending = batch.size;
       this.emit({
@@ -363,8 +312,8 @@ export class SqlitePersistenceAdapter {
         if (this.blockOnNextState.has(key) || exclude?.has(key)) continue;
         const blockedJson = this.blocked.get(key);
         if (blockedJson !== undefined) {
-          if (blockedJson === json) continue; // sigue igual de inválido: no se reenvía
-          this.blocked.delete(key); // cambió: se vuelve a intentar
+          if (blockedJson === json) continue;
+          this.blocked.delete(key);
         }
         upserts.push(item);
         upsertJson.set(key, json);
@@ -402,9 +351,7 @@ export class SqlitePersistenceAdapter {
     if (batch.role) this.committedRole = batch.role;
   }
 
-  /** Último lote de diferencias registrado en el diario mientras fallaban las escrituras (evita repetirlo). */
   private lastJournaledDiff: string | null = null;
-  /** La última operación no pudo ni registrarse en el diario (disco no disponible). */
   private journalFailed = false;
 
   private async journalOnly(entry: JournalEntryInput): Promise<void> {
@@ -423,7 +370,6 @@ export class SqlitePersistenceAdapter {
     }
   }
 
-  /** Registra en el diario los cambios por diferencias pendientes (sin los registros de comandos en cola). */
   private journalPendingDiff(): void {
     if (this.awaitingState) return;
     const exclude = new Set(this.commands.flatMap((q) => q.keys.map(([c, id]) => keyOf(c, id))));
@@ -435,7 +381,6 @@ export class SqlitePersistenceAdapter {
     void this.journalOnly({ kind: 'batch', batch: { ...batch.payload, seq: Math.max(this.seq, 1) } });
   }
 
-  /** Envía el primer comando de la cola. 'next' = seguir procesando. */
   private async sendFirstCommand(): Promise<'next' | FlushResult> {
     const queued = this.commands[0];
     const envelope: CommandEnvelope = { sessionId: this.sessionId, seq: ++this.seq, commandId: queued.commandId, command: queued.command };
@@ -448,17 +393,13 @@ export class SqlitePersistenceAdapter {
     if (res.ok) {
       this.commands.shift();
       this.applyCommandResult(res.value);
-      // Solo ahora la operación está guardada: aviso de confirmación (condición 3)
       try {
         queued.onApplied?.(res.value);
       } catch {
-        /* un aviso defectuoso no detiene la persistencia */
       }
-      // Tras un fallo, el aviso de recuperación va DESPUÉS para que sea el último visible
-      // (dice que TODO lo pendiente quedó guardado, no solo esta operación)
       if (this.failing || this.retryIndex > 0) {
         this.retryIndex = 0;
-        this.recoveryPending = true; // se anuncia cuando TODO lo pendiente quedó guardado
+        this.recoveryPending = true;
       }
       this.failing = false;
       return 'next';
@@ -468,8 +409,6 @@ export class SqlitePersistenceAdapter {
       return { ok: false, pending: this.pendingCount(), message: res.error.message };
     }
     if (res.error.code === 'VALIDATION' || res.error.code === 'CONSTRAINT' || res.error.code === 'FORBIDDEN') {
-      // El comando no puede aplicarse: se aparta (el cambio sigue en pantalla) y se continúa con el resto.
-      // La red de seguridad tampoco lo enviará mientras no cambie.
       this.commands.shift();
       for (const [c, id] of queued.keys) this.blockOnNextState.add(keyOf(c, id));
       this.captureBlocks();
@@ -486,7 +425,6 @@ export class SqlitePersistenceAdapter {
       });
       return 'next';
     }
-    // Error transitorio: el comando se conserva en la cola y se reintenta
     this.failing = true;
     const pending = this.pendingCount();
     this.emit({
@@ -499,7 +437,6 @@ export class SqlitePersistenceAdapter {
     return { ok: false, pending, message: res.error.message };
   }
 
-  /** Lo confirmado pasa a ser el resultado autoritativo; si la pantalla difiere, se pide conciliar. */
   private applyCommandResult(result: CommandResult): void {
     for (const c of COLLECTIONS) {
       const committed = this.committed[c];
@@ -509,8 +446,6 @@ export class SqlitePersistenceAdapter {
       if (order) committed.order = [...order];
     }
     if (result.settings?.activeRole) this.committedRole = result.settings.activeRole;
-    // Si la pantalla todavía no incluye el cambio de este comando, conciliar ahora compararía con un
-    // estado desactualizado: se aplaza hasta el siguiente schedule().
     if (this.awaitingState) {
       this.deferredResults.push(result);
       return;
@@ -518,9 +453,7 @@ export class SqlitePersistenceAdapter {
     this.reconcile(result);
   }
 
-  /** Compara el resultado autoritativo con la pantalla y, si difiere, pide al store que lo refleje. */
   private reconcile(result: CommandResult): void {
-    // Registros con otros comandos todavía en cola: se concilian cuando llegue el último
     const laterKeys = new Set(this.commands.flatMap((q) => q.keys.map(([c, id]) => keyOf(c, id))));
     const laterCollections = new Set(this.commands.flatMap((q) => q.keys.map(([c]) => c)));
     const patch: ReconcilePatch = { upserts: {}, deletes: {}, order: {} };
@@ -531,7 +464,6 @@ export class SqlitePersistenceAdapter {
       for (const e of (result.upserts[c] ?? []) as Array<{ id: string }>) {
         if (laterKeys.has(keyOf(c, e.id))) continue;
         const shown = byId.get(e.id);
-        // Si la pantalla ya no lo muestra (p. ej. salió de la lista de 8 actividades), no se vuelve a añadir
         if (shown && stableStringify(shown) !== stableStringify(e)) {
           (patch.upserts[c] ??= []).push(e);
           differs = true;
@@ -560,8 +492,6 @@ export class SqlitePersistenceAdapter {
       }
     }
     if (differs) {
-      // La pantalla aún muestra el valor previo: hasta que el store aplique la conciliación (y llegue
-      // su nuevo estado), la red de seguridad NO compara; si no, reenviaría el valor antiguo.
       this.awaitingState = true;
     }
     if (differs || result.notices.length) {
@@ -569,7 +499,6 @@ export class SqlitePersistenceAdapter {
     }
   }
 
-  /** Aparta (con su valor actual en pantalla) los registros de comandos rechazados. */
   private captureBlocks(): void {
     if (this.awaitingState || !this.blockOnNextState.size) return;
     for (const key of this.blockOnNextState) {
@@ -615,7 +544,6 @@ export class SqlitePersistenceAdapter {
       try {
         l(e);
       } catch {
-        /* un oyente defectuoso no detiene la persistencia */
       }
     }
   }
@@ -625,7 +553,6 @@ const JOURNAL_FAILED_MESSAGE =
   'No se pudieron guardar ni registrar los últimos cambios (la unidad de datos no está disponible). Siguen en ' +
   'pantalla pero NO están guardados: no cierre la aplicación; se reintentará automáticamente (Ctrl+S para reintentar ahora).';
 
-/** Aviso de fallo: distingue si los cambios quedaron registrados en el diario local o no. */
 function failureMessage(errorMessage: string): string {
   if (/diario/i.test(errorMessage)) return JOURNAL_FAILED_MESSAGE;
   return (
@@ -646,7 +573,6 @@ function sameList(a: string[], b: string[]): boolean {
   return true;
 }
 
-/** Etapa 3: errores de sesión (no son fallos de escritura: no se reintenta ni se marca como error de disco). */
 function isAuthError(code: string): boolean {
   return code === 'UNAUTHENTICATED' || code === 'AUTH_LOCKED' || code === 'PASSWORD_CHANGE_REQUIRED';
 }

@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Administración real (solo Electron): usuarios, roles y permisos, auditoría y seguridad.
-// Mismo sistema de diseño que las pestañas existentes (tablas, filtros, botones y casillas).
-// Todo se valida y se audita en el proceso principal; aquí solo se muestran resultados.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Download, KeyRound, Lock, Pencil, Plus, RotateCcw, ShieldCheck, Unlock, UserX } from 'lucide-react';
 import type { AccountInput, AccountSummary, AuditRow, HeldOperationSummary, RoleMatrixRow } from '../../shared/auth';
@@ -23,7 +19,6 @@ const roleBadge = (r: RoleKey) =>
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 
-/** Contraseña temporal: se muestra UNA vez. */
 const TemporaryPasswordDialog: React.FC<{ user: string; password: string; onClose: () => void }> = ({ user, password, onClose }) => (
   <AuthDialog title="Contraseña temporal" onClose={onClose}>
     <p className="font-body text-[13px] text-on-surface">
@@ -38,7 +33,6 @@ const TemporaryPasswordDialog: React.FC<{ user: string; password: string; onClos
   </AuthDialog>
 );
 
-// ------------------------------------------------------------------ usuarios
 export const UsersPanel: React.FC<{ onChanged?: (users: AccountSummary[]) => void }> = ({ onChanged }) => {
   const { students, showToast } = useMusicLab();
   const [users, setUsers] = useState<AccountSummary[]>([]);
@@ -243,7 +237,6 @@ export const UsersPanel: React.FC<{ onChanged?: (users: AccountSummary[]) => voi
   );
 };
 
-// ------------------------------------------------------------------ roles y permisos
 export const RolesPanel: React.FC = () => {
   const { showToast } = useMusicLab();
   const [rows, setRows] = useState<RoleMatrixRow[]>([]);
@@ -324,7 +317,6 @@ export const RolesPanel: React.FC = () => {
   );
 };
 
-// ------------------------------------------------------------------ auditoría
 const OUTCOME_LABEL: Record<AuditRow['outcome'], string> = { ok: 'Correcto', denied: 'Rechazado', error: 'Fallido', cancelled: 'Cancelado' };
 
 export const AuditPanel: React.FC = () => {
@@ -462,7 +454,6 @@ export const AuditPanel: React.FC = () => {
   );
 };
 
-// ------------------------------------------------------------------ seguridad (Configuración)
 export const SecurityPanel: React.FC = () => {
   const { showToast } = useMusicLab();
   const [minutes, setMinutes] = useState<number | null>(null);

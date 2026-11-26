@@ -1,12 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Gestión de cuentas y permisos (solo Administrador).
-// Operaciones SÍNCRONAS del proceso principal: una transacción con su auditoría; NO pasan por el diario
-// ni por la cola de la interfaz (decisión 9). Si fallan, la interfaz lo muestra como error, nunca como guardado.
-//
-// Reglas contra la escalada de privilegios:
-// - permisos 🔒 (adminOnly) no se conceden a otros roles; el rol Administrador es inmutable;
-// - nadie cambia su propio rol ni se desactiva a sí mismo; el último Administrador activo está protegido;
-// - cambiar rol/estado/contraseña incrementa authz_version/credential_version → sesiones actualizadas o cerradas.
 import type { AccountInput, AccountSummary, RoleMatrixRow } from '../../frontend/shared/auth.ts';
 import { ADMIN_ONLY_PERMISSIONS, PERMISSIONS, PERMISSION_KEYS, ROLE_KEYS, type PermissionKey, type RoleKey } from '../../frontend/shared/permissions.ts';
 import { IDLE_MINUTES_MAX, IDLE_MINUTES_MIN } from '../../frontend/shared/auth.ts';
@@ -76,7 +67,6 @@ export class AccountsService {
     return this.summary(this.repo.listUsers().find((u) => u.id === id)!);
   }
 
-  /** Estudiante: ficha obligatoria, válida y no vinculada a otra cuenta. Otros roles: sin ficha. */
   private studentLink(role: RoleKey, studentId: unknown, selfId: string | null): string | null {
     if (role !== 'estudiante') return null;
     if (typeof studentId !== 'string' || !studentId) throw new AuthError('VALIDATION', 'Una cuenta de estudiante debe vincularse a una ficha de estudiante.');
@@ -87,7 +77,6 @@ export class AccountsService {
     return studentId;
   }
 
-  /** Tras una espera (hash): la MISMA sesión debe seguir activa y con el permiso. */
   private revalidate(wcId: number, before: UserActor): UserActor {
     const fresh = this.auth.requireActor(wcId);
     if (fresh.sessionId !== before.sessionId || fresh.userId !== before.userId) throw new ForbiddenError('La sesión cambió durante la operación; no se aplicó nada.');
@@ -116,7 +105,6 @@ export class AccountsService {
     const studentId = this.studentLink(role, input?.studentId, null);
     if (this.repo.userByUsername(username)) throw new AuthError('CONFLICT', 'Ese nombre de usuario ya existe.');
     const temp = await this.auth.newTemporaryPassword();
-    // Revalidación tras la espera (la sesión y el permiso pueden haber cambiado)
     const fresh = this.revalidate(wcId, actor);
     const id = newId();
     this.commit((now) => {
@@ -172,7 +160,6 @@ export class AccountsService {
       this.repo.setStatus(cur.id, status, now);
       this.ctx.audit!.append({ action: status === 'activo' ? 'user.activate' : 'user.deactivate', outcome: 'ok', actor, targetType: 'user', targetId: cur.id });
     });
-    // La sesión de esa cuenta (si la hubiera) termina de inmediato
     if (status === 'desactivado') this.auth.endUserSessions(cur.id, 'account-disabled');
     return this.find(cur.id);
   }

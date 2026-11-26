@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLLECTIONS, type CollectionName } from '../../frontend/shared/ipc.ts';
@@ -31,7 +30,7 @@ test('cada definición coincide con las columnas de su tabla (NOT NULL incluido)
 test('CRUD de las 16 colecciones: alta, lectura idéntica, cambio, borrado lógico y orden', () => {
   const ctx = ctxFresh();
   const now = '2026-11-24T00:00:00.000Z';
-  ctx.db.pragma('foreign_keys = OFF'); // aquí se prueba cada colección por separado
+  ctx.db.pragma('foreign_keys = OFF');
   for (const c of COLLECTIONS) {
     const repo = ctx.repos[c] as unknown as {
       upsert(e: unknown, now: string, p?: number): number;
@@ -45,27 +44,22 @@ test('CRUD de las 16 colecciones: alta, lectura idéntica, cambio, borrado lógi
     const items = clone((seeds as unknown as Record<CollectionName, Array<Record<string, unknown>>>)[c]);
     assert.ok(items.length >= 2, `${c} tiene datos iniciales`);
     items.forEach((it, i) => repo.upsert(it, now, i));
-    // Lectura: exactamente lo mismo que se escribió, en el mismo orden
     assert.deepEqual(repo.listActive(), items, `${c}: ida y vuelta idéntica`);
 
-    // Actualización de un campo de texto
     const first = clone(items[0]);
     const textField = DEFINITIONS[c].fields.find((f) => f.kind === 'text' && f.required && f.key !== 'id' && !f.key.includes('.'))!;
     first[textField.key] = `${String(first[textField.key])} (editado)`;
     repo.upsert(first, now);
     assert.deepEqual(repo.getById(String(first.id))!.entity, first, `${c}: actualización`);
 
-    // Orden invertido
     const reversed = items.map((x) => String(x.id)).reverse();
     repo.setOrder(reversed);
     assert.deepEqual((repo.listActive() as Array<{ id: string }>).map((x) => x.id), reversed, `${c}: orden`);
 
-    // Borrado lógico: desaparece de la lectura pero se conserva
     assert.equal(repo.softDelete(String(items[1].id), now), 1);
     assert.equal(repo.countActive(), items.length - 1);
     assert.equal(repo.countAll(), items.length);
     assert.equal(repo.getById(String(items[1].id))!.deleted, true);
-    // Volver a guardarlo lo reactiva
     repo.upsert(items[1], now);
     assert.equal(repo.countActive(), items.length);
   }
@@ -78,7 +72,7 @@ test('campos opcionales ausentes, null y campos no previstos se conservan sin p�
   const now = new Date().toISOString();
   const inst = clone(seeds.instruments[0]) as unknown as Record<string, unknown>;
   delete inst.image;
-  inst.archived = null; // null en un opcional → se guarda como ausente
+  inst.archived = null;
   inst.campoNuevoDeVersionAnterior = { nota: 'conservar', lista: [1, 2] };
   ctx.repos.instruments.upsert(inst as never, now);
   const back = ctx.repos.instruments.getById(String(inst.id))!.entity as unknown as Record<string, unknown>;

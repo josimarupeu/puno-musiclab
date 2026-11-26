@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Sesión en la interfaz (solo descripción pública: nombre, rol y permisos).
-// can() es COMODIDAD de interfaz (ocultar lo que no se puede usar); la autoridad es el proceso principal.
-// Modo navegador (solo desarrollo, sin seguridad): todo habilitado, como antes de la etapa 3.
 import React, { createContext, useContext } from 'react';
 import type { SessionUser } from '../../shared/auth';
 import type { PermissionKey } from '../../shared/permissions';

@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileAudio,
@@ -126,14 +125,12 @@ export const MediaLibraryView: React.FC = () => {
   const [tab, setTab] = useState<MediaTab>('panel');
   const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null);
 
-  // Filters
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('Todos');
   const [instrumentFilter, setInstrumentFilter] = useState<string>('Todos');
   const [courseFilter, setCourseFilter] = useState<string>('Todos');
   const [categoryFilter, setCategoryFilter] = useState<string>('Todas');
 
-  // Detail state
   const selectedResource = useMemo(
     () => media.find((m) => m.id === selectedMediaId) ?? null,
     [media, selectedMediaId]
@@ -143,13 +140,11 @@ export const MediaLibraryView: React.FC = () => {
   const [draftTags, setDraftTags] = useState<string[]>([]);
   const [newTagInput, setNewTagInput] = useState('');
 
-  // Audio player state in detail view
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const playerIntervalRef = useRef<number | null>(null);
   const stepIdxRef = useRef(0);
 
-  // Import state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importQueue, setImportQueue] = useState<QueuedImportFile[]>(DEFAULT_SAMPLE_QUEUE);
   const [importCategory, setImportCategory] = useState<string>('Audios musicales');
@@ -162,7 +157,6 @@ export const MediaLibraryView: React.FC = () => {
   );
   const [importOffline, setImportOffline] = useState<boolean>(true);
 
-  // Collections modal/inline state
   const [showNewCollection, setShowNewCollection] = useState(false);
   const [newColTitle, setNewColTitle] = useState('');
   const [newColDesc, setNewColDesc] = useState('');
@@ -179,7 +173,6 @@ export const MediaLibraryView: React.FC = () => {
     return () => {
       stopDetailAudio();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMediaId]);
 
   const stopDetailAudio = () => {
@@ -406,7 +399,6 @@ export const MediaLibraryView: React.FC = () => {
     setTab('explorador');
   };
 
-  // ==================== DETAIL VIEW ====================
   if (selectedResource) {
     const waveformBars = [
       24, 48, 36, 62, 82, 54, 70, 90, 44, 66, 78, 52, 88, 60, 40, 74, 92, 64, 50, 84, 58, 42, 68,
@@ -480,7 +472,7 @@ export const MediaLibraryView: React.FC = () => {
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left column: Player / Preview + Description + Notes */}
+          
           <div className="lg:col-span-8 flex flex-col gap-5">
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
@@ -506,7 +498,7 @@ export const MediaLibraryView: React.FC = () => {
                 </span>
               </div>
 
-              {/* Waveform visual & playback controls */}
+              
               <div className="bg-surface border border-outline-subtle rounded-lg p-4 flex flex-col gap-4">
                 <div className="h-20 flex items-end justify-between gap-1.5 px-2">
                   {waveformBars.map((h, i) => {
@@ -595,7 +587,7 @@ export const MediaLibraryView: React.FC = () => {
             </article>
           </div>
 
-          {/* Right column: Metadata & Tags */}
+          
           <aside className="lg:col-span-4 flex flex-col gap-5">
             <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
               <h3 className="font-headline text-[15px] font-bold text-on-surface border-b border-outline-subtle pb-2.5">
@@ -688,10 +680,9 @@ export const MediaLibraryView: React.FC = () => {
     );
   }
 
-  // ==================== MAIN SHELL + SUB-NAV ====================
   return (
     <div className="flex flex-col gap-5">
-      {/* Header + Sub-nav Strip */}
+      
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -738,7 +729,7 @@ export const MediaLibraryView: React.FC = () => {
         </div>
       </section>
 
-      {/* Sub-tabs */}
+      
       <nav className="flex flex-wrap items-center gap-2 border-b border-outline pb-3">
         {(
           [
@@ -763,10 +754,10 @@ export const MediaLibraryView: React.FC = () => {
         ))}
       </nav>
 
-      {/* ==================== TAB 1: PANEL GENERAL ==================== */}
+      
       {tab === 'panel' && (
         <div className="flex flex-col gap-5">
-          {/* 5 File Type Cards + Storage Card */}
+          
           <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {(
               [
@@ -822,7 +813,7 @@ export const MediaLibraryView: React.FC = () => {
             </div>
           </section>
 
-          {/* Search & Quick Filters */}
+          
           <section className="bg-surface-panel border border-outline rounded-lg p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-4 relative">
               <Search className="w-4 h-4 text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -889,7 +880,7 @@ export const MediaLibraryView: React.FC = () => {
             </select>
           </section>
 
-          {/* Recents + Favorites */}
+          
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <article className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
@@ -996,10 +987,10 @@ export const MediaLibraryView: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== TAB 2: EXPLORADOR DE RECURSOS ==================== */}
+      
       {tab === 'explorador' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Category Sidebar */}
+          
           <aside className="lg:col-span-3 bg-surface-panel border border-outline rounded-lg p-4 flex flex-col gap-1.5">
             <h3 className="font-headline text-[13px] font-bold text-on-surface uppercase tracking-wider px-2 pb-2 border-b border-outline-subtle">
               Categorías
@@ -1027,7 +1018,7 @@ export const MediaLibraryView: React.FC = () => {
             ))}
           </aside>
 
-          {/* Right Resource Table */}
+          
           <section className="lg:col-span-9 flex flex-col gap-4">
             <div className="bg-surface-panel border border-outline rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div className="relative flex-1 min-w-[200px]">
@@ -1158,10 +1149,10 @@ export const MediaLibraryView: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== TAB 3: IMPORTAR ARCHIVOS ==================== */}
+      
       {tab === 'importar' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left: Dropzone & Queue */}
+          
           <section className="lg:col-span-7 flex flex-col gap-4">
             <div className="bg-surface-panel border-2 border-dashed border-outline hover:border-primary rounded-lg p-8 flex flex-col items-center justify-center text-center gap-3 transition-colors">
               <div className="w-12 h-12 rounded-full bg-primary-muted flex items-center justify-center">
@@ -1251,7 +1242,7 @@ export const MediaLibraryView: React.FC = () => {
             </article>
           </section>
 
-          {/* Right: Metadata Association */}
+          
           <aside className="lg:col-span-5 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <h3 className="font-headline text-[16px] font-bold text-on-surface border-b border-outline-subtle pb-2.5">
               Asociar metadatos
@@ -1356,7 +1347,7 @@ export const MediaLibraryView: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== TAB 4: COLECCIONES ==================== */}
+      
       {tab === 'colecciones' && (
         <div className="flex flex-col gap-5">
           {showNewCollection && (

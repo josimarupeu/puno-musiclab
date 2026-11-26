@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 4 (SEC-1) — Arranque de claves y conversión de una instalación en claro (etapas 1–3) al cifrado.
-// Instalación FICTICIA con una marca reconocible en cada tipo de archivo. Control negativo: antes de convertir,
-// el detector encuentra la marca en todos ellos; después, en ninguno (salvo lo que no contiene datos).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,7 +52,6 @@ function fakeDpapi(machine = randomBytes(32), opts: { fail?: boolean } = {}): Dp
   };
 }
 
-/** Instalación de la etapa 3 EN CLARO, con la marca en cada tipo de archivo. */
 function legacyInstallation() {
   clearActiveKey();
   const root = tempDir('pml-conv-');
@@ -70,12 +65,10 @@ function legacyInstallation() {
   const backups = new BackupService(paths, MIGRATIONS, 'test');
   backups.create(db, 'manual');
   db.close();
-  // WAL con datos sin volcar: otra conexión deja la marca en el WAL
   const w = openDatabase(paths.dbFile);
   w.pragma('wal_autocheckpoint = 0');
   w.prepare("UPDATE settings SET value_json = ? WHERE key = 'marca'").run(JSON.stringify(`${MARK}-wal`));
   const counts = (w.prepare('SELECT count(*) n FROM settings').get() as { n: number }).n;
-  // (se cierra al final del montaje: SQLite vuelca el WAL al cerrar, así que se copia antes)
   fs.copyFileSync(`${paths.dbFile}-wal`, path.join(root, 'wal-copia'));
   w.close();
   const journal = new PendingJournal(paths.journalDir);
@@ -102,13 +95,11 @@ test('conversión: todo queda cifrado y verificado, sin la marca en ningún arch
   const { paths, settingsCount } = legacyInstallation();
   const logs: string[] = [];
   const km = new KeyManager({ paths, dpapi: fakeDpapi(), installationId: 'inst-1', log: (m) => logs.push(m), testMode: false });
-  // Modo heredado: arranca sin claves y sin tocar nada
   assert.equal(await km.boot(async () => false), true);
   assert.equal(encryptionActive(), false);
   assert.equal(km.status().mode, 'heredado');
   assert.ok(isPlainSqliteFile(paths.dbFile));
 
-  // Activación por un Administrador: clave mostrada → confirmación de dos grupos → almacén escrito
   const shown = await km.prepareActivation();
   assert.equal(fs.existsSync(path.join(paths.securityDir, 'keystore.json')), false, 'nada escrito antes de confirmar');
   const g = recoveryGroups(shown.recoveryKey);
@@ -118,7 +109,6 @@ test('conversión: todo queda cifrado y verificado, sin la marca en ningún arch
   assert.ok(km.keys.read().recoveryConfirmedAt);
   km.shutdown();
 
-  // «Reinicio»: apertura con DPAPI y conversión
   const km2 = new KeyManager({ paths, dpapi: (km as unknown as { deps: { dpapi: DpapiPort } }).deps.dpapi, installationId: 'inst-1', log: (m) => logs.push(m), testMode: false });
   assert.equal(await km2.boot(async () => false), true);
   assert.equal(encryptionActive(), true);
@@ -131,17 +121,14 @@ test('conversión: todo queda cifrado y verificado, sin la marca en ningún arch
   assert.deepEqual(withMark(files), [], 'ningún archivo contiene la marca');
   assert.equal(isPlainSqliteFile(paths.dbFile), false);
   assert.equal(files.some((f) => /plain-pending|\.encrypting|\.sealing/.test(f)), false, 'sin temporales ni originales en claro');
-  // La base cifrada conserva los datos, incluido lo que estaba solo en el WAL
   const db = openDatabase(paths.dbFile, { readonly: true });
   assert.equal(JSON.parse((db.prepare("SELECT value_json v FROM settings WHERE key='marca'").get() as { v: string }).v), `${MARK}-wal`);
   assert.equal((db.prepare('SELECT count(*) n FROM settings').get() as { n: number }).n, settingsCount);
   db.close();
-  // La copia sigue siendo válida (manifiesto actualizado) y se puede verificar con la clave
   const backups = new BackupService(paths, MIGRATIONS, 'test');
   const list = backups.list();
   assert.equal(list.length, 1);
   assert.equal(backups.verify(list[0]).ok, true);
-  // Diario, registro y auditoría se leen igual que antes
   const j = new PendingJournal(paths.journalDir);
   j.load();
   assert.equal(j.list().length, 1);
@@ -150,7 +137,6 @@ test('conversión: todo queda cifrado y verificado, sin la marca en ningún arch
   assert.equal(JSON.parse(openLine(lines[0])).a, MARK);
   for (const f of walk(paths.corruptDir).concat(walk(paths.legacyBackupsDir))) assert.ok(isCipherFile(f), path.basename(f));
   assert.ok(openText(fs.readFileSync(walk(paths.legacyBackupsDir)[0])).includes(MARK));
-  // Segunda vuelta: idempotente
   km2.shutdown();
   const km3 = new KeyManager({ paths, dpapi: (km as unknown as { deps: { dpapi: DpapiPort } }).deps.dpapi, installationId: 'inst-1', log: () => {}, testMode: false });
   assert.equal(await km3.boot(async () => false), true);
@@ -167,7 +153,6 @@ test('conversión: un corte tras apartar el original se completa al reiniciar si
   const g = recoveryGroups(shown.recoveryKey);
   km.confirmActivation([g[shown.challenge[0] - 1], g[shown.challenge[1] - 1]]);
   km.shutdown();
-  // Simulación del corte: el original ya está apartado y la base nueva aún no está en su sitio
   for (const s of ['', '-wal', '-shm']) if (fs.existsSync(paths.dbFile + s)) fs.renameSync(paths.dbFile + s, `${paths.dbFile}.plain-pending${s}`);
   const km2 = new KeyManager({ paths, dpapi, installationId: 'i', log: () => {}, testMode: false });
   assert.equal(await km2.boot(async () => false), true);
@@ -197,7 +182,6 @@ test('instalación nueva: cifrada desde el inicio; la clave de recuperación que
   db.close();
   assert.equal(isPlainSqliteFile(paths.dbFile), false);
   km.shutdown();
-  // Sin confirmar: al reiniciar se genera OTRA clave (la anterior nunca se guardó) y la anterior deja de servir
   const km2 = new KeyManager({ paths, dpapi, installationId: 'i', log: () => {}, testMode: false });
   await km2.boot(async () => false);
   const second = km2.pendingRecovery()!;
@@ -208,8 +192,6 @@ test('instalación nueva: cifrada desde el inicio; la clave de recuperación que
   assert.equal(km2.status().recoveryPending, false);
   assert.equal(km2.pendingRecovery(), null);
   km2.shutdown();
-  // Sin modo de prueba no se escribe el archivo de la clave… pero el de la vuelta anterior sí existía: se comprueba
-  // que el arranque sin modo de prueba no lo vuelve a escribir con otro contenido
   const km3 = new KeyManager({ paths, dpapi, installationId: 'i', log: () => {}, testMode: false });
   fs.rmSync(path.join(paths.securityDir, 'test-db-key.hex'));
   await km3.boot(async () => false);
@@ -233,7 +215,6 @@ test('otro equipo: DPAPI falla → se pide la clave de recuperación; una clave 
   db.close();
   km.shutdown();
 
-  // La persona sale sin recuperar: no se abre nada
   const other = fakeDpapi();
   const kmB = new KeyManager({ paths, dpapi: other, installationId: 'equipo-B', log: () => {}, testMode: false });
   let reasons: string[] = [];
@@ -242,7 +223,6 @@ test('otro equipo: DPAPI falla → se pide la clave de recuperación; una clave 
   assert.equal(encryptionActive(), false);
   assert.throws(() => openDatabase(paths.dbFile, { readonly: true }), /NOTADB|not a database/i);
 
-  // Clave errónea → mensaje; correcta → autoriza este equipo
   const kmC = new KeyManager({ paths, dpapi: other, installationId: 'equipo-B', log: () => {}, testMode: false });
   const errors: Array<string | null> = [];
   assert.equal(
@@ -260,7 +240,6 @@ test('otro equipo: DPAPI falla → se pide la clave de recuperación; una clave 
   assert.equal((d.prepare('select v from t').get() as { v: string }).v, MARK);
   d.close();
   kmC.shutdown();
-  // Ahora el equipo B abre solo con DPAPI
   const kmD = new KeyManager({ paths, dpapi: other, installationId: 'equipo-B', log: () => {}, testMode: false });
   reasons = [];
   assert.equal(await kmD.boot(async (r) => (reasons.push(r), false)), true);

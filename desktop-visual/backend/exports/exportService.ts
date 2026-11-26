@@ -1,13 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Exportaciones centralizadas en el proceso principal (decisión 8).
-//
-// - El contenido se GENERA aquí a partir de consultas autorizadas y datos proyectados para la sesión
-//   (React solo indica el tipo y opciones acotadas: ids y casillas). No se acepta contenido, rutas ni
-//   nombres de archivo de React: el nombre lo calcula el proceso principal y la ruta la elige la persona
-//   en el diálogo nativo.
-// - Se revalida la sesión y el permiso DESPUÉS del diálogo y antes de escribir.
-// - Auditoría: 'ok', 'cancelled' o 'error'.
-// - Cualquier otra descarga del renderer se cancela (will-download en main.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
 import { EXPORT_KINDS, EXPORT_PERMISSIONS, type ExportKind } from '../../frontend/shared/permissions.ts';
@@ -22,7 +12,6 @@ export interface SaveDialog {
   (wcId: number, opts: { defaultName: string; filters: Array<{ name: string; extensions: string[] }> }): Promise<string | null>;
 }
 
-/** Perfil institucional y licencia de demostración (no se guardan en la base en esta etapa). */
 export const INSTITUTION_PROFILE = {
   name: 'Conservatorio Regional de Música de Puno',
   modality: 'Presencial y Semipresencial (Altiplano)',
@@ -72,7 +61,6 @@ export class ExportService {
       return new ForbiddenError('No tienes permiso para esta exportación.');
     };
     if (!can(actor, EXPORT_PERMISSIONS[k])) throw deny(actor);
-    // Nombre y filtros a partir de los datos autorizados (antes del diálogo)
     const preview = this.build(k, actor, options);
     let target: string | null;
     try {
@@ -85,7 +73,6 @@ export class ExportService {
       this.ctx.audit!.record({ action: `export.${k}`, outcome: 'cancelled', actor });
       return { saved: false, fileName: null };
     }
-    // Revalidación DESPUÉS del diálogo: misma sesión, activa y con el permiso
     let fresh: UserActor;
     try {
       fresh = this.auth.requireActor(wcId);
@@ -94,7 +81,7 @@ export class ExportService {
       throw err;
     }
     if (fresh.sessionId !== actor.sessionId || !can(fresh, EXPORT_PERMISSIONS[k])) throw deny(fresh);
-    const built = this.build(k, fresh, options); // datos actuales, ya proyectados para esta sesión
+    const built = this.build(k, fresh, options);
     try {
       const tmp = `${target}.tmp-${process.pid}`;
       const fd = fs.openSync(tmp, 'w');
@@ -139,7 +126,7 @@ export class ExportService {
         return { name: `${slug || 'Curso'}.pmcourse`, content, filters: [{ name: 'Paquete de curso', extensions: ['pmcourse'] }], summary: { cursos: courses.length } };
       }
       case 'students': {
-        const snap = projectSnapshot(this.ctx, actor); // sin campos sensibles salvo students.viewSensitive
+        const snap = projectSnapshot(this.ctx, actor);
         const wanted = new Set(ids(options.studentIds));
         const students = snap.students.filter((s) => wanted.has(s.id));
         if (!students.length) throw new AuthError('VALIDATION', 'Selecciona al menos un estudiante para exportar su progreso.');
@@ -160,7 +147,6 @@ export class ExportService {
       }
       case 'institutional': {
         const count = (t: string) => (this.ctx.db.prepare(`SELECT count(*) AS n FROM ${t} WHERE deleted_at IS NULL`).get() as { n: number }).n;
-        // Sin cuentas, hashes ni códigos: solo el número de cuentas
         const content = JSON.stringify(
           {
             exportedAt: now,
@@ -188,7 +174,7 @@ export class ExportService {
         return { name: 'puno-musiclab-registro-tecnico.log', content, filters: [{ name: 'Registro', extensions: ['log', 'txt'] }], summary: {} };
       }
       case 'backup': {
-        const snap = projectSnapshot(this.ctx, actor); // Administrador: datos completos
+        const snap = projectSnapshot(this.ctx, actor);
         const stamp = now.slice(0, 10).replace(/-/g, '_');
         const content = JSON.stringify(
           { format: 'pmlbak-v2', createdAt: now, courses: snap.courses, lessons: snap.lessons, students: snap.students, assessments: snap.assessments, culture: snap.culture, media: snap.media },
@@ -198,8 +184,6 @@ export class ExportService {
         return { name: `PML_Respaldo_Manual_${stamp}.pmlbak`, content, filters: [{ name: 'Copia Puno MusicLab', extensions: ['pmlbak'] }], summary: { estudiantes: snap.students.length, cursos: snap.courses.length } };
       }
       case 'aiHistory': {
-        // Solo los borradores proyectados para esta sesión. Las conversaciones del asistente viven en la memoria
-        // de la interfaz y NO se incorporan al archivo (decisión I1): React no aporta contenido.
         const materials = projectSnapshot(this.ctx, actor).aiMaterials;
         const content = JSON.stringify({ format: 'pml-ai-history-v1', exportedAt: now, totalMaterials: materials.length, materials }, null, 2);
         return { name: 'puno-musiclab-historial-ia.json', content, filters: [{ name: 'JSON', extensions: ['json'] }], summary: { borradores: materials.length } };

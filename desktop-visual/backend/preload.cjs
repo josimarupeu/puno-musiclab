@@ -1,7 +1,5 @@
-// Puno MusicLab · Autor: JYHH · 2026
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Manejador que guarda los cambios pendientes antes de cerrar la ventana (lo registra el renderer).
 let flushHandler = null;
 
 ipcRenderer.on('db:flush-request', async (_event, message) => {
@@ -21,15 +19,12 @@ ipcRenderer.on('db:flush-request', async (_event, message) => {
   });
 });
 
-// Etapa 3: eventos de sesión del proceso principal (cambio de permisos, bloqueo, fin de sesión).
 let authEventHandler = null;
 let lockHandler = null;
 ipcRenderer.on('auth:event', async (_event, message) => {
   const type = message && typeof message.type === 'string' ? message.type : null;
   if (!type) return;
   if (type === 'locked') {
-    // La sesión se bloqueó: se guardan en el diario las operaciones pendientes (una sola vez) y el
-    // proceso principal recarga la ventana. Sin manejador, se envía una lista vacía.
     let entries = [];
     try {
       if (lockHandler) entries = await lockHandler();
@@ -39,13 +34,11 @@ ipcRenderer.on('auth:event', async (_event, message) => {
     try {
       await ipcRenderer.invoke('auth:park', Array.isArray(entries) ? entries : []);
     } catch {
-      /* el proceso principal recargará igualmente */
     }
   }
   try {
     if (authEventHandler) authEventHandler({ type, state: message.state });
   } catch {
-    /* ignorar */
   }
 });
 
@@ -60,7 +53,6 @@ contextBridge.exposeInMainWorld('punoDesktop', {
   sqlite: {
     getStatus: () => ipcRenderer.invoke('sqlite:status'),
   },
-  // Base de datos local (etapa 1): métodos fijos; el renderer nunca elige el canal ni ejecuta SQL.
   db: {
     bootstrap: (request) => ipcRenderer.invoke('db:bootstrap', request),
     applyChanges: (batch) => ipcRenderer.invoke('db:apply-changes', batch),
@@ -73,7 +65,6 @@ contextBridge.exposeInMainWorld('punoDesktop', {
       flushHandler = typeof handler === 'function' ? handler : null;
     },
   },
-  // Etapa 3: autenticación (la interfaz nunca recibe secretos ni tokens)
   auth: {
     state: () => ipcRenderer.invoke('auth:state'),
     setup: (req) => ipcRenderer.invoke('auth:setup', req),

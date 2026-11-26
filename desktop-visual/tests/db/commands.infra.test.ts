@@ -1,5 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 2 · subetapa 2.1 — Infraestructura de comandos (sin depender de los manejadores de un módulo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,7 +24,6 @@ import { clone, freshDb, TEST_ACTOR, withAuth } from './helpers.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-/** Manejador de PRUEBA (no es el del módulo): establece archived y, si se pide, cambia el nombre. */
 const testHandlers: HandlerRegistry = {
   'instruments.setArchived': (ctx, payload, now) => {
     const current = ctx.repos.instruments.getById(payload.id);
@@ -37,7 +34,6 @@ const testHandlers: HandlerRegistry = {
     return { ...emptyOutput(), changed, touched: { instruments: [payload.id] } };
   },
   'instruments.update': (ctx, payload, now) => {
-    // Regla de prueba: el nombre se guarda en mayúsculas (simula un valor autoritativo distinto)
     ctx.repos.instruments.upsert({ ...payload.instrument, name: payload.instrument.name.toUpperCase() }, now);
     return { ...emptyOutput(), changed: true, touched: { instruments: [payload.instrument.id] }, notices: ['Nombre normalizado.'] };
   },
@@ -52,7 +48,6 @@ function seeded(): DbContext {
 
 const env = (seq: number, command: unknown, commandId = `cmd-prueba-${seq}-${Math.random()}`) => ({ sessionId: 'sesion-prueba-cmd', seq, commandId, command });
 
-// ---------------------------------------------------------------- validación
 test('validación de comandos: tipo desconocido, sobre con campos extra, carga inválida y tamaño', () => {
   assert.throws(() => validateCommand(env(1, { type: 'usuarios.borrarTodo', payload: {} })), RequestValidationError);
   assert.throws(() => validateCommand({ ...env(1, { type: 'instruments.setArchived', payload: { id: 'x', archived: true } }), extra: 1 }), RequestValidationError);
@@ -64,7 +59,6 @@ test('validación de comandos: tipo desconocido, sobre con campos extra, carga i
   assert.doesNotThrow(() => validateCommand(env(1, { type: 'instruments.setArchived', payload: { id: 'x', archived: true } })));
 });
 
-// ---------------------------------------------------------------- bus
 test('bus: transacción completa, resultado autoritativo y repetición sin reaplicar', () => {
   const ctx = seeded();
   const id = loadSnapshot(ctx).instruments[0].id;
@@ -101,7 +95,6 @@ test('bus: error de escritura simulado → nada aplicado y el mismo comando func
   ctx.db.close();
 });
 
-// ---------------------------------------------------------------- IPC
 test('IPC db:command: mismo control de sesión y orden que los lotes; repetición tras respuesta perdida', async () => {
   const { db, paths } = freshDb();
   const ctx = createContext(db, paths, 'test');
@@ -130,7 +123,6 @@ test('IPC db:command: mismo control de sesión y orden que los lotes; repetició
 
   const ok = await call<CommandResult>(DB_CHANNELS.command, { sessionId, seq: 4, commandId: 'cmd-ipc-b', command: cmd });
   assert.ok(ok.ok && !ok.value.replayed);
-  // Repetición del mismo commandId con un número antiguo (respuesta perdida): mismo resultado, sin STALE
   const replay = await call<CommandResult>(DB_CHANNELS.command, { sessionId, seq: 4, commandId: 'cmd-ipc-b', command: cmd });
   assert.ok(replay.ok && replay.value.replayed);
 
@@ -139,7 +131,6 @@ test('IPC db:command: mismo control de sesión y orden que los lotes; repetició
   db.close();
 });
 
-// ---------------------------------------------------------------- adaptador
 interface Rig {
   ctx: DbContext;
   adapter: SqlitePersistenceAdapter;
@@ -206,7 +197,6 @@ test('adaptador: el comando va primero y la red de seguridad NO deshace el cambi
   const r = rig();
   const base = loadSnapshot(r.ctx);
   const id = base.instruments[0].id;
-  // El store aplica el cambio y encola el comando; el estado (schedule) llega DESPUÉS de que responda
   r.adapter.enqueueCommand({ type: 'instruments.setArchived', payload: { id, archived: true } }, [['instruments', id]]);
   await r.adapter.flush();
   assert.equal(r.commands.length, 1);
@@ -266,12 +256,10 @@ test('adaptador: conciliación cuando el valor autoritativo difiere; se omite si
   assert.equal(rec.message, 'Nombre normalizado.');
   const patched = applyReconcilePatch(shown, rec.patch);
   assert.equal(patched.instruments.find((x) => x.id === inst.id)!.name, 'QUENA DE PRUEBA');
-  // Tras conciliar, no queda nada pendiente
   r.adapter.schedule(patched);
   await r.adapter.flush();
   assert.equal(r.batches.length, 0);
 
-  // Dos comandos seguidos del mismo registro: el primero no concilia (evita parpadeos)
   const r2 = rig();
   const b2 = loadSnapshot(r2.ctx);
   const v1 = { ...clone(b2.instruments[2]), name: 'uno' };
@@ -280,7 +268,6 @@ test('adaptador: conciliación cuando el valor autoritativo difiere; se omite si
   r2.adapter.enqueueCommand({ type: 'instruments.update', payload: { instrument: v2 } }, [['instruments', v2.id]]);
   r2.adapter.schedule({ ...b2, instruments: b2.instruments.map((x) => (x.id === v2.id ? v2 : x)) });
   await r2.adapter.flush();
-  // Los avisos (notices) se informan siempre; el parche del registro solo lo trae el último comando
   const patchesForRecord = r2.events.filter(
     (e) => e.kind === 'reconcile' && (e.patch.upserts.instruments ?? []).some((x) => x.id === v1.id)
   );
@@ -317,7 +304,6 @@ test('conciliación (función pura): reemplaza, añade al principio, borra y reo
   assert.deepEqual(out.activities.map((x) => x.id), ['x']);
 });
 
-// ---------------------------------------------------------------- cobertura de las 27 operaciones
 test('cobertura: las 27 operaciones del store figuran en el inventario y cada comando migrado tiene manejador y esquema', () => {
   assert.equal(Object.values(OPERATION_COVERAGE).filter((c) => c.migrated).length, 27, 'las 27 operaciones migradas');
   const store = fs.readFileSync(path.join(HERE, '../../frontend/store/useMusicLabStore.tsx'), 'utf8');
@@ -330,7 +316,6 @@ test('cobertura: las 27 operaciones del store figuran en el inventario y cada co
   for (const [op, cov] of Object.entries(OPERATION_COVERAGE)) {
     if (!cov.migrated) continue;
     if (cov.command === 'data.resetDemo') {
-      // Se ejecuta en el proceso principal por su canal propio (copia previa + transacción, etapa 1)
       assert.ok(store.includes('persistence.adapter.resetToDemo()'), 'resetDemoData usa el canal del proceso principal');
       continue;
     }

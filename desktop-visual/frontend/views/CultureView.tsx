@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useMemo, useState } from 'react';
 import {
   Search,
@@ -46,7 +45,6 @@ export const CultureView: React.FC = () => {
   const [selectedCultureId, setSelectedCultureId] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
 
-  // Filters
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState('Puno');
   const [provinceFilter, setProvinceFilter] = useState('Todas');
@@ -55,7 +53,6 @@ export const CultureView: React.FC = () => {
   const [instrumentFilter, setInstrumentFilter] = useState('Todos');
   const [levelFilter, setLevelFilter] = useState('Todos');
 
-  // Editorial form state (GestionContenidosCulturales.html)
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
   const [formTitle, setFormTitle] = useState('Tarkada de Candarave y Juli');
   const [formRegion, setFormRegion] = useState('Puno');
@@ -182,11 +179,10 @@ export const CultureView: React.FC = () => {
     setTab('explorar');
   };
 
-  // DETAIL VIEW (DetalleTradicion.html)
   if (selectedCultureId && selectedEntry) {
     return (
       <div className="flex flex-col gap-5">
-        {/* Top Action Bar */}
+        { }
         <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-panel border border-outline rounded-lg px-4 py-3">
           <div className="flex items-center gap-3">
             <button
@@ -229,9 +225,9 @@ export const CultureView: React.FC = () => {
           </div>
         </div>
 
-        {/* Two Column Content */}
+        { }
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column */}
+          { }
           <div className="lg:col-span-7 flex flex-col gap-4">
             <section className="bg-surface-panel border border-outline rounded-lg overflow-hidden">
               <div className="h-48 bg-surface">
@@ -289,7 +285,7 @@ export const CultureView: React.FC = () => {
             </section>
           </div>
 
-          {/* Right Column */}
+          { }
           <div className="lg:col-span-5 flex flex-col gap-4">
             <section className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
               <h3 className="font-headline text-[15px] font-bold text-on-surface">
@@ -442,7 +438,7 @@ export const CultureView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Sub-navigation Strip + Region Badge / Actions */}
+      { }
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav
           aria-label="Navegación de Cultura Musical"
@@ -516,10 +512,10 @@ export const CultureView: React.FC = () => {
         )}
       </div>
 
-      {/* TAB 1: INICIO (InicioCulturaMusical.html) */}
+      { }
       {tab === 'inicio' && (
         <div className="flex flex-col gap-5">
-          {/* Presentation Banner + Search */}
+          { }
           <section className="bg-surface-panel border border-outline rounded-lg p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
             <div className="lg:col-span-7 flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -571,7 +567,7 @@ export const CultureView: React.FC = () => {
             </form>
           </section>
 
-          {/* 6 Quick Access Categories */}
+          { }
           <section
             aria-label="Accesos temáticos"
             className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4"
@@ -670,7 +666,7 @@ export const CultureView: React.FC = () => {
             </button>
           </section>
 
-          {/* Featured Puno Content */}
+          { }
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="font-headline text-[18px] font-bold text-on-surface">
@@ -731,7 +727,7 @@ export const CultureView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: EXPLORAR TRADICIONES (ExplorarTradiciones.html) */}
+      { }
       {tab === 'explorar' && (
         <div className="flex flex-col gap-4">
           <section
@@ -865,7 +861,7 @@ export const CultureView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: REPERTORIO MUSICAL (RepertorioMusical.html) */}
+      { }
       {tab === 'repertorio' && (
         <section
           aria-label="Biblioteca de repertorios y piezas musicales"
@@ -940,10 +936,10 @@ export const CultureView: React.FC = () => {
         </section>
       )}
 
-      {/* TAB 4: GESTIÓN DE CONTENIDOS (GestionContenidosCulturales.html) */}
+      { }
       {tab === 'gestion' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column */}
+          { }
           <section className="lg:col-span-7 bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-headline text-[18px] font-bold text-on-surface">
@@ -1043,7 +1039,7 @@ export const CultureView: React.FC = () => {
             </div>
           </section>
 
-          {/* Right Column */}
+          { }
           <div className="lg:col-span-5 flex flex-col gap-4">
             <section className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
               <h3 className="font-headline text-[15px] font-bold text-on-surface">

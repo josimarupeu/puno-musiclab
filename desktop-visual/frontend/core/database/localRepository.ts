@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { desktopBridge } from '../platform/desktopBridge';
 
 export const LOCAL_STORAGE_KEY = 'puno_musiclab_state_v1';
@@ -16,11 +15,6 @@ export interface LocalDatabaseRepository<TSnapshot> {
   getDiagnostics(): LocalStorageDiagnostics;
 }
 
-/**
- * Repositorio local desacoplado de la interfaz React.
- * Utiliza almacenamiento local en modo navegador y queda listo para
- * delegar consultas SQLite mediante IPC al empaquetar con Electron.
- */
 export function createLocalRepository<TSnapshot>(
   storageKey = LOCAL_STORAGE_KEY
 ): LocalDatabaseRepository<TSnapshot> {
@@ -39,7 +33,6 @@ export function createLocalRepository<TSnapshot>(
       try {
         localStorage.setItem(storageKey, JSON.stringify(snapshot));
       } catch {
-        // Ignorar errores de cuota de almacenamiento local
       }
     },
 
@@ -47,7 +40,6 @@ export function createLocalRepository<TSnapshot>(
       try {
         localStorage.removeItem(storageKey);
       } catch {
-        // Ignorar errores de limpieza
       }
     },
 

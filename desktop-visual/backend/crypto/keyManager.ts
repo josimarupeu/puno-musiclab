@@ -1,14 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 4 (SEC-1) — Arranque de claves y gestión (proceso principal).
-//
-// Orden al iniciar (ANTES de abrir la base):
-//  1) Hay almacén de claves → apertura con DPAPI. Si falla (otro equipo, perfil restablecido, otro usuario):
-//     pantalla «Recuperar acceso a los datos» con la clave de recuperación (autoriza este equipo).
-//  2) No hay almacén y es una instalación NUEVA (sin base ni copias) → claves nuevas; la base nace cifrada.
-//     La clave de recuperación se muestra en la configuración inicial y debe confirmarse.
-//  3) No hay almacén y hay datos de las etapas 1–3 → modo heredado EN CLARO (solo datos ficticios; «Datos
-//     reales» sigue bloqueado). Un Administrador activa el cifrado desde Seguridad.
-// Con clave activa y datos en claro pendientes → conversión verificada (encryptionMigration).
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
@@ -18,7 +7,6 @@ import { activeKeyId, clearActiveKey, dbKey, auxKey, encryptionActive, setActive
 import { markFreshEncrypted, migrateToEncrypted, migrationComplete, type MigrationReport } from './encryptionMigration.ts';
 import { recoveryGroups } from './keys.ts';
 
-/** Puerto DPAPI sobre la API asíncrona de safeStorage (la síncrona está en desuso en Electron 45). */
 export function electronDpapi(
   safeStorage: {
     isAsyncEncryptionAvailable(): Promise<boolean>;
@@ -45,10 +33,6 @@ export interface KeyBootDeps {
   installationId: string;
   log: (m: string) => void;
   testMode: boolean;
-  /**
-   * La apertura automática falló: se pide la clave de recuperación. `attempt` devuelve null si fue correcta o
-   * un mensaje de error. La promesa se resuelve con false si la persona sale sin recuperar.
-   */
   requestRecovery: (reason: KeyBootReason, attempt: (recoveryKey: string) => Promise<string | null>) => Promise<boolean>;
 }
 
@@ -66,7 +50,6 @@ export interface KeyStatus {
 export interface RecoveryDisplay {
   recoveryKey: string;
   generation: number;
-  /** Índices (base 1) de los dos grupos que se pedirán para confirmar. */
   challenge: [number, number];
 }
 
@@ -92,7 +75,6 @@ export class KeyManager {
     this.keys = new KeyService(deps.paths.securityDir, deps.dpapi);
   }
 
-  /** Paso 0 del arranque. false = no se puede continuar (la persona salió de la recuperación). */
   async boot(requestRecovery: KeyBootDeps['requestRecovery']): Promise<boolean> {
     const { paths, log, installationId } = this.deps;
     if (this.keys.exists()) {
@@ -103,7 +85,6 @@ export class KeyManager {
         const reason: KeyBootReason = err instanceof KeystoreError && (err.code === 'DPAPI_UNAVAILABLE' || err.code === 'DAMAGED') ? err.code : 'DPAPI_FAILED';
         log(`[claves] apertura automática no disponible (${reason}): se pide la clave de recuperación`);
         if (reason === 'DAMAGED') {
-          // Sin almacén legible no hay recuperación posible desde aquí (ni siquiera con la clave): no hay puerta trasera
           return requestRecovery(reason, async () => 'El almacén de claves está dañado: la clave de recuperación no puede usarse sin él. Restaura la carpeta «security» desde una copia del equipo.');
         }
         const ok = await requestRecovery(reason, async (rk) => {
@@ -139,14 +120,12 @@ export class KeyManager {
       this.migration.events.forEach((e) => log(`[claves] ${e}`));
     }
     if (this.deps.testMode) {
-      // SOLO pruebas (nunca en el ejecutable empaquetado): las pruebas E2E leen la base cifrada con esta clave
       fs.writeFileSync(path.join(paths.securityDir, 'test-db-key.hex'), dbKey()!.toString('hex'), 'utf8');
     }
     return true;
   }
 
   private async prepareCurrentRecovery(): Promise<void> {
-    // La clave vigente nunca se guardó en claro: si no se confirmó, se genera otra y se muestra de nuevo
     const dekCopy = Buffer.from((await this.keys.unlockWithDpapi()).dek);
     try {
       const r = await this.keys.regenerateRecovery(dekCopy);
@@ -177,19 +156,16 @@ export class KeyManager {
     };
   }
 
-  /** Clave pendiente de confirmar (solo en memoria; nunca se guarda en claro). */
   pendingRecovery(): RecoveryDisplay | null {
     if (!this.pending) return null;
     const { recoveryKey, generation, challenge } = this.pending;
     return { recoveryKey, generation, challenge };
   }
 
-  /** Comprueba los dos grupos pedidos. Devuelve null si son correctos. */
   private checkChallenge(answers: [string, string]): string | null {
     const p = this.pending;
     if (!p) return 'No hay ninguna clave de recuperación pendiente de confirmar.';
     const groups = recoveryGroups(p.recoveryKey);
-    // Misma tolerancia que la clave completa: mayúsculas/minúsculas, espacios, guiones, O→0, I/L→1
     const norm = (s: string) => String(s ?? '').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
     const ok = answers.length === 2 && norm(answers[0]) === groups[p.challenge[0] - 1] && norm(answers[1]) === groups[p.challenge[1] - 1];
     if (!ok) {
@@ -199,7 +175,6 @@ export class KeyManager {
     return null;
   }
 
-  /** Confirmación de la clave vigente (instalación nueva o clave regenerada). */
   confirmCurrent(answers: [string, string]): string | null {
     if (this.pending?.mode !== 'current') return 'No hay ninguna clave de recuperación pendiente de confirmar.';
     const err = this.checkChallenge(answers);
@@ -209,7 +184,6 @@ export class KeyManager {
     return null;
   }
 
-  /** Nueva clave de recuperación a petición de un Administrador (la anterior deja de servir al confirmarla). */
   async regenerate(): Promise<RecoveryDisplay> {
     if (!encryptionActive()) throw new Error('El cifrado no está activado.');
     if (this.pending?.mode === 'activation') throw new Error('Hay una activación del cifrado en curso.');
@@ -217,7 +191,6 @@ export class KeyManager {
     return this.pendingRecovery()!;
   }
 
-  /** Instalación heredada: prepara claves (sin escribir nada) y devuelve la clave a anotar. */
   async prepareActivation(): Promise<RecoveryDisplay> {
     if (encryptionActive() || this.keys.exists()) throw new Error('El cifrado ya está activado en esta instalación.');
     const fresh = await this.keys.prepareNew(this.deps.installationId);
@@ -226,7 +199,6 @@ export class KeyManager {
     return this.pendingRecovery()!;
   }
 
-  /** Confirma la activación: escribe el almacén (clave ya confirmada). La conversión se hace al reiniciar. */
   confirmActivation(answers: [string, string]): string | null {
     if (this.pending?.mode !== 'activation' || !this.pending.body) return 'No hay ninguna activación pendiente.';
     const err = this.checkChallenge(answers);

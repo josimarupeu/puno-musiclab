@@ -1,7 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Normalización del estado persistido, extraída SIN CAMBIOS de loadInitialState()
-// (useMusicLabStore.tsx). La usan el store y la importación del localStorage anterior,
-// para que SQLite reciba exactamente los datos que la interfaz mostraba.
 import {
   INITIAL_ACTIVITIES,
   INITIAL_AI_MATERIALS,

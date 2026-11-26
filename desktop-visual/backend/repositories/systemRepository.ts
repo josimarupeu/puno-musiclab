@@ -1,7 +1,5 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type { Db } from '../database/connection.ts';
 
-/** app_metadata y settings (clave → valor). */
 export class SystemRepository {
   private readonly getMeta;
   private readonly setMeta;

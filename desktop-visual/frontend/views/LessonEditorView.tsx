@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import React, { useEffect, useState } from 'react';
 import {
   Save,
@@ -122,7 +121,7 @@ export const LessonEditorView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
+      { }
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
@@ -176,7 +175,7 @@ export const LessonEditorView: React.FC = () => {
         </div>
       </section>
 
-      {/* Selector Bar */}
+      { }
       <section className="bg-surface-panel border border-outline rounded-lg p-4 flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[240px] flex flex-col gap-1">
           <label className="font-label text-[11px] font-semibold text-on-surface-muted uppercase tracking-wider">
@@ -228,9 +227,9 @@ export const LessonEditorView: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Editor Grid */}
+      { }
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left 7 Cols */}
+        { }
         <div className="lg:col-span-7 flex flex-col gap-5">
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
@@ -303,9 +302,9 @@ export const LessonEditorView: React.FC = () => {
           </article>
         </div>
 
-        {/* Right 5 Cols */}
+        { }
         <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Exercises Builder */}
+          { }
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <h3 className="font-headline text-[15px] font-bold text-on-surface">
               Ejercicios y actividades ({exercises.length})
@@ -369,7 +368,7 @@ export const LessonEditorView: React.FC = () => {
             </div>
           </article>
 
-          {/* Multimedia Resources */}
+          { }
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-3">
             <h3 className="font-headline text-[15px] font-bold text-on-surface">
               Recursos multimedia ({resources.length})
@@ -445,7 +444,7 @@ export const LessonEditorView: React.FC = () => {
             </div>
           </article>
 
-          {/* Linked Evaluation */}
+          { }
           <article className="bg-surface-panel border border-outline rounded-lg p-5 flex flex-col gap-2">
             <label className="font-headline text-[14px] font-bold text-on-surface">
               Evaluación vinculada
@@ -461,7 +460,7 @@ export const LessonEditorView: React.FC = () => {
         </div>
       </div>
 
-      {/* Preview Modal */}
+      { }
       {previewOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"

@@ -1,15 +1,8 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Fase 1.0 — Prueba de compatibilidad de better-sqlite3 (no forma parte de la aplicación).
-// Usa una base TEMPORAL en el directorio temporal del sistema; nunca userData.
 'use strict';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-/**
- * @param {Function} Database constructor de better-sqlite3 resuelto desde el entorno probado
- * @param {string} bindingFile ruta del .node que se espera cargar (informativa)
- */
 async function runProbe(Database, bindingFile) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pml-sqlite-probe-'));
   const dbFile = path.join(dir, 'probe.sqlite');
@@ -43,7 +36,6 @@ async function runProbe(Database, bindingFile) {
     insParent.run('p1', "valor con 'comillas'; drop table parent;--");
     r.checks.parameterizedRoundTrip = db.prepare('select name from parent where id = ?').get('p1').name;
 
-    // Restricción de clave foránea
     try {
       db.prepare('insert into child (id, parent_id, data) values (?, ?, ?)').run('c1', 'no-existe', '{}');
       r.checks.foreignKeyEnforced = false;
@@ -51,10 +43,8 @@ async function runProbe(Database, bindingFile) {
       r.checks.foreignKeyEnforced = e.code === 'SQLITE_CONSTRAINT_FOREIGNKEY';
     }
 
-    // JSON1
     r.checks.json1 = db.prepare("select json_valid('{\"a\":[1,2]}') as ok").get().ok === 1;
 
-    // Transacción: todo o nada
     const tx = db.transaction(() => {
       insParent.run('p2', 'dentro de la transacción');
       insParent.run('p1', 'duplicado provoca error');
@@ -62,11 +52,9 @@ async function runProbe(Database, bindingFile) {
     try {
       tx();
     } catch {
-      /* esperado */
     }
     r.checks.transactionRolledBack = db.prepare('select count(*) as n from parent where id = ?').get('p2').n === 0;
 
-    // Copia en caliente y verificación de integridad de la copia
     await db.backup(backupFile);
     const copy = new Database(backupFile, { readonly: true });
     r.checks.backupIntegrity = copy.pragma('integrity_check', { simple: true });
@@ -76,7 +64,6 @@ async function runProbe(Database, bindingFile) {
     db.close();
     db = null;
 
-    // Persistencia: reabrir el archivo
     const reopened = new Database(dbFile, { readonly: true });
     r.checks.persistedAfterReopen = reopened.prepare('select count(*) as n from parent').get().n === 1;
     reopened.close();
@@ -99,7 +86,6 @@ async function runProbe(Database, bindingFile) {
     try {
       if (db) db.close();
     } catch {
-      /* ignorar */
     }
     fs.rmSync(dir, { recursive: true, force: true });
     r.tempCleaned = !fs.existsSync(dir);

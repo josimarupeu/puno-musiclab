@@ -1,8 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 3 — Autorización en el proceso principal (denegación por defecto).
-//
-// Se aplica ANTES de registrar en el diario y otra vez DENTRO de la transacción del bus (reproducciones
-// del diario incluidas). El autor, la propiedad y student_id los determina el proceso principal.
 import type { ChangeBatch, CollectionName } from '../../frontend/shared/ipc.ts';
 import type { DomainCommand } from '../../frontend/shared/commands.ts';
 import { COMMAND_PERMISSIONS, SENSITIVE_STUDENT_FIELDS, type PermissionKey } from '../../frontend/shared/permissions.ts';
@@ -12,7 +7,6 @@ import { ConstraintFailure } from '../services/snapshotService.ts';
 import { getSchemaVersion } from '../database/migrator.ts';
 import { can, ForbiddenError, type Actor } from './actor.ts';
 
-/** Permiso de gestión equivalente por colección (para el canal de diferencias db:apply-changes). */
 export const COLLECTION_MANAGE: Record<CollectionName, PermissionKey | null> = {
   instruments: 'instruments.manage',
   courses: 'courses.manage',
@@ -21,7 +15,6 @@ export const COLLECTION_MANAGE: Record<CollectionName, PermissionKey | null> = {
   students: 'students.manage',
   assessments: 'assessments.manage',
   submissions: 'submissions.grade',
-  // Propiedad no expresable en un lote: solo quien revisa todas (docente/Administrador)
   recordings: 'recordings.viewAll',
   exercises: 'exercises.manage',
   collections: 'media.manage',
@@ -33,7 +26,6 @@ export const COLLECTION_MANAGE: Record<CollectionName, PermissionKey | null> = {
   activities: 'activity.feed',
 };
 
-/** Ficha vinculada válida (no borrada): obligatoria para operaciones que dependen de student_id. */
 export function linkedStudentValid(ctx: DbContext, studentId: string | null): boolean {
   if (!studentId) return false;
   const r = ctx.repos.students.getById(studentId);
@@ -45,7 +37,6 @@ export function recordingOwner(ctx: DbContext, id: string): string | null | unde
   return row ? row.o : undefined;
 }
 
-/** Fichas de estudiante vinculadas a cuentas activas (no se pueden borrar sin desvincular). */
 export function linkedStudentIds(ctx: DbContext): Set<string> {
   if (getSchemaVersion(ctx.db) < 2) return new Set();
   return new Set(
@@ -63,11 +54,9 @@ export function assertLinksPreserved(ctx: DbContext, removedStudentIds: string[]
   }
 }
 
-/** Autoriza un comando. Lanza ForbiddenError (nunca devuelve false en silencio). */
 export function authorizeCommand(ctx: DbContext, actor: Actor | null, command: DomainCommand): void {
   if (!actor) throw new ForbiddenError('Operación sin autor: se rechaza.');
   if (actor.kind === 'upgrade') {
-    // Solo durante el vaciado único del diario antiguo, antes de aplicar la migración 0002
     if (getSchemaVersion(ctx.db) >= 2) throw new ForbiddenError('Operación sin autor: se rechaza.');
     return;
   }
@@ -82,7 +71,7 @@ export function authorizeCommand(ctx: DbContext, actor: Actor | null, command: D
       break;
     case 'recordings.send': {
       const owner = recordingOwner(ctx, command.payload.id);
-      if (owner === undefined) break; // inexistente: el manejador no hace nada (igual que el store)
+      if (owner === undefined) break;
       const mine = owner === actor.userId;
       const legacyReviewable = owner === null && can(actor, 'recordings.viewAll');
       if (!mine && !legacyReviewable) throw new ForbiddenError('Solo puedes enviar tus propias grabaciones.');
@@ -93,14 +82,6 @@ export function authorizeCommand(ctx: DbContext, actor: Actor | null, command: D
   }
 }
 
-/**
- * Lote de diferencias: restricciones EQUIVALENTES a las de los comandos (no es una vía alternativa).
- * - ajustes de rol: rechazados (el rol lo decide la sesión);
- * - cada colección tocada exige su permiso de gestión;
- * - campos sensibles de estudiantes: sin permiso, se conservan los valores guardados (igual que students.update);
- * - no se pueden borrar fichas vinculadas a cuentas.
- * Devuelve el lote que se aplicará (con los campos sensibles protegidos).
- */
 export function authorizeBatch(ctx: DbContext, actor: Actor | null, batch: ChangeBatch): ChangeBatch {
   if (!actor) throw new ForbiddenError('Operación sin autor: se rechaza.');
   if (actor.kind === 'upgrade') {
@@ -122,7 +103,6 @@ export function authorizeBatch(ctx: DbContext, actor: Actor | null, batch: Chang
   return { ...batch, upserts: { ...batch.upserts, students: batch.upserts.students.map((s) => protectSensitive(ctx, s)) } };
 }
 
-/** Conserva los campos sensibles guardados (o los deja vacíos en un alta) para quien no puede editarlos. */
 export function protectSensitive(ctx: DbContext, incoming: Student): Student {
   const stored = ctx.repos.students.getById(incoming.id);
   const out = { ...incoming } as unknown as Record<string, unknown>;
@@ -132,7 +112,6 @@ export function protectSensitive(ctx: DbContext, incoming: Student): Student {
   return out as unknown as Student;
 }
 
-/** Campos sensibles que el autor intentó cambiar (para la auditoría: solo nombres, nunca valores). */
 export function changedSensitiveFields(ctx: DbContext, incoming: Student): string[] {
   const stored = ctx.repos.students.getById(incoming.id)?.entity as unknown as Record<string, unknown> | undefined;
   return SENSITIVE_STUDENT_FIELDS.filter((f) => stored && stored[f] !== (incoming as unknown as Record<string, unknown>)[f]);

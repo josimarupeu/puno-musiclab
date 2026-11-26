@@ -1,17 +1,12 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { app, BrowserWindow, dialog, ipcMain, net, powerMonitor, protocol, safeStorage, session, webContents } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-// Backend SQLite (etapa 1), compilado desde electron/backend con `npm run build:electron`
 import { createBackend } from '../dist-electron/backend.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// ---------------------------------------------------------------- configuración
-// Origen local y confiable de la aplicación en producción. No cambiar: el
-// almacenamiento del navegador (localStorage) queda asociado a este origen.
 const APP_SCHEME = 'app';
 const APP_HOST = 'puno-musiclab';
 const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
@@ -23,19 +18,14 @@ const isDev = !app.isPackaged && !forceProd;
 const DEV_URL = process.env.VITE_DEV_SERVER_URL || 'http://localhost:3000';
 const TRUSTED_ORIGIN = isDev ? originOf(DEV_URL) : APP_ORIGIN;
 
-// Carpeta de datos aislada para pruebas (no se usa en una instalación normal).
 const usingIsolatedUserData = Boolean(process.env.PML_USER_DATA_DIR && (!app.isPackaged || offlineCheck));
 if (usingIsolatedUserData) {
   app.setPath('userData', process.env.PML_USER_DATA_DIR);
 }
-// Etapa 3: ganchos, cuentas y sesiones de prueba SOLO sin empaquetar. En el ejecutable empaquetado la carpeta
-// aislada (--offline-check) es solo otra carpeta de datos: NUNCA activa mecanismos de prueba.
 const testMode = usingIsolatedUserData && !app.isPackaged;
 
-/** Backend SQLite; null hasta que la base está abierta y migrada. */
 let backend = null;
 
-// Debe registrarse antes de que la aplicación esté lista.
 protocol.registerSchemesAsPrivileged([
   {
     scheme: APP_SCHEME,
@@ -43,8 +33,6 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-// ---------------------------------------------------------------- utilidades
-/** Devuelve "esquema://host[:puerto]" (URL.origin de Node da "null" en esquemas propios). */
 function originOf(value) {
   try {
     const u = new URL(value);
@@ -58,7 +46,6 @@ function isTrustedUrl(value) {
   return Boolean(value) && originOf(value) === TRUSTED_ORIGIN;
 }
 
-/** Ventanas creadas por la aplicación; cualquier otra se considera no confiable. */
 const appWindows = new Set();
 
 function isAppWebContents(contents) {
@@ -92,7 +79,6 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-// Política de seguridad del contenido en producción: solo recursos locales.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
@@ -115,7 +101,6 @@ function jsonResponse(status, body) {
   });
 }
 
-// ---------------------------------------------------------------- protocolo app://
 async function handleAppRequest(request) {
   const url = new URL(request.url);
   if (url.host !== APP_HOST) return new Response('No encontrado', { status: 404 });
@@ -127,7 +112,6 @@ async function handleAppRequest(request) {
     return new Response('Solicitud inválida', { status: 400 });
   }
 
-  // El servidor Express del modo navegador no existe en la app de escritorio.
   if (pathname.startsWith('/api/')) {
     return jsonResponse(503, {
       error:
@@ -138,14 +122,12 @@ async function handleAppRequest(request) {
   if (pathname === '/') pathname = '/index.html';
   let filePath = path.resolve(DIST_DIR, `.${pathname}`);
 
-  // Impide salir de dist/ (recorrido de rutas).
   if (filePath !== DIST_DIR && !filePath.startsWith(DIST_DIR + path.sep)) {
     return new Response('Prohibido', { status: 403 });
   }
 
   let stat = await fs.stat(filePath).catch(() => null);
   if (!stat || stat.isDirectory()) {
-    // Rutas sin extensión: aplicación de una sola página.
     if (path.extname(pathname)) return new Response('No encontrado', { status: 404 });
     filePath = path.join(DIST_DIR, 'index.html');
     stat = await fs.stat(filePath).catch(() => null);
@@ -161,10 +143,7 @@ async function handleAppRequest(request) {
   return new Response(response.body, { status: response.status, headers });
 }
 
-// ---------------------------------------------------------------- permisos
-// Micrófono: se pregunta al usuario y se respeta su decisión durante la sesión.
-// Solo se considera para el origen confiable de la aplicación y sus ventanas.
-let microphoneDecision = null; // 'granted' | 'denied' | null
+let microphoneDecision = null;
 let microphonePrompt = null;
 
 async function askMicrophonePermission(parent) {
@@ -194,7 +173,6 @@ function configurePermissions(ses) {
       callback(false);
       return;
     }
-    // Etapa 3: además del origen, una sesión ACTIVA con permiso de micrófono (no en bloqueo ni sin sesión)
     if (!backend?.canUseMicrophone(webContents.id)) {
       callback(false);
       return;
@@ -225,32 +203,24 @@ function configurePermissions(ses) {
     return microphoneDecision === 'granted';
   });
 
-  // Dispositivos USB/HID/serie: no se usan.
   ses.setDevicePermissionHandler(() => false);
 
-  // Etapa 3: ninguna descarga iniciada por la interfaz. Las exportaciones las escribe el proceso principal
-  // (export:save) tras comprobar sesión y permisos.
   ses.on('will-download', (event, item) => {
     event.preventDefault();
     console.warn(`[seguridad] descarga bloqueada: ${item.getFilename()}`);
   });
 }
 
-// ---------------------------------------------------------------- sesión: limpieza y diálogos
-/** Cierra o bloquea la sesión: borra cachés y datos privados del navegador y recarga la ventana. */
 async function resetWindow(wcId) {
   const contents = webContents.fromId(wcId);
   if (!contents || contents.isDestroyed()) return;
-  microphoneDecision = null; // la siguiente persona decide de nuevo
+  microphoneDecision = null;
   try {
     await contents.executeJavaScript('try { sessionStorage.clear() } catch (e) {}', true);
   } catch {
-    /* la página pudo no estar cargada */
   }
   try {
     await contents.session.clearCache();
-    // NO se borra localStorage: contiene el almacenamiento anterior que la etapa 1 obliga a conservar
-    // (en modo Electron la aplicación no escribe ahí nada privado).
     await contents.session.clearStorageData({ storages: ['cachestorage', 'serviceworkers', 'shadercache', 'indexdb', 'websql', 'filesystem', 'cookies'] });
   } catch (err) {
     console.warn('[seguridad] limpieza parcial al cerrar sesión:', err && err.message);
@@ -274,7 +244,6 @@ async function saveDialog(wcId, { defaultName, filters }) {
   return r.canceled || !r.filePath ? null : r.filePath;
 }
 
-// ---------------------------------------------------------------- comprobación offline
 function configureOfflineCheck(ses) {
   const blocked = [];
   globalThis.__pmlBlockedRequests = blocked;
@@ -289,7 +258,6 @@ function configureOfflineCheck(ses) {
   console.log('[offline-check] Toda petición http(s)/ws(s) será bloqueada y registrada.');
 }
 
-// ---------------------------------------------------------------- ventana
 function createMainWindow() {
   const win = new BrowserWindow({
     width: 1440,
@@ -309,14 +277,12 @@ function createMainWindow() {
       webSecurity: true,
       allowRunningInsecureContent: false,
       webviewTag: false,
-      // Etapa 3: sin herramientas de desarrollo en el ejecutable empaquetado
       devTools: !app.isPackaged,
     },
   });
 
   appWindows.add(win);
   win.on('closed', () => appWindows.delete(win));
-  // Antes de cerrar, el renderer guarda en SQLite los cambios pendientes
   backend?.attachWindow(win);
 
   if (isDev) {
@@ -327,7 +293,6 @@ function createMainWindow() {
   return win;
 }
 
-// IPC: se registra una sola vez y solo responde a la ventana del origen confiable.
 function senderWindow(event) {
   const frameUrl = event.senderFrame?.url ?? '';
   if (!isTrustedUrl(frameUrl) || !isAppWebContents(event.sender)) return null;
@@ -344,10 +309,9 @@ function registerIpcHandlers() {
   });
   ipcMain.handle('window:close', (event) => senderWindow(event)?.close());
 
-  // Estado de SQLite (misma forma que en la etapa 0; los datos se gestionan por window.punoDesktop.db)
   ipcMain.handle('sqlite:status', (event) => {
     if (!senderWindow(event)) throw new Error('Origen no autorizado');
-    backend?.requireSession(event); // etapa 3: requiere sesión activa
+    backend?.requireSession(event);
     return {
       engine: backend ? 'better-sqlite3-multiple-ciphers' : 'no-disponible',
       offlineCapable: true,
@@ -360,7 +324,6 @@ function senderOrigin(event) {
   return originOf(event.senderFrame?.url ?? '') || null;
 }
 
-// Navegación: nada sale del origen confiable; no se abren ventanas ni webviews.
 app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', (event, url) => {
@@ -372,7 +335,6 @@ app.on('web-contents-created', (_event, contents) => {
   contents.on('will-attach-webview', (event) => event.preventDefault());
 });
 
-// ---------------------------------------------------------------- ciclo de vida
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 
 if (!gotSingleInstanceLock) {
@@ -392,8 +354,6 @@ if (!gotSingleInstanceLock) {
     configurePermissions(ses);
     if (offlineCheck) configureOfflineCheck(ses);
 
-    // Base de datos: apertura con comprobación de integridad, recuperación y migraciones.
-    // Si no se puede abrir de forma segura, el backend ya informó con un diálogo y la app se cierra.
     try {
       backend = await createBackend({
         app,
@@ -406,9 +366,7 @@ if (!gotSingleInstanceLock) {
         saveDialog,
         isTrustedSender: (event) => Boolean(senderWindow(event)),
         senderOrigin,
-        // Etapa 4 (conexión mínima para la demostración del 26 nov): DPAPI vía safeStorage asíncrono.
         safeStorage,
-        // Sin pantalla de recuperación todavía: se informa y la app se cierra sin abrir la base (no toca datos).
         requestKeyRecovery: async () => {
           await dialog.showMessageBox({
             type: 'error',
@@ -426,7 +384,6 @@ if (!gotSingleInstanceLock) {
         },
       });
     } catch (err) {
-      // Nunca quedarse abierta sin ventana: se informa y se cierra sin tocar los datos.
       console.error('[db] error inesperado al iniciar la base de datos:', err);
       if (!testMode) {
         await dialog.showMessageBox({
@@ -457,7 +414,6 @@ if (!gotSingleInstanceLock) {
     if (process.platform !== 'darwin') app.quit();
   });
 
-  // Copia al salir (si hubo cambios) y cierre ordenado de SQLite
   app.on('will-quit', () => {
     backend?.shutdown();
   });

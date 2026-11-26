@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 export type InstrumentTimbre = 'zampona' | 'quena' | 'charango' | 'bombo' | 'saxofon';
 
 class SoundEngine {
@@ -100,7 +99,6 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.22, now + Math.max(0.05, durationSec - 0.06));
       gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
     } else {
-      // Zampona / Quena warm breathy tone
       osc.type = 'sine';
       subOsc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
@@ -137,7 +135,6 @@ class SoundEngine {
 
   public playDemoForTimbre(timbre: InstrumentTimbre) {
     this.stopSequence();
-    // Andean E minor pentatonic: E4, G4, A4, B4, D5, E5
     const notes =
       timbre === 'bombo'
         ? [110, 110, 110, 110, 110, 110]

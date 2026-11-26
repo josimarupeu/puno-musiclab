@@ -1,15 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 4 (SEC-1) — Conversión de una instalación EN CLARO (etapas 1–3) al cifrado.
-//
-// Se ejecuta al iniciar, con la clave ya activa y ANTES de abrir la base. Es idempotente y segura ante cortes:
-// cada archivo se cifra en un temporal, se VERIFICA (integridad + recuentos para SQLite; bytes idénticos para el
-// resto) y solo entonces sustituye al original en claro, que se elimina (decisión 6). Límite documentado: en
-// discos SSD y con instantáneas del sistema, borrar un archivo no garantiza que sus bloques antiguos desaparezcan.
-//
-// Qué se convierte: base actual (+WAL), copias de la base (y su manifiesto), bases dañadas y reemplazadas
-// conservadas, copias del localStorage anterior, diario, operaciones rechazadas, registro de seguridad,
-// respaldo y archivo de la auditoría (y sus copias «dañado»).
-// Qué NO: keystore.json (ya protegido), installation.json (solo un identificador aleatorio).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,7 +42,6 @@ export function migrationComplete(paths: DataPaths, keyId: string): boolean {
   return Boolean(s && s.keyId === keyId && s.completedAt);
 }
 
-/** Marca una instalación NUEVA como cifrada desde el principio (no hay nada que convertir). */
 export function markFreshEncrypted(paths: DataPaths, keyId: string): void {
   const now = new Date().toISOString();
   writeState(paths, { keyId, completedAt: now, steps: { fresh: now } });
@@ -70,10 +57,6 @@ function tableCounts(db: Database.Database): Record<string, number> {
   return out;
 }
 
-/**
- * Copia cifrada y verificada de una base EN CLARO. La fuente no se modifica (se lee con VACUUM INTO, que incluye
- * lo que esté en su WAL). Devuelve los recuentos verificados.
- */
 export function encryptSqliteCopy(src: string, dest: string, key: Buffer): Record<string, number> {
   rmAll(dest);
   const source = new Database(src, { readonly: true, fileMustExist: true });
@@ -107,12 +90,10 @@ export function encryptSqliteCopy(src: string, dest: string, key: Buffer): Recor
   }
 }
 
-/** Base actual: cifra en <db>.encrypting, aparta el original como <db>.plain-pending, sustituye y borra. */
 function migrateLiveDatabase(paths: DataPaths, key: Buffer, events: string[]): MigrationReport['database'] {
   const db = paths.dbFile;
   const tmp = `${db}.encrypting`;
   const pending = `${db}.plain-pending`;
-  // Recuperación tras un corte entre los pasos de sustitución
   if (fs.existsSync(pending)) {
     if (fs.existsSync(db) && !isPlainSqliteFile(db) && opensWithKey(db, key)) {
       rmAll(pending);
@@ -131,7 +112,6 @@ function migrateLiveDatabase(paths: DataPaths, key: Buffer, events: string[]): M
   for (const s of ['', '-wal', '-shm']) if (fs.existsSync(db + s)) fs.renameSync(db + s, pending + s);
   fs.renameSync(tmp, db);
   if (!opensWithKey(db, key)) {
-    // No debería ocurrir (ya se verificó): se deshace y se detiene
     fs.renameSync(db, `${tmp}.failed`);
     for (const s of ['', '-wal', '-shm']) if (fs.existsSync(pending + s)) fs.renameSync(pending + s, db + s);
     throw new Error('La base cifrada no se pudo abrir tras la sustitución; se restituyó el original.');
@@ -157,7 +137,6 @@ function opensWithKey(file: string, key: Buffer): boolean {
 
 const sha256File = (f: string) => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 
-/** Copias de la base: cada .sqlite en claro se cifra, se verifica, se actualiza su manifiesto y se borra el claro. */
 function migrateBackups(paths: DataPaths, key: Buffer): number {
   if (!fs.existsSync(paths.dbBackupsDir)) return 0;
   let n = 0;
@@ -167,7 +146,7 @@ function migrateBackups(paths: DataPaths, key: Buffer): number {
     const tmp = `${file}.encrypting`;
     encryptSqliteCopy(file, tmp, key);
     const manifestFile = `${file}.json`;
-    fs.renameSync(tmp, file); // reemplaza el claro (el cifrado ya se verificó)
+    fs.renameSync(tmp, file);
     if (fs.existsSync(manifestFile)) {
       const m = JSON.parse(fs.readFileSync(manifestFile, 'utf8')) as Record<string, unknown>;
       m.sha256 = sha256File(file);
@@ -181,7 +160,6 @@ function migrateBackups(paths: DataPaths, key: Buffer): number {
   return n;
 }
 
-/** Cifra un archivo completo en formato PMLE (verificando que se descifra igual) y reemplaza el claro. */
 function sealWholeFile(file: string, key: Buffer, keyId: string): boolean {
   const plain = fs.readFileSync(file);
   if (isCipherBuffer(plain)) return false;
@@ -204,10 +182,6 @@ function walk(dir: string): string[] {
   return out;
 }
 
-/**
- * Bases dañadas/reemplazadas conservadas y copias del localStorage: cifrado de archivo completo (PMLE).
- * Se ejecuta UNA vez por activación: lo conservado después ya procede de una base cifrada.
- */
 function migratePreserved(paths: DataPaths, key: Buffer, keyId: string): number {
   let n = 0;
   for (const f of [...walk(paths.corruptDir), ...walk(paths.replacedDir), ...walk(paths.legacyBackupsDir)]) {
@@ -221,7 +195,6 @@ function migratePreserved(paths: DataPaths, key: Buffer, keyId: string): number 
   return n;
 }
 
-/** Archivos auxiliares: se reescriben con la clave aux (la activa) en su formato de lectura habitual. */
 function migrateAux(paths: DataPaths): number {
   let n = 0;
   const skip = new Set(['keystore.json', 'keystore.json.prev', 'encryption-state.json', 'test-db-key.hex']);
@@ -252,10 +225,6 @@ function migrateAux(paths: DataPaths): number {
   return n;
 }
 
-/**
- * Conversión completa. `dbKey` es la clave SQLCipher; `auxKey`/`keyId` se usan para el resto (la clave aux
- * también debe estar activa en el anillo, porque secureFiles la toma de allí).
- */
 export function migrateToEncrypted(paths: DataPaths, keys: { dbKey: Buffer; auxKey: Buffer; keyId: string }): MigrationReport {
   const events: string[] = [];
   const state: StateFile = readState(paths)?.keyId === keys.keyId ? readState(paths)! : { keyId: keys.keyId, completedAt: null, steps: {} };

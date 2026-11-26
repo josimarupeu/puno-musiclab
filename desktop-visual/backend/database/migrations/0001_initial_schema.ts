@@ -1,17 +1,4 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type { Migration } from '../migrator.ts';
-
-// ⚠️ Migración inmutable: una vez aplicada en alguna base, NO se modifica (el checksum lo detecta).
-// Para cambiar el esquema se añade 0002_*.ts.
-//
-// Criterios (decisiones H3–H6 aprobadas):
-// - Columnas de cada campo de src/types/musiclab.ts (NOT NULL si el campo es obligatorio en el tipo).
-// - Listas anidadas en columnas *_json validadas con json_valid().
-// - extra_json: campos no previstos en los tipos, para no perderlos.
-// - position: orden en que la interfaz muestra los registros.
-// - created_at / updated_at (ISO, UTC) y deleted_at (borrado lógico).
-// - Claves foráneas SOLO en las 4 relaciones por id existentes; las referencias por nombre siguen como texto.
-// - Sin CHECK de enumeraciones (las valida Zod) para no romper datos actuales.
 
 const COMMON = `
   extra_json  TEXT CHECK (extra_json IS NULL OR json_valid(extra_json)),
@@ -308,7 +295,6 @@ CREATE TABLE notifications (
 );
 `;
 
-// Índice de orden de lectura en cada tabla de datos
 const DATA_TABLES = [
   'instruments', 'courses', 'lessons', 'students', 'assessments', 'submissions', 'recordings', 'exercises',
   'collections', 'media', 'culture', 'repertoire', 'ai_materials', 'offline_packs', 'activities', 'notifications',

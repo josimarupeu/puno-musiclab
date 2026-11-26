@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import type { CollectionName } from '../../frontend/shared/ipc.ts';
 import type { CommandEnvelope, CommandMap, CommandResult, CommandType } from '../../frontend/shared/commands.ts';
 import { SimulatedIoError, type DbContext } from '../services/context.ts';
@@ -7,16 +6,13 @@ import { authorizeCommand } from '../security/authorization.ts';
 import type { Actor } from '../security/actor.ts';
 import { payloadEntityId } from '../validators/commands.ts';
 
-/** Lo que devuelve un manejador: qué registros tocó, cuáles borró y qué órdenes cambiaron. */
 export interface HandlerOutput {
   changed: boolean;
   touched: Partial<Record<CollectionName, string[]>>;
   deleted: Partial<Record<CollectionName, string[]>>;
   orderChanged: CollectionName[];
   notices: string[];
-  /** Ajustes modificados (p. ej. rol activo). */
   settings?: CommandResult['settings'];
-  /** Etapa 3: detalles para la auditoría (solo nombres de campos, nunca valores sensibles). */
   audit?: Record<string, unknown>;
 }
 
@@ -49,7 +45,6 @@ export class UnknownCommandError extends Error {
   }
 }
 
-/** Comandos ya aplicados en esta ejecución: una repetición devuelve el mismo resultado sin reaplicar. */
 const APPLIED_LIMIT = 2_000;
 const appliedByContext = new WeakMap<DbContext, Map<string, CommandResult>>();
 
@@ -64,18 +59,10 @@ function appliedMap(ctx: DbContext): Map<string, CommandResult> {
 
 const cacheKey = (actor: Actor | null, commandId: string) => `${actor?.kind === 'user' ? actor.userId : actor?.kind ?? 'nadie'}:${commandId}`;
 
-/** Resultado de un comando ya aplicado en esta ejecución por ESTE autor (o null). */
 export function previouslyApplied(ctx: DbContext, commandId: string, actor: Actor | null): CommandResult | null {
   return appliedMap(ctx).get(cacheKey(actor, commandId)) ?? null;
 }
 
-/**
- * Ejecuta un comando YA VALIDADO dentro de una transacción y devuelve el estado autoritativo
- * de lo afectado. Si el manejador lanza un error, la transacción se revierte por completo.
- *
- * Etapa 3: el autor lo aporta el proceso principal (sesión o vaciado único de actualización). Dentro de la
- * transacción: autorizar → manejador (con ctx.actor) → claves foráneas → registro de auditoría.
- */
 export function executeCommand(ctx: DbContext, envelope: CommandEnvelope, handlers: HandlerRegistry, actor: Actor | null): CommandResult {
   const applied = appliedMap(ctx);
   const key = cacheKey(actor, envelope.commandId);
@@ -101,11 +88,9 @@ export function executeCommand(ctx: DbContext, envelope: CommandEnvelope, handle
     } finally {
       ctx.actor = null;
     }
-    // Claves foráneas diferidas: se comprueban ANTES de confirmar para informar qué registro falla
     const fk = foreignKeyProblems(ctx);
     if (fk.length) throw new ConstraintFailure(fk);
     result = buildResult(ctx, envelope, output);
-    // Auditoría en la MISMA transacción: si falla, la operación tampoco se confirma
     if (ctx.audit && actor?.kind === 'user') {
       ctx.audit.append({
         action: `command.${envelope.command.type}`,

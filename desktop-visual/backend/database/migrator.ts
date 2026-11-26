@@ -1,4 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
 import { createHash } from 'node:crypto';
 import type { Db } from './connection.ts';
 
@@ -53,10 +52,6 @@ export function latestVersion(migrations: Migration[]): number {
   return migrations.reduce((max, m) => Math.max(max, m.version), 0);
 }
 
-/**
- * Verifica que las migraciones aplicadas coinciden con las conocidas (versión y checksum).
- * No modifica la base. Lanza MigrationError si hay incoherencias.
- */
 export function verifyAppliedMigrations(db: Db, migrations: Migration[]): number {
   const current = getSchemaVersion(db);
   const latest = latestVersion(migrations);
@@ -101,14 +96,9 @@ export function verifyAppliedMigrations(db: Db, migrations: Migration[]): number
 }
 
 export interface MigrateOptions {
-  /** Se llama antes de migrar una base que ya tenía datos (copia de seguridad obligatoria). */
   beforeMigrate?: (from: number, to: number) => void;
 }
 
-/**
- * Aplica las migraciones pendientes, cada una en su propia transacción.
- * Si una migración falla, se revierte y se lanza MigrationError('FAILED').
- */
 export function migrate(db: Db, migrations: Migration[], opts: MigrateOptions = {}): MigrationReport {
   const sorted = [...migrations].sort((a, b) => a.version - b.version);
   sorted.forEach((m, i) => {

@@ -1,6 +1,3 @@
-// Puno MusicLab · Autor: JYHH · 2026
-// Etapa 2 — Diario local de operaciones pendientes, en Electron con la interfaz y procesos reales.
-// Carpetas de datos TEMPORALES. El cierre inesperado se simula matando el proceso principal.
 import { test, expect, _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -66,14 +63,12 @@ test.afterEach(async () => {
     try {
       pid = await Promise.race([app.evaluate(() => process.pid), new Promise((r) => setTimeout(() => r(null), 2_000))]);
     } catch {
-      /* ya cerrada */
     }
     const closed = await Promise.race([app.close().then(() => true, () => true), new Promise((r) => setTimeout(() => r(false), 10_000))]);
     if (!closed && pid) {
       try {
         process.kill(pid, 'SIGKILL');
       } catch {
-        /* ignorar */
       }
     }
   }
@@ -111,7 +106,7 @@ test('caída con una operación por diferencias (aún no migrada) y un comando p
   await page.getByRole('button', { name: 'Marcar leídas' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('status')).toContainText('diario local');
-  await addInstrument(page, 'Tras el fallo'); // llega mientras falla: se registra igualmente
+  await addInstrument(page, 'Tras el fallo');
   await expect.poll(() => journalEntries(ud).length).toBe(2);
   await crash(app);
 
@@ -137,7 +132,7 @@ test('reinicio con la escritura AÚN fallando: se avisa que NO están guardados 
   expect(journalEntries(ud).length).toBe(1);
   expect(countInstrument(ud, 'Espera al disco').instrumentos).toBe(0);
   await app.evaluate(() => {
-    globalThis.__pmlTestHooks.failNextWrites = 0; // el disco vuelve a estar disponible
+    globalThis.__pmlTestHooks.failNextWrites = 0;
   });
   await expect.poll(() => journalEntries(ud).length, { timeout: 10_000 }).toBe(0);
   expect(countInstrument(ud, 'Espera al disco')).toEqual({ instrumentos: 1, actividades: 1 });
@@ -154,7 +149,7 @@ test('diario dañado al iniciar: se conserva una copia, se usa la última versi�
   await expect.poll(() => journalEntries(ud).length).toBe(1);
   await crash(app);
   const original = fs.readFileSync(journalFileOf(ud), 'utf8');
-  fs.writeFileSync(journalFileOf(ud), original.slice(0, 40)); // escritura incompleta / dañada
+  fs.writeFileSync(journalFileOf(ud), original.slice(0, 40));
 
   ({ app, page } = await launch(ud));
   await expect(page.getByRole('status')).toContainText('El diario de cambios pendientes estaba dañado; se usó su última versión válida');
