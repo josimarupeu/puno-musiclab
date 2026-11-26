@@ -7,6 +7,7 @@
   "type": "module",
   "main": "backend/JyhhMain.mjs",
   "scripts": {
+    "instalar": "npm install && node node_modules/electron/install.js",
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "NODE_ENV=production tsx server.ts",

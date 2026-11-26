@@ -1,20 +1,36 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Puno MusicLab
 
-# Run and deploy your AI Studio app
+Aplicación de escritorio para la enseñanza de los instrumentos tradicionales y la cultura musical de Puno.
+Funciona sin Internet y guarda los datos en una base SQLite local.
 
-This contains everything you need to run your app locally.
+## Ejecutar desde el código
 
-View your app in AI Studio: https://ai.studio/apps/0cde15af-70c5-4411-8683-5578dcfab59d
+Requisitos: Windows 10/11 de 64 bits, Node.js 24 y Git.
 
-## Run Locally
+```powershell
+git clone https://github.com/josimarupeu/puno-musiclab.git
+cd puno-musiclab\desktop-visual
+npm run instalar
+npm run electron:preview
+```
 
-**Prerequisites:**  Node.js
+`npm run instalar` instala las dependencias y descarga Electron. No hace falta Visual Studio: la librería de SQLite
+ya incluye su binario para Windows (`.npmrc` evita que npm intente compilarla).
 
+## Generar el instalador
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```powershell
+npm run build:electron
+npx vite build
+npx electron-builder
+```
+
+El instalador queda en `release\Puno-MusicLab-Setup-0.1.0.exe`.
+
+## Estructura
+
+- `frontend/`: interfaz (React + TypeScript).
+- `backend/`: proceso principal de Electron, organizado en `config/`, `controller/`, `exception/`, `model/`,
+  `repository/`, `seeder/`, `seguridad/` y `service/`.
+
+Autor: JYHH · 2026
